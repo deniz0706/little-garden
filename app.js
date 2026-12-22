@@ -34,14 +34,14 @@
   function interact(x,y){const k=key(x,y);if(state.tool==="select"&&state.plots[k]?.planted&&getGrowth(state.plots[k]).ready){const name=FLOWERS[state.plots[k].type||0].name;delete state.plots[k];state.leaves+=2;updateCounts();notify(name+" toplandı! +2 yaprak 🍃");draw();save();return}if(state.tool==="hoe"){state.plots[k]??={planted:false};notify("Toprak hazırlandı. 🌱");}else if(state.tool==="seed"){if(!state.plots[k])state.plots[k]={planted:false};if(state.plots[k].planted){notify("Burada zaten bir çiçek var.");return}state.plots[k]={planted:true,type:Math.floor(Math.random()*FLOWERS.length),plantedAt:Date.now(),wateredAt:null};notify(FLOWERS[state.plots[k].type].name+" ektin! Büyümesi gerçek zamanlı.");updateCounts()}else if(state.tool==="water"){if(state.plots[k]?.planted){state.plots[k].wateredAt=Date.now();notify("Çiçeğin sulandı. Büyümesine küçük bir destek! 💧")}else notify("Önce buraya bir tohum ek.");}else if(state.tool==="cat"){state.cat.targetX=x;state.cat.targetY=y;state.cat.moving=true;notify((state.catName||"Minik dostun")+" sana doğru geliyor. 🐾")}else notify("Buraya bir çiçek ekebilirsin.");save()}
   function updateCounts(){const plants=Object.values(state.plots).filter(p=>p.planted);$("plant-count").textContent=plants.length+" çiçek";$("leaf-count").textContent=state.leaves+" yaprak";const ready=plants.filter(p=>getGrowth(p).ready).length;if(ready) $("plant-count").title=ready+" çiçek hasada hazır"}
   const SAVE_KEY="little-garden-save-v1",DB_NAME="little-garden",DB_VERSION=1;
-  let dbPromise=null;
+  let dbPromise=null,saveQueue=Promise.resolve();
   function openSaveDB(){
     if(!("indexedDB" in window))return Promise.resolve(null);
     if(dbPromise)return dbPromise;
     dbPromise=new Promise((resolve,reject)=>{
       const request=indexedDB.open(DB_NAME,DB_VERSION);
       request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("state"))db.createObjectStore("state")};
-      request.onsuccess=()=>resolve(request.result);
+      request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();dbPromise=null};resolve(db)};
       request.onerror=()=>reject(request.error||new Error("IndexedDB açılamadı"));
       request.onblocked=()=>reject(new Error("IndexedDB başka bir sekme tarafından kilitlendi"));
     }).catch(error=>{dbPromise=null;throw error});
@@ -51,26 +51,31 @@
     return {schemaVersion:1,savedAt:Date.now(),plots:state.plots,leaves:state.leaves,cat:state.cat,catName:state.catName,letterOpened:state.letterOpened};
   }
   function applySave(s){
-    if(!s||typeof s!=="object"||Array.isArray(s))return false;
+    if(!s||typeof s!=="object"||Array.isArray(s)||s.schemaVersion>1)return false;
+    const hasKnownField=["plots","leaves","cat","catName","letterOpened"].some(k=>Object.prototype.hasOwnProperty.call(s,k));
+    if(!hasKnownField)return false;
     state.plots=s.plots&&typeof s.plots==="object"&&!Array.isArray(s.plots)?s.plots:{};
     state.leaves=Number.isFinite(s.leaves)?Math.max(0,s.leaves):0;
-    if(s.cat&&typeof s.cat==="object")state.cat={...state.cat,...s.cat};
+    if(s.cat&&typeof s.cat==="object"&&!Array.isArray(s.cat))state.cat={...state.cat,...s.cat};
     state.catName=typeof s.catName==="string"?s.catName.slice(0,18):"";
     state.letterOpened=!!s.letterOpened;
     return true;
   }
+  function writeSave(db,snapshot){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("state","readwrite");
+      tx.objectStore("state").put(snapshot,"current");
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error||new Error("Kayıt işlemi başarısız"));
+      tx.onabort=()=>reject(tx.error||new Error("Kayıt işlemi iptal edildi"));
+    });
+  }
   function save(){
     const snapshot=saveSnapshot();
     try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot))}catch(e){}
-    openSaveDB().then(db=>{
-      if(!db)return;
-      return new Promise((resolve,reject)=>{
-        const tx=db.transaction("state","readwrite");
-        tx.objectStore("state").put(snapshot,"current");
-        tx.oncomplete=resolve;
-        tx.onerror=()=>reject(tx.error||new Error("Kayıt işlemi başarısız"));
-        tx.onabort=()=>reject(tx.error||new Error("Kayıt işlemi iptal edildi"));
-      });
+    saveQueue=saveQueue.catch(()=>{}).then(async()=>{
+      const db=await openSaveDB();
+      if(db)await writeSave(db,snapshot);
     }).catch(error=>console.warn("IndexedDB kayıt hatası; localStorage yedeği korunuyor.",error));
   }
   async function load(){
@@ -89,13 +94,7 @@
       if(legacy&&applySave(legacy)){
         try{
           const db=await openSaveDB();
-          if(db)await new Promise((resolve,reject)=>{
-            const tx=db.transaction("state","readwrite");
-            tx.objectStore("state").put(saveSnapshot(),"current");
-            tx.oncomplete=resolve;
-            tx.onerror=()=>reject(tx.error||new Error("Eski kayıt taşınamadı"));
-            tx.onabort=()=>reject(tx.error||new Error("Eski kayıt taşıma işlemi iptal edildi"));
-          });
+          if(db)await writeSave(db,saveSnapshot());
         }catch(error){console.warn("Kayıt taşınamadı; localStorage kaydı korunuyor.",error)}
       }
     }catch(error){console.warn("Kayıt verisi okunamadı.",error)}
