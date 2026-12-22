@@ -64,7 +64,7 @@ Suggested asset manifest record:
 ## 5. Simulation rules
 
 ### Plant data
-Store species, world position, planted timestamp, watered timestamp, harvest state and stable ID. Do not store a frame-by-frame growth counter.
+Store species, world position, planted timestamp, watered timestamp and plot state. Current prototype also persists seed inventory, selected seed, discovered species, decoration inventory/placements, cat naming/position/pet count and letter-opened state in a single versioned snapshot. Do not store a frame-by-frame growth counter.
 
 Growth is derived from elapsed time:
 - elapsed = max(0, now - plantedAt)
@@ -81,7 +81,7 @@ Rain watering should be represented as a timestamp/event so it cannot repeatedly
 - Do not claim background timers or guaranteed background execution.
 
 ### Cat
-Persist position, facing, and a minimal behavior state. Transient animation frame/time can reset on reload. Validate position against map bounds on load.
+Persist position, facing, a minimal behavior state and a small pet-interaction count. The current prototype increments affection on direct cat taps and shows a short heart response. Transient animation frame/time can reset on reload. Validate position against map bounds on load.
 
 ## 6. Persistence and data safety
 
