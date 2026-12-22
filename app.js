@@ -138,6 +138,9 @@
     document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
     notify("Bahçenin yedeği hazır. ♡");
   }
+  $("backup-open").addEventListener("click",()=>$("backup-modal").classList.remove("hidden"));
+  $("backup-close").addEventListener("click",()=>$("backup-modal").classList.add("hidden"));
+  $("backup-modal").addEventListener("click",e=>{if(e.target.id==="backup-modal")$("backup-modal").classList.add("hidden")});
   $("backup-export").addEventListener("click",exportBackup);
   $("backup-import").addEventListener("change",async e=>{
     const file=e.target.files?.[0];if(!file)return;
