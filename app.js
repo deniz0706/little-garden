@@ -113,6 +113,40 @@
   }
   function ambient(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;let a=0;if(h>=20||h<5.5)a=.34;else if(h>=17)a=.34*(h-17)/3;else if(h<7)a=.34*(7-h)/1.5;else if(h>=5.5&&h<7)a=.34*(7-h)/1.5;if(a>0){ctx.fillStyle=`rgba(28,42,63,${Math.min(.36,a)})`;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);const moonX=canvas.clientWidth*.82,moonY=canvas.clientHeight*.16;ellipse(moonX,moonY,9,9,"#f3edce");ellipse(moonX+4,moonY-3,8,8,"rgba(28,42,63,.9)")}else if(h>=17&&h<20){const glow=ctx.createLinearGradient(0,0,0,canvas.clientHeight);glow.addColorStop(0,"rgba(229,164,130,.13)");glow.addColorStop(1,"rgba(229,164,130,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}if(state.weather==="cloudy"){ctx.fillStyle="rgba(82,100,112,.08)";ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}if(state.weather==="foggy"){const fog=ctx.createLinearGradient(0,0,canvas.clientWidth,canvas.clientHeight);fog.addColorStop(0,"rgba(235,241,224,.16)");fog.addColorStop(.5,"rgba(239,242,231,.34)");fog.addColorStop(1,"rgba(224,234,223,.18)");ctx.fillStyle=fog;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}if(state.weather==="rainy"){const t=Date.now()/90;ctx.strokeStyle="rgba(231,244,239,.55)";ctx.lineWidth=1;for(let i=0;i<34;i++){const x=(i*71+t*1.7)%(canvas.clientWidth+30)-15,y=(i*47+t*3.4)%(canvas.clientHeight+25)-12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+10);ctx.stroke()}}}
   function getGrowth(plant){const elapsed=Math.max(0,Date.now()-(plant.plantedAt||Date.now()));const base=(FLOWERS[plant.type||0]||FLOWERS[0]).hours*3600000;const bonus=plant.wateredAt&&plant.wateredAt>=plant.plantedAt?0.12:0;const progress=Math.min(1,elapsed/(base*(1-bonus)));return{progress,stage:progress<.12?0:progress<.32?1:progress<.58?2:progress<.82?3:4,ready:progress>=1}}
+  let deferredInstallPrompt=null;
+  const installButton=$("install-toggle");
+  const installModal=$("install-modal");
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  let appInstalled=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  function updateInstallButton(){if(installButton)installButton.hidden=appInstalled}
+  function showInstallGuide(){
+    const steps=$("install-steps");steps.replaceChildren();
+    const items=isIOS
+      ?["Safari'de bu sayfayı aç.","Alt araç çubuğundaki Paylaş simgesine dokun.","Menüden Ana Ekrana Ekle seçeneğini seç.","Ekle'ye dokun. Little Garden artık ana ekranında."]
+      :["Tarayıcının sağ üst köşesindeki menüyü aç.","Uygulamayı yükle veya Ana ekrana ekle seçeneğini seç.","Onayla. Little Garden ayrı bir uygulama penceresinde açılacak."];
+    items.forEach(label=>{const li=document.createElement("li");li.textContent=label;steps.append(li)});
+    $("install-instructions").textContent=isIOS
+      ?"iPhone ve iPad'de yükleme Safari'nin Paylaş menüsünden yapılır. Bu ekranda sahte bir yükleme penceresi göstermiyoruz."
+      ?"Bu tarayıcı şu anda doğrudan yükleme penceresi sunmuyor. Menüdeki yükleme seçeneğini kullanabilirsin."
+      :"Little Garden'ı ana ekrana ekleyerek tam ekran, uygulama gibi kullanabilirsin.";
+    installModal.classList.remove("hidden");
+  }
+  window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;updateInstallButton()});
+  window.addEventListener("appinstalled",()=>{appInstalled=true;deferredInstallPrompt=null;updateInstallButton();notify("Little Garden ana ekranına eklendi. ♡")});
+  installButton.addEventListener("click",async()=>{
+    if(appInstalled)return;
+    if(deferredInstallPrompt){
+      const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+      await promptEvent.prompt();
+      const choice=await promptEvent.userChoice;
+      if(choice?.outcome==="accepted"){appInstalled=true;updateInstallButton()}
+      else showInstallGuide();
+      return;
+    }
+    showInstallGuide();
+  });
+  $("install-close").addEventListener("click",()=>installModal.classList.add("hidden"));
+  installModal.addEventListener("click",event=>{if(event.target===installModal)installModal.classList.add("hidden")});
   const motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
   const storedMotion=localStorage.getItem("little-garden-motion");
   let reducedMotion=storedMotion==="reduce"||(storedMotion!=="full"&&motionQuery.matches);
@@ -355,6 +389,6 @@
   $("seed-modal").addEventListener("click",e=>{if(e.target.id==="seed-modal")$("seed-modal").classList.add("hidden")});
   function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=state.letterOpened?"Bu mektup burada senin için saklanıyor.":"Posta kutusunda sana ayrılmış bir mektup var.";state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
-  await load();await loadSpriteAssets();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();clock()}});
+  await load();await loadSpriteAssets();updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();clock()}});
   if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
