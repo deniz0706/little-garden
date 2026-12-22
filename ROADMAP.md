@@ -23,6 +23,8 @@ Implemented in the current prototype and merged to main:
 - First-discovery flower collection and one-time reward.
 - Basic decoration inventory/shop, placement/removal and save/backup persistence.
 - Roaming cat naming, direct pet interaction and persistent affection count.
+- Irregular sprite-atlas crops with per-object logical sizes/anchors, shared image loading and deduplicated offline precaching.
+- Automated regression tests for growth/watering, camera projection, decoration placement, backup cat state, reduced-motion refresh and atlas rendering.
 
 Still not release-approved: hand-painted art production/integration (the loader is ready, but the manifest is intentionally empty), visual validation of the sprite renderer and depth overlap, private letter text/reveal, background music, PNG install icons, offline/update acceptance and real-device QA. Current emoji/geometric decoration and scene rendering are temporary placeholders, not final art. Optional sound effects and reduced-motion controls are implemented.
 
