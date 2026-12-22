@@ -23,6 +23,11 @@ jobs:
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
+      - name: Yüklenmiş görsel paketini aç
+        run: |
+          if [ -f Little_Garden_WebP_Import_Bundle_v2.zip ]; then
+            unzip -oq Little_Garden_WebP_Import_Bundle_v2.zip -d .
+          fi
       - name: Python ortamını hazırla
         uses: actions/setup-python@v5
         with:
@@ -39,6 +44,8 @@ jobs:
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest geçerli')"
       - name: GitHub Pages yapılandırması
         uses: actions/configure-pages@v5
+      - name: Kaynak ZIP'i yayın paketinden çıkar
+        run: rm -f Little_Garden_WebP_Import_Bundle_v2.zip
       - name: Site dosyalarını hazırla
         uses: actions/upload-pages-artifact@v3
         with:
