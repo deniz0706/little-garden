@@ -26,6 +26,7 @@ The project intentionally uses vanilla HTML, CSS and JavaScript with Canvas 2D t
 - app.js: world, interactions, simulation and persistence.
 - sw.js: offline app-shell caching.
 - manifest.webmanifest: PWA metadata.
+- scripts/build_pwa_icons.py: generates install-ready PNG icons from the SVG masters during CI/deployment (CairoSVG is build-only).
 - ROADMAP.md: priorities, milestones and release gates.
 - GAME_DESIGN.md: game content and player experience.
 - TECHNICAL_DESIGN.md: architecture and persistence.
