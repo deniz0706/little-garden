@@ -24,7 +24,7 @@ Implemented in the current prototype and merged to main:
 - Basic decoration inventory/shop, placement/removal and save/backup persistence.
 - Roaming cat naming, direct pet interaction and persistent affection count.
 
-Still not release-approved: hand-painted art integration, polished renderer/depth sorting, cat animation states beyond the current prototype, private letter text/reveal, sound controls, PNG install icons, offline/update acceptance and real-device QA. Current emoji/geometric decoration and scene rendering are temporary placeholders, not final art.
+Still not release-approved: hand-painted art production/integration (the loader is ready, but the manifest is intentionally empty), visual validation of the sprite renderer, private letter text/reveal, sound controls, PNG install icons, offline/update acceptance and real-device QA. The current geometric scene remains a temporary fallback. Current emoji/geometric decoration and scene rendering are temporary placeholders, not final art.
 
 ## 3. Workstreams and priority
 
