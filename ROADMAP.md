@@ -94,9 +94,9 @@ Still not release-approved: hand-painted art production/integration (the loader 
 4. JSON export/import backup with schema validation and confirmation before overwrite.
 5. Add PNG icons at 192px and 512px plus manifest metadata.
 6. [x] Add platform-aware install entry: native prompt where supported and Safari Add to Home Screen instructions on iOS.
-6. Service worker precaches the complete app shell and all required local assets.
-7. Verify update strategy so stale caches do not strand users on old builds.
-8. No server/account requirement; no external asset dependency after first load.
+7. Service worker precaches the complete app shell and all required local assets.
+8. Verify update strategy so stale caches do not strand users on old builds.
+9. No server/account requirement; no external asset dependency after first load.
 **Acceptance:** after one successful online load/install, the app launches offline, keeps progress after reload/update and can export/import a backup.
 
 ### P1: Polish and release readiness
