@@ -1,0 +1,155 @@
+# Little Garden Game Design Specification
+
+Status legend: **Decided** = explicitly agreed; **Proposed** = implementation detail to validate; **Open** = requires a later decision. This document records the current design, not a claim that every feature is implemented.
+
+## 1. Experience
+
+Little Garden is a quiet, personal, cozy garden game gifted to the user's girlfriend. The player tends a small garden, discovers flowers, decorates it and spends time with a roaming cat. It is a game world, not a diary, photo archive or website.
+
+- Platform: installable PWA, primarily phone portrait; tablet should also work.
+- Session style: short visits are satisfying, but no daily obligation.
+- Tone: calm, intimate, natural, warm and gently playful.
+- No failure state for absence. The garden waits for the player.
+
+## 2. First launch
+
+1. App opens directly into the garden after the welcome flow.
+2. The fluffy cream-white cat is introduced.
+3. Player is asked to name the cat; no default permanent name is imposed.
+4. A brief interaction hint explains tap/drag/tools without a long tutorial.
+5. Mailbox is visible near the cottage but the letter remains a discoverable interaction.
+6. No account, permissions or personal data collection is required.
+
+## 3. Garden map
+
+**Decided:** one medium-sized Home Garden for the first release. The map should feel composed, not sprawling.
+
+- Center: cottage with door/veranda and nearby mailbox.
+- West: pond with natural bank, reeds and small water details.
+- East: flower beds and room for pots/decorations.
+- South: entrance and winding path that visually leads into the garden.
+- North: a gate/edge hinting at a future meadow area.
+- Around the garden: trees, shrubs, grass, small stones and natural transitions.
+
+Camera: fixed 2D isometric angle, pan and zoom; no rotation in MVP. Logical ground tile target is 64x32 (2:1 diamond), with art rendered at higher resolution. Exact camera scale and tile dimensions are implementation values to tune after asset integration.
+
+Future areas should appear as part of the world and unlock through collection/discovery milestones. They are not available at first launch and are not bought with Yaprak.
+
+## 4. Seasons, clock and weather
+
+- Starting season: spring.
+- Weather preference: random, from sunny, cloudy, rainy and foggy.
+- Weather should feel atmospheric and natural, not like a frequent gameplay penalty.
+- Day/night uses the device's real local clock, not accelerated game time.
+- Periods: morning 06:00–11:59; afternoon 12:00–16:59; evening 17:00–20:59; night 21:00–05:59.
+- Visual changes include sky/ambient tint, lighting, small particles and appropriate ambience.
+- Rain may water exposed plants. This is a gentle convenience, not a requirement.
+- The garden's elapsed growth is calculated from timestamps when the app resumes; do not rely on guaranteed background execution.
+
+Open for later releases: seasonal calendar duration and whether the world changes season automatically. Spring is the launch season; do not invent a complex year simulation for MVP.
+
+## 5. Flowers and growth
+
+Initial species and target base growth durations:
+
+| Flower | Visual identity | Target base duration |
+|---|---|---:|
+| Pink tulip | Single elegant pink bloom | 4 hours |
+| White daisy | White petals, warm yellow center | 6 hours |
+| Purple lavender | Slim purple flower spikes | 8 hours |
+| Pink rose | Layered pink bloom | 12 hours |
+| Pink peony | Full, soft pink petals | 18 hours |
+| Blue hydrangea | Clustered muted blue blossoms | 24 hours |
+
+Each species has five stages: seed, sprout, young plant, bud and bloom. Growth is elapsed-time based and continues while the app is closed.
+
+- Watering gives a modest growth bonus; target 10–15% faster, subject to balancing.
+- Rain may count as watering for exposed beds.
+- Neglect may cause mild drooping, but plants never die or permanently disappear.
+- Watering/care restores appearance.
+- Harvest is available at bloom stage.
+- The exact timing curve between the five stages is an implementation choice; all stages must be visually distinguishable at phone scale.
+- Do not let watering stack without limit or create a repetitive chore.
+
+## 6. Cat companion
+
+**Decided appearance:** fluffy cream-white long-haired cat, soft warm shadows, pink nose and inner ears, gentle eyes. The girlfriend names the cat on first launch.
+
+The cat is an independent world character, not a player avatar and not a static decoration.
+
+Required behavior:
+- Idle/breathing and subtle tail motion.
+- Calm wandering between valid garden spots.
+- Sit and sleep.
+- React to taps and approach a selected location.
+- Occasionally notice/chase butterflies or inspect a nearby object.
+- Prefer cozy locations such as sunny spots, veranda or cottage door.
+- Interact with selected cat bed/toys after those props exist.
+
+No hunger, illness, death, compulsory feeding or punishment for leaving the app closed. Cat position/state is persisted safely; if a saved position becomes invalid, place it at a safe home position.
+
+Exact behavior probabilities and animation frame rates are tuning details, not fixed design promises.
+
+## 7. Gameplay loop
+
+1. Select a soil plot and prepare it.
+2. Choose a seed and plant.
+3. Water now or let rain help.
+4. Leave and return later; elapsed growth is calculated from timestamps.
+5. See the plant progress through stages.
+6. Harvest a bloom.
+7. Receive Yaprak and a first-discovery/collection record where applicable.
+8. Spend currency on seeds, pots and decorations.
+9. Arrange the garden and discover future area unlocks.
+
+The loop must be understandable without a long tutorial. Avoid menus that make a simple action take many taps.
+
+## 8. Economy and collection
+
+Single currency: **Yaprak**.
+
+Potential earn sources:
+- First-time discovery of a flower species.
+- Harvests, with sensible limits to prevent farming exploits.
+- Gentle milestones/achievements.
+- Cat and world discoveries.
+
+Potential spend sources:
+- Seeds.
+- Pots and planters.
+- Benches, lamps and garden decorations.
+- Cat bed and toys.
+
+No premium currency, real-money purchase, energy meter or daily streak system in MVP. Area unlocks come from collection/discovery, not currency. Exact prices and rewards remain balancing values to test in play.
+
+Collection book should show discovered flower species and meaningful garden/cat discoveries. It is a compact game collection, not a memory archive.
+
+## 9. Decoration
+
+Player can place selected decorations in valid garden positions. Decorations should:
+- Snap to sensible ground anchors/grid positions.
+- Avoid blocking paths, flower plots, mailbox or essential interactions.
+- Persist after reload.
+- Be movable or removable without losing the item.
+- Render in correct isometric draw order.
+
+MVP starts with a small curated set rather than a large shop catalogue. Exact item list/prices are balancing decisions.
+
+## 10. Letter and mailbox
+
+Mailbox sits near the cottage. Tapping it opens a short paper/letter reveal and allows rereading.
+
+Important content rule: the letter is a personal gift message. The actual wording has not yet been supplied in this specification. Do not invent it, put a fake placeholder in the final game or commit private text to the public repository. Keep a local/private content slot until the owner provides the final letter.
+
+## 11. Audio and interface
+
+- App-like full-screen presentation, not a conventional website layout.
+- Calm, minimal interface that leaves the garden as the focus.
+- Clear tool feedback and readable status.
+- Audio/music controls are planned; audio must not autoplay before a user gesture and must be easy to mute.
+- Touch interactions must work without hover.
+- Reduced-motion and readable contrast are desirable release polish.
+
+## 12. Explicit non-goals
+
+No 3D, multiplayer, accounts, cloud save, social feed, public sharing, competitive ranking, real-money purchases, daily chores, pet survival simulation or plant death in the first release.

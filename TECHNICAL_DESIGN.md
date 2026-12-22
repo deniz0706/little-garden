@@ -1,0 +1,148 @@
+# Little Garden Technical Design
+
+## 1. Current stack and constraints
+
+- HTML, CSS and vanilla JavaScript.
+- Canvas 2D for the isometric world and game-object rendering.
+- PWA manifest + service worker; GitHub Pages hosting.
+- IndexedDB is the target persistent store. Current prototype uses localStorage and must be migrated.
+- No framework/engine migration during the one-week delivery window.
+- No backend, login or remote database in MVP.
+- All required runtime assets must be local and precached for offline use.
+
+## 2. Runtime architecture
+
+Suggested logical modules (they may remain separate files or be grouped carefully while the codebase is small):
+- App/bootstrap: DOM setup, lifecycle, error boundary/fallback.
+- Renderer: camera transform, tile/world draw order, sprite draw helpers.
+- World: map bounds, terrain, paths, collision/interaction regions.
+- Entities: cat, plants, decorations, mailbox and ambient effects.
+- Simulation: clock, weather, growth calculations and cat behavior.
+- Input: pointer/touch, drag camera, pinch/wheel zoom, tap hit testing.
+- UI: tool selection, modals, toast/status and collection.
+- Persistence: IndexedDB schema, migrations, save queue, export/import.
+- PWA: manifest, service worker and cache versioning.
+
+Keep simulation state separate from drawing. Rendering must not mutate game state. Time-derived properties should be calculated from stored timestamps, not incremented by frame count.
+
+## 3. Isometric world and camera
+
+- Fixed isometric projection with approximately 2:1 ground diamonds.
+- Initial logical tile target: 64x32 world units; tune after art import.
+- World coordinates are independent from screen pixels.
+- Camera supports pan and zoom, with sensible bounds and a reset/home action if needed.
+- No rotation in MVP.
+- Draw objects in stable depth order using their ground anchor (typically projected y plus explicit layer/depth overrides).
+- Interactive hit testing uses world coordinates and explicit object bounds, not only the visual sprite rectangle.
+- Essential touch targets should be larger than the visible detail where appropriate.
+- Avoid excessive canvas redraw work; use requestAnimationFrame for visual updates and separate slower state/save cadence.
+
+## 4. Asset pipeline
+
+Asset requirements:
+- Transparent PNG or WebP, local files, 2x/3x target display size.
+- Stable filenames: `environment_cottage_front.png`, `cat_walk_01.png`, `flower_tulip_bloom.png` etc.
+- Each asset has documented logical width/height, pixel dimensions, anchor point, draw layer and interaction bounds.
+- Keep interactive objects modular. Do not flatten the entire garden into one background.
+- Sprite sheets must use consistent frame dimensions and alignment; individual PNGs are acceptable if atlas packing becomes a deadline risk.
+- Use a contact sheet and inspect at actual device scale before integration.
+- Avoid baked dynamic shadows; static contact shading is acceptable.
+- Keep source/master art separate from optimized runtime exports where possible.
+
+Suggested asset manifest record:
+```json
+{
+  "id": "cat_idle",
+  "src": "assets/cat/cat_idle.png",
+  "logicalSize": [96, 80],
+  "anchor": [48, 68],
+  "layer": "character",
+  "frames": 1
+}
+```
+
+## 5. Simulation rules
+
+### Plant data
+Store species, world position, planted timestamp, watered timestamp, harvest state and stable ID. Do not store a frame-by-frame growth counter.
+
+Growth is derived from elapsed time:
+- elapsed = max(0, now - plantedAt)
+- base duration comes from the species definition
+- watering bonus is bounded and applied once according to a documented rule
+- stage = deterministic mapping from normalized progress to one of five stages
+
+Rain watering should be represented as a timestamp/event so it cannot repeatedly accelerate growth on every render.
+
+### Clock and weather
+- Read device local time on app start/resume and update visible ambience.
+- Persist the selected weather and local date key to avoid random flicker on every refresh.
+- App suspension is expected. Recalculate on visibilitychange/pageshow.
+- Do not claim background timers or guaranteed background execution.
+
+### Cat
+Persist position, facing, and a minimal behavior state. Transient animation frame/time can reset on reload. Validate position against map bounds on load.
+
+## 6. Persistence and data safety
+
+Move from localStorage prototype to IndexedDB:
+- Database name: `little-garden`.
+- Versioned object stores for profile/settings, plants, decorations, inventory/collection and world state (exact store split may be adjusted).
+- Stable IDs for entities.
+- One migration reads the existing `little-garden-save-v1` localStorage payload, validates it, writes the new IndexedDB representation, then marks migration complete. Do not delete old data until the new write succeeds.
+- Save after meaningful actions; debounce non-critical movement/animation state.
+- Handle quota/transaction errors with a visible, non-destructive warning.
+- JSON export includes schema version and timestamp.
+- Import validates schema and asks for confirmation before replacing local progress.
+- Never silently overwrite a newer save with an older backup.
+
+## 7. PWA and offline
+
+- Manifest: name, short_name, start_url, scope, standalone display, portrait preference, theme/background colors.
+- Provide 192x192 and 512x512 PNG icons; keep SVG as supplementary if desired.
+- Service worker precaches index, CSS, JS, manifest, icons and all local art/audio required for first launch.
+- Cache version changes when shell/assets change. Activate should clean only this app's obsolete caches.
+- Navigation fallback must return the app shell when offline.
+- Verify update behavior: user should not remain indefinitely on a mixed old/new asset set.
+- No CDN fonts, remote images or runtime network dependency for core play.
+
+## 8. Security and privacy
+
+- No personal letter body in public source control.
+- No secrets/API keys in frontend code.
+- Do not collect analytics or personal identifiers for MVP.
+- Imported JSON is untrusted input: validate types, sizes, IDs and allowed values before writing.
+- Avoid HTML injection when rendering player-entered cat name or letter content; use textContent or safe text nodes.
+- PWA is not a secure vault. Do not promise encryption or device-level secrecy.
+
+## 9. Performance and accessibility
+
+- Target stable interaction on mid-range mobile devices and the user's tablet.
+- Keep image dimensions/compression appropriate; lazy-load non-critical assets if needed, but precache essential art.
+- Avoid expensive per-frame allocations and full UI rebuilds.
+- Support touch and pointer input; no hover-only controls.
+- Respect safe-area insets and viewport resizing.
+- Provide mute controls, readable text, visible focus and reduced-motion option.
+- Do not make important gameplay feedback depend on color alone.
+
+## 10. Testing and release gates
+
+Automated:
+- `node --check app.js` (or each JS module).
+- Manifest JSON parse.
+- Validate asset manifest paths and missing files.
+- Validate save migration and growth-stage calculations with deterministic timestamps.
+
+Manual:
+- First launch and cat naming.
+- Pan/zoom/tap on phone and tablet.
+- Plant, water, close app, wait, reopen, verify growth.
+- Harvest once, reload, verify no duplicate reward.
+- Place/move/remove decoration and reload.
+- Open and reread mailbox; verify letter content source is private/local.
+- Export/import backup and verify state.
+- Install PWA, enable airplane mode, relaunch and play.
+- Update from an older cached version without losing progress.
+- Test narrow phone viewport, tablet viewport, safe areas and reduced motion.
+
+A green CI run validates only the automated checks it actually runs. It does not replace device acceptance testing.
