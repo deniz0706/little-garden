@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#e9efdf">
+  <meta name="description" content="Kendi küçük bahçeni kur, çiçeklerini büyüt ve minik dostunla vakit geçir.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Little Garden</title>
+</head>
+<body>
+  <main id="game-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✿</span><div><strong>Little Garden</strong><small id="date-label">Küçük bahçen</small></div></div>
+      <div class="weather-pill"><span id="weather-icon">☀</span><span id="weather-label">Güneşli</span></div>
+    </header>
+    <section class="scene-wrap" aria-label="Bahçe oyun alanı">
+      <canvas id="garden" aria-label="İzometrik bahçe. Parmağınla sürükleyerek gez."></canvas>
+      <div class="scene-hint" id="hint">Bahçeni keşfetmek için sürükle</div>
+      <button class="home-camera" id="camera-home" aria-label="Kamerayı başlangıca getir">⌖</button>
+    </section>
+    <section class="status-row">
+      <div><span class="status-icon">☼</span><span id="time-label">Günaydın</span></div>
+      <div><span class="status-icon">🍃</span><span id="leaf-count">0 yaprak</span></div>
+      <div><span class="status-icon">🌷</span><span id="plant-count">0 çiçek</span></div>
+    </section>
+    <nav class="toolbar" aria-label="Bahçe araçları">
+      <button class="tool active" data-tool="select"><span>👆</span><small>Seç</small></button>
+      <button class="tool" data-tool="hoe"><span>♧</span><small>Toprak</small></button>
+      <button class="tool" data-tool="seed"><span>🌱</span><small>Tohum</small></button>
+      <button class="tool" data-tool="water"><span>💧</span><small>Sula</small></button>
+      <button class="tool" data-tool="cat"><span>🐾</span><small>Kedi</small></button>
+    </nav>
+    <footer class="bottom-note">Yavaşla, nefes al. Burası senin küçük bahçen. <span>♡</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
