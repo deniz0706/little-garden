@@ -10,3 +10,20 @@
 .tool[data-tool="decor"] span{font-size:20px}
 
 .sound-toggle{min-width:76px}#sound-toggle[aria-pressed="true"]{background:#e4eddd;color:#55734e;border-color:#cdddc4}
+
+/* Accessibility and reduced-motion support */
+:focus-visible{outline:3px solid #587c50;outline-offset:3px}
+button{touch-action:manipulation}
+button:disabled{cursor:not-allowed}
+#garden{user-select:none;-webkit-user-select:none}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media(max-width:420px){
+  #game-shell{padding-left:9px;padding-right:9px;gap:7px}
+  .status-row{justify-content:center;column-gap:6px}
+  .shop-open{padding:6px 8px;font-size:10px}
+  .toolbar{padding-left:2px;padding-right:2px}
+  .tool{min-width:0;flex:1}
+}
