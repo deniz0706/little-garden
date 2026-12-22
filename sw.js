@@ -1,6 +1,6 @@
-const CACHE_NAME="little-garden-v19";
+const CACHE_NAME="little-garden-v20";
 const ASSET_MANIFEST="./assets/asset-manifest.json";
-const APP_SHELL=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest",ASSET_MANIFEST,"./assets/icon.svg","./assets/icon-maskable.svg"];
+const APP_SHELL=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest",ASSET_MANIFEST,"./assets/icon.svg","./assets/icon-maskable.svg","./assets/icon-192.png","./assets/icon-512.png","./assets/icon-maskable-192.png","./assets/icon-maskable-512.png"];
 async function precacheApp(){
   const cache=await caches.open(CACHE_NAME);
   await cache.addAll(APP_SHELL);
