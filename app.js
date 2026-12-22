@@ -7,7 +7,6 @@
   const FLOWERS=[{name:"Lale",color:"#e9a5aa",hours:4,cost:2},{name:"Papatya",color:"#fff1d4",hours:6,cost:3},{name:"Lavanta",color:"#aa92c4",hours:8,cost:4},{name:"Gül",color:"#d98591",hours:12,cost:5},{name:"Şakayık",color:"#edb3c1",hours:18,cost:7},{name:"Ortanca",color:"#91a9d4",hours:24,cost:8}];
   const ASSET_MANIFEST="./assets/asset-manifest.json";
   const spriteAssets=new Map();
-  let assetManifest=null;
   function validAssetRecord(asset){
     if(!asset||typeof asset!=="object"||typeof asset.id!=="string"||! /^[a-z0-9][a-z0-9_-]*$/.test(asset.id))return false;
     if(typeof asset.src!=="string"||!asset.src.startsWith("assets/")||asset.src.includes(".."))return false;
@@ -23,7 +22,6 @@
       if(!response.ok)throw new Error("Asset manifest alınamadı: "+response.status);
       const manifest=await response.json();
       if(manifest.schemaVersion!==1||!Array.isArray(manifest.assets))throw new Error("Asset manifest şeması geçersiz.");
-      assetManifest=manifest;
       const ids=new Set();
       await Promise.all(manifest.assets.map(async asset=>{
         if(!validAssetRecord(asset)||ids.has(asset.id)){console.warn("Geçersiz veya yinelenen sprite kaydı:",asset?.id);return}
