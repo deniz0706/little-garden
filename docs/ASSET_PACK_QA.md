@@ -66,3 +66,35 @@ The current runtime manifest is intentionally empty. Do not copy `asset-review-m
 - Corrected archive: `Little_Garden_WebP_Import_Bundle_v2.zip` (98 WebP files, 15,181,349 bytes compressed; ZIP integrity test passed).
 - The archive contains an `assets/` directory and `IMPORT_INDEX.json` with dimensions and file sizes.
 - This validates packaging only. It does not approve camera consistency, anchors, growth-stage order or runtime integration.
+
+## Visual QA: flower stage order and cat poses
+
+The extracted filename suffixes reflect crop order, not growth order. A contact-sheet review corrected the semantic order below. These mappings are included in WebP import bundle v3's `IMPORT_INDEX.json`.
+
+| Species | Seed | Sprout | Young | Bud | Bloom |
+|---|---|---|---|---|---|
+| Daisy | 04 | 05 | 02 | 03 | 01 |
+| Hydrangea | 04 | 05 | 01 | 02 | 03 |
+| Lavender | 04 | 05 | 02 | 03 | 01 |
+| Peony | 04 | 05 | 02 | 03 | 01 |
+| Rose | 04 | 06 | 02 | 03 | 01 |
+| Tulip | 04 | 05 | 02 | 03 | 01 |
+
+### Cat pose review
+
+- `cat_pose_01`: standing/walking base pose.
+- `cat_pose_02`: alternate walking step; only two walk candidates exist, so do not present this as a finished loop.
+- `cat_pose_03` and `cat_pose_05`: front-facing sitting alternatives.
+- `cat_pose_04`: stretch/play crouch.
+- `cat_pose_06`: curled sleeping pose.
+- `cat_action_01`: jump/reach toward butterfly.
+- `cat_action_02`: standing, looking toward butterfly.
+- `cat_action_03`: alternate front-facing sit.
+
+### Visual observations
+
+- Environment sheet includes a coherent leafy tree, fruit tree, fern, mushroom cluster, pond and bridge; all are viable candidates pending anchor calibration.
+- Flower illustrations retain soil/ground bases. Keep those bases and set anchors at their actual bottom contact point rather than trimming them away.
+- Cat illustrations also contain grass/soil bases. Their anchors must account for the base, not the cat's paws alone.
+- The art style is broadly coherent, but the renderer must be checked at actual phone scale before replacing placeholders.
+- Bundle v3 adds the corrected flower ordering and cat pose notes to `IMPORT_INDEX.json`; v2 is superseded.
