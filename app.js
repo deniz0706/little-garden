@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   "use strict";
   const canvas=document.getElementById("garden"),ctx=canvas.getContext("2d");
   const $=id=>document.getElementById(id);
@@ -33,8 +33,72 @@
   function nearestTile(px,py){const w=canvas.clientWidth,h=canvas.clientHeight;let best=null,dist=1e9;for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const p=worldToScreen(x,y),d=Math.hypot(px-p.x,(py-p.y)*1.7);if(d<dist){dist=d;best={x,y}}}return dist<40*state.camera.zoom?best:null}
   function interact(x,y){const k=key(x,y);if(state.tool==="select"&&state.plots[k]?.planted&&getGrowth(state.plots[k]).ready){const name=FLOWERS[state.plots[k].type||0].name;delete state.plots[k];state.leaves+=2;updateCounts();notify(name+" toplandı! +2 yaprak 🍃");draw();save();return}if(state.tool==="hoe"){state.plots[k]??={planted:false};notify("Toprak hazırlandı. 🌱");}else if(state.tool==="seed"){if(!state.plots[k])state.plots[k]={planted:false};if(state.plots[k].planted){notify("Burada zaten bir çiçek var.");return}state.plots[k]={planted:true,type:Math.floor(Math.random()*FLOWERS.length),plantedAt:Date.now(),wateredAt:null};notify(FLOWERS[state.plots[k].type].name+" ektin! Büyümesi gerçek zamanlı.");updateCounts()}else if(state.tool==="water"){if(state.plots[k]?.planted){state.plots[k].wateredAt=Date.now();notify("Çiçeğin sulandı. Büyümesine küçük bir destek! 💧")}else notify("Önce buraya bir tohum ek.");}else if(state.tool==="cat"){state.cat.targetX=x;state.cat.targetY=y;state.cat.moving=true;notify((state.catName||"Minik dostun")+" sana doğru geliyor. 🐾")}else notify("Buraya bir çiçek ekebilirsin.");save()}
   function updateCounts(){const plants=Object.values(state.plots).filter(p=>p.planted);$("plant-count").textContent=plants.length+" çiçek";$("leaf-count").textContent=state.leaves+" yaprak";const ready=plants.filter(p=>getGrowth(p).ready).length;if(ready) $("plant-count").title=ready+" çiçek hasada hazır"}
-  function save(){try{localStorage.setItem("little-garden-save-v1",JSON.stringify({plots:state.plots,leaves:state.leaves,cat:state.cat,catName:state.catName,letterOpened:state.letterOpened}))}catch(e){}}
-  function load(){try{const s=JSON.parse(localStorage.getItem("little-garden-save-v1")||"null");if(s){state.plots=s.plots||{};state.leaves=s.leaves||0;state.cat={...state.cat,...s.cat};state.catName=s.catName||"";state.letterOpened=!!s.letterOpened}}catch(e){}}
+  const SAVE_KEY="little-garden-save-v1",DB_NAME="little-garden",DB_VERSION=1;
+  let dbPromise=null,saveQueue=Promise.resolve();
+  function openSaveDB(){
+    if(!("indexedDB" in window))return Promise.resolve(null);
+    if(dbPromise)return dbPromise;
+    dbPromise=new Promise((resolve,reject)=>{
+      const request=indexedDB.open(DB_NAME,DB_VERSION);
+      request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("state"))db.createObjectStore("state")};
+      request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();dbPromise=null};resolve(db)};
+      request.onerror=()=>reject(request.error||new Error("IndexedDB açılamadı"));
+      request.onblocked=()=>reject(new Error("IndexedDB başka bir sekme tarafından kilitlendi"));
+    }).catch(error=>{dbPromise=null;throw error});
+    return dbPromise;
+  }
+  function saveSnapshot(){
+    return {schemaVersion:1,savedAt:Date.now(),plots:state.plots,leaves:state.leaves,cat:state.cat,catName:state.catName,letterOpened:state.letterOpened};
+  }
+  function applySave(s){
+    if(!s||typeof s!=="object"||Array.isArray(s)||s.schemaVersion>1)return false;
+    const hasKnownField=["plots","leaves","cat","catName","letterOpened"].some(k=>Object.prototype.hasOwnProperty.call(s,k));
+    if(!hasKnownField)return false;
+    state.plots=s.plots&&typeof s.plots==="object"&&!Array.isArray(s.plots)?s.plots:{};
+    state.leaves=Number.isFinite(s.leaves)?Math.max(0,s.leaves):0;
+    if(s.cat&&typeof s.cat==="object"&&!Array.isArray(s.cat))state.cat={...state.cat,...s.cat};
+    state.catName=typeof s.catName==="string"?s.catName.slice(0,18):"";
+    state.letterOpened=!!s.letterOpened;
+    return true;
+  }
+  function writeSave(db,snapshot){
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("state","readwrite");
+      tx.objectStore("state").put(snapshot,"current");
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error||new Error("Kayıt işlemi başarısız"));
+      tx.onabort=()=>reject(tx.error||new Error("Kayıt işlemi iptal edildi"));
+    });
+  }
+  function save(){
+    const snapshot=saveSnapshot();
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot))}catch(e){}
+    saveQueue=saveQueue.catch(()=>{}).then(async()=>{
+      const db=await openSaveDB();
+      if(db)await writeSave(db,snapshot);
+    }).catch(error=>console.warn("IndexedDB kayıt hatası; localStorage yedeği korunuyor.",error));
+  }
+  async function load(){
+    let indexedSave=null;
+    try{
+      const db=await openSaveDB();
+      if(db)indexedSave=await new Promise((resolve,reject)=>{
+        const tx=db.transaction("state","readonly"),request=tx.objectStore("state").get("current");
+        request.onsuccess=()=>resolve(request.result||null);
+        request.onerror=()=>reject(request.error||new Error("Kayıt okunamadı"));
+      });
+    }catch(error){console.warn("IndexedDB okunamadı; eski kayıt deneniyor.",error)}
+    if(indexedSave&&applySave(indexedSave))return;
+    try{
+      const legacy=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+      if(legacy&&applySave(legacy)){
+        try{
+          const db=await openSaveDB();
+          if(db)await writeSave(db,saveSnapshot());
+        }catch(error){console.warn("Kayıt taşınamadı; localStorage kaydı korunuyor.",error)}
+      }
+    }catch(error){console.warn("Kayıt verisi okunamadı.",error)}
+  }
   let pointer=null;
   canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};$("hint").classList.add("hide")});
   canvas.addEventListener("pointermove",e=>{if(!pointer)return;const dx=e.clientX-pointer.lastX,dy=e.clientY-pointer.lastY;if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>5)pointer.moved=true;if(pointer.moved){state.camera.x+=dx;state.camera.y+=dy;draw()}pointer.lastX=e.clientX;pointer.lastY=e.clientY});
@@ -46,6 +110,6 @@
   function moveCat(){const cat=state.cat;if(!cat.targetX||Math.hypot(cat.targetX-cat.x,cat.targetY-cat.y)<.12){cat.targetX=4+Math.random()*9;cat.targetY=2+Math.random()*10;cat.moving=true}const dx=cat.targetX-cat.x,dy=cat.targetY-cat.y,dist=Math.hypot(dx,dy);if(dist>.08){const step=Math.min(dist,.018);cat.x+=dx/dist*step;cat.y+=dy/dist*step;cat.moving=true}else cat.moving=false;cat.phase+=cat.moving ? .03 : .008}
   function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=state.letterOpened?"Bu mektup burada senin için saklanıyor.":"Posta kutusunda sana ayrılmış bir mektup var.";state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
-  load();resize();updateCounts();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});setInterval(()=>{moveCat();draw()},33);setInterval(()=>{clock();updateCounts();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();clock()}});
+  await load();resize();updateCounts();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});setInterval(()=>{moveCat();draw()},33);setInterval(()=>{clock();updateCounts();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();clock()}});
   if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
