@@ -1,13 +1,45 @@
 # Little Garden 🌱
 
-Kişiselleştirilmiş, huzurlu bir bahçe oyunu. Mobil öncelikli ve kurulabilir PWA olarak geliştiriliyor.
+Little Garden is a small, personal cozy-garden game, built as a mobile-first installable PWA.
 
-## İlk prototip
-- Canvas 2D izometrik bahçe
-- Dokunmatik sürükleme ile kamera hareketi
-- Toprak hazırlama, tohum ekme ve sulama araçları
-- Gerçek zamana bağlı altı çiçek türü ve beş büyüme aşaması\n- Çiçek hasadı ve yaprak ödülü\n- Yerel kayıt
-- PWA manifesti ve çevrimdışı önbellek
+## Current prototype
 
-## Yayınlama\nİlk kurulumda GitHub deposunda Settings → Pages → Build and deployment → Source bölümünden **GitHub Actions** seçilmelidir. Sonraki mainlemeler otomatik yayınlanır.\n\n
-GitHub deposunda Settings → Pages → Deploy from a branch → main → /(root) seç. Yayın adresi: https://deniz0706.github.io/little-garden/
+- 2D isometric Canvas garden with touch pan and zoom.
+- Soil preparation, selectable flower seeds, planting, watering, timed growth and harvesting.
+- Six flower species with five growth stages.
+- Yaprak currency, seed shop and first-discovery flower collection.
+- Sunny, cloudy, rainy and foggy daily weather with day/night ambience.
+- Roaming cream-white cat, first-run naming and direct pet interaction.
+- Basic decoration shop, placement and removal.
+- IndexedDB save with localStorage migration and JSON backup/restore.
+- PWA manifest and service-worker offline app shell.
+
+**Visual status:** current Canvas geometry and emoji props are functional placeholders. The final release still requires the hand-painted modular art pack and real-device visual acceptance. The private letter text also remains to be supplied and must not be committed to this public repository.
+
+## Development
+
+The project intentionally uses vanilla HTML, CSS and JavaScript with Canvas 2D to keep the first release lightweight.
+
+- index.html: app shell and modal markup.
+- styles.css: responsive mobile-first interface.
+- app.js: world, interactions, simulation and persistence.
+- sw.js: offline app-shell caching.
+- manifest.webmanifest: PWA metadata.
+- ROADMAP.md: priorities, milestones and release gates.
+- GAME_DESIGN.md: game content and player experience.
+- TECHNICAL_DESIGN.md: architecture and persistence.
+- docs/ART_BIBLE.md: visual direction and asset rules.
+
+## Local preview
+
+Serve the repository through a local HTTP server or open the GitHub Pages deployment. Service workers and install behavior require HTTPS or localhost.
+
+## GitHub Pages
+
+In repository Settings → Pages → Build and deployment, select **GitHub Actions**. The workflow publishes the main branch.
+
+Published URL: https://deniz0706.github.io/little-garden/
+
+## Release gates
+
+A green static CI check does not replace testing on the target phone/tablet. Before release, verify touch interactions, save migration, backup round-trip, offline launch, installed-PWA updates and final art quality.
