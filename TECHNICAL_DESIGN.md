@@ -91,16 +91,16 @@ Persist position, facing, a minimal behavior state and a small pet-interaction c
 
 ## 6. Persistence and data safety
 
-Move from localStorage prototype to IndexedDB:
-- Database name: `little-garden`.
-- Versioned object stores for profile/settings, plants, decorations, inventory/collection and world state (exact store split may be adjusted).
-- Stable IDs for entities.
-- One migration reads the existing `little-garden-save-v1` localStorage payload, validates it, writes the new IndexedDB representation, then marks migration complete. Do not delete old data until the new write succeeds.
-- Save after meaningful actions; debounce non-critical movement/animation state.
-- Handle quota/transaction errors with a visible, non-destructive warning.
-- JSON export includes schema version and timestamp.
-- Import validates schema and asks for confirmation before replacing local progress.
-- Never silently overwrite a newer save with an older backup.
+The current implementation uses a single versioned IndexedDB database and one `state` object store containing a complete game snapshot. This is intentionally simple for the MVP and avoids introducing a multi-store migration before release.
+
+- Database name: `little-garden`; database version: 1; object-store key: `current`.
+- The snapshot contains plots, Yaprak balance, cat state/name/affection, letter-opened state, seed inventory/selection, discovered flowers and decoration inventory/placements.
+- When no valid IndexedDB snapshot exists, the app reads the legacy `little-garden-save-v1` localStorage payload. It writes the migrated snapshot to IndexedDB only after a successful read. The legacy record is retained as a fallback and refreshed during subsequent saves.
+- Saves are serialized through a promise queue to avoid overlapping writes. IndexedDB errors are logged while the localStorage fallback remains available.
+- JSON export waits for queued writes and includes a schema version and timestamp.
+- Import validates the schema, plot coordinates, flower IDs/timestamps, inventory bounds, cat coordinates and decoration types, then asks before replacing current progress.
+- Never delete the legacy save during migration or silently accept an unsupported backup version.
+- Future schema changes must increment the IndexedDB version and include an explicit migration. Do not casually change the current snapshot shape.
 
 ## 7. PWA and offline
 
