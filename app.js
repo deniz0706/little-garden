@@ -321,6 +321,22 @@
   updateSoundButton();$("sound-toggle").addEventListener("click",()=>{soundEnabled=!soundEnabled;localStorage.setItem("little-garden-sound",soundEnabled?"on":"off");updateSoundButton();if(soundEnabled)playSound("tap")});
   function clock(){const d=new Date(),hr=d.getHours();const dayKey=[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");if(localStorage.getItem("little-garden-weather-date")!==dayKey){state.weather=["sunny","cloudy","rainy","foggy"][Math.floor(Math.random()*4)];localStorage.setItem("little-garden-weather-date",dayKey);localStorage.setItem("little-garden-weather",state.weather)}else state.weather=localStorage.getItem("little-garden-weather")||"sunny";if(state.weather==="rainy"&&localStorage.getItem("little-garden-rain-watered-date")!==dayKey){let changed=false;for(const plot of Object.values(state.plots)){if(plot.planted)changed=waterPlant(plot)||changed;}localStorage.setItem("little-garden-rain-watered-date",dayKey);if(changed)save()}$("date-label").textContent=d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});$("time-label").textContent=hr<6?"İyi geceler":hr<12?"Günaydın":hr<18?"İyi günler":"İyi akşamlar";$("weather-label").textContent=state.weather==="sunny"?"Güneşli":state.weather==="cloudy"?"Bulutlu":state.weather==="rainy"?"Yağmurlu":"Sisli";$("weather-icon").textContent=state.weather==="sunny"?"☀":state.weather==="cloudy"?"☁":state.weather==="rainy"?"☂":"☁"}
   function moveCat(){const c=state.cat,now=Date.now(),hour=new Date().getHours();if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(!c.moving&&now>=c.nextMoodAt){const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return}if(!c.targetX||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){c.targetX=4+Math.random()*9;c.targetY=2+Math.random()*10;c.moving=true}const dx=c.targetX-c.x,dy=c.targetY-c.y,dist=Math.hypot(dx,dy);if(dist>.08){const step=Math.min(dist,.018);c.x+=dx/dist*step;c.y+=dy/dist*step;c.moving=true}else{c.moving=false;c.nextMoodAt=now+5000+Math.random()*9000}c.phase+=c.moving?.03:.008}
+  function sanitizeBackupCat(cat){
+    const clamp=(value,fallback)=>Number.isFinite(value)?Math.max(0,Math.min(MAP_W-1,value)):fallback;
+    const x=clamp(cat.x,7.3),y=clamp(cat.y,7.2);
+    return{
+      x,y,
+      targetX:clamp(cat.targetX,x),
+      targetY:clamp(cat.targetY,y),
+      phase:Number.isFinite(cat.phase)?cat.phase:0,
+      moving:typeof cat.moving==="boolean"?cat.moving:false,
+      pets:Number.isFinite(cat.pets)?Math.max(0,Math.min(1000000,Math.floor(cat.pets))):0,
+      heartUntil:Number.isFinite(cat.heartUntil)?Math.max(0,cat.heartUntil):0,
+      mood:["idle","sit","sleep"].includes(cat.mood)?cat.mood:"idle",
+      moodUntil:Number.isFinite(cat.moodUntil)?Math.max(0,cat.moodUntil):0,
+      nextMoodAt:Number.isFinite(cat.nextMoodAt)?Math.max(0,cat.nextMoodAt):0
+    };
+  }
   function validateBackup(raw){
     if(!raw||typeof raw!=="object"||Array.isArray(raw)||raw.schemaVersion!==1)throw new Error("Yedek dosyasının sürümü desteklenmiyor.");
     if(!raw.plots||typeof raw.plots!=="object"||Array.isArray(raw.plots))throw new Error("Bahçe verisi geçersiz.");
@@ -338,7 +354,7 @@
     if(!Number.isInteger(raw.selectedSeed)||raw.selectedSeed<0||raw.selectedSeed>=FLOWERS.length)throw new Error("Seçili tohum geçersiz.");
     const cat=raw.cat&&typeof raw.cat==="object"?raw.cat:null;
     if(!cat||!Number.isFinite(cat.x)||!Number.isFinite(cat.y))throw new Error("Kedi konumu geçersiz.");
-    return {schemaVersion:1,plots,leaves:Math.floor(raw.leaves),discoveredFlowers:Array.isArray(raw.discoveredFlowers)?[...new Set(raw.discoveredFlowers.filter(n=>Number.isInteger(n)&&n>=0&&n<FLOWERS.length))]:[],decorInventory:Array.isArray(raw.decorInventory)?DECORATIONS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(raw.decorInventory[i])||0)))):DECORATIONS.map((_,i)=>i===0?1:0),decorations:Array.isArray(raw.decorations)?raw.decorations.filter(d=>d&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<MAP_W&&d.y>=0&&d.y<MAP_H&&Number.isInteger(d.type)&&d.type>=0&&d.type<DECORATIONS.length).map(d=>({x:d.x,y:d.y,type:d.type})):[],cat:{...state.cat,x:Math.max(0,Math.min(MAP_W-1,cat.x)),y:Math.max(0,Math.min(MAP_H-1,cat.y))},catName:typeof raw.catName==="string"?raw.catName.slice(0,18):"",letterOpened:!!raw.letterOpened,seedInventory:raw.seedInventory.slice(),selectedSeed:raw.selectedSeed};
+    return {schemaVersion:1,plots,leaves:Math.floor(raw.leaves),discoveredFlowers:Array.isArray(raw.discoveredFlowers)?[...new Set(raw.discoveredFlowers.filter(n=>Number.isInteger(n)&&n>=0&&n<FLOWERS.length))]:[],decorInventory:Array.isArray(raw.decorInventory)?DECORATIONS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(raw.decorInventory[i])||0)))):DECORATIONS.map((_,i)=>i===0?1:0),decorations:Array.isArray(raw.decorations)?raw.decorations.filter(d=>d&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<MAP_W&&d.y>=0&&d.y<MAP_H&&Number.isInteger(d.type)&&d.type>=0&&d.type<DECORATIONS.length).map(d=>({x:d.x,y:d.y,type:d.type})):[],cat:sanitizeBackupCat(cat),catName:typeof raw.catName==="string"?raw.catName.slice(0,18):"",letterOpened:!!raw.letterOpened,seedInventory:raw.seedInventory.slice(),selectedSeed:raw.selectedSeed};
   }
   async function exportBackup(){
     await saveQueue;
