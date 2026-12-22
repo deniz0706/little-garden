@@ -92,7 +92,7 @@ Still not release-approved: hand-painted art production/integration (the loader 
 2. Migrate localStorage prototype state to IndexedDB with a versioned schema and migration path.
 3. Save on meaningful state changes and recover safely after interruption.
 4. JSON export/import backup with schema validation and confirmation before overwrite.
-5. Add PNG icons at 192px and 512px plus manifest metadata.
+5. [x] Generate 192px/512px regular and maskable PNG icons from the SVG masters during CI and Pages deployment; manifest and offline cache include them.
 6. [x] Add platform-aware install entry: native prompt where supported and Safari Add to Home Screen instructions on iOS.
 7. Service worker precaches the complete app shell and all required local assets.
 8. Verify update strategy so stale caches do not strand users on old builds.
