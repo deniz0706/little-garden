@@ -32,7 +32,7 @@ Keep simulation state separate from drawing. Rendering must not mutate game stat
 - World coordinates are independent from screen pixels.
 - Camera supports pan and zoom, with sensible bounds and a reset/home action if needed.
 - No rotation in MVP.
-- Draw world props through a stable back-to-front queue keyed by world-space ground anchor (x + y), with secondary x and explicit order tie-breakers. Ground tiles and the pond remain in the terrain pass; cottage, mailbox, trees, planted plots, decorative flowers, placed decorations and the cat participate in the shared object pass. Tall sprite art must keep its logical ground-contact anchor independent from its visual top.
+- Draw world props through a stable back-to-front queue keyed by world-space ground anchor (x + y), with secondary x and explicit order tie-breakers. Grass/edge/path tiles and the pond remain in the terrain pass; cottage, mailbox, trees, planted plots, decorative flowers, placed decorations and the cat participate in the shared object pass. Tall sprite art must keep its logical ground-contact anchor independent from its visual top.
 - Interactive hit testing uses world coordinates and explicit object bounds, not only the visual sprite rectangle.
 - Essential touch targets should be larger than the visible detail where appropriate.
 - Avoid excessive canvas redraw work; use requestAnimationFrame for visual updates and separate slower state/save cadence.
@@ -48,7 +48,7 @@ Asset requirements:
 - Avoid baked dynamic shadows; static contact shading is acceptable.
 - Keep source/master art separate from optimized runtime exports where possible.
 - The runtime manifest is `assets/asset-manifest.json`. An empty `assets` array is valid until real art is ready. Missing optional sprites fall back to the current prototype drawing and must never block startup.
-- Sprite IDs currently wired as optional render slots: `cat_idle`, `cat_walk`, `cat_sit`, `cat_sleep`, and `flower_<species>_stage_<0-4>`. Species slugs: tulip, daisy, lavender, rose, peony, hydrangea.
+- Sprite IDs currently wired as optional render slots: `ground_grass`, `ground_edge`, `ground_path`, `ground_soil`, `ground_planted`, `cottage`, `pond`, `tree_oak`, `mailbox`, `decor_pot`, `decor_bench`, `decor_lantern`, `decor_stepping_stone`, `cat_idle`, `cat_walk`, `cat_sit`, `cat_sleep`, and `flower_<species>_stage_<0-4>`. Species slugs: tulip, daisy, lavender, rose, peony, hydrangea.
 - Sprite-sheet frames are read left-to-right, then top-to-bottom. `fps: 0` or omitted means static.
 
 Manifest example:
