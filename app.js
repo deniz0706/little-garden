@@ -79,6 +79,7 @@
       const db=await openSaveDB();
       if(db)await writeSave(db,snapshot);
     }).catch(error=>console.warn("IndexedDB kayıt hatası; localStorage yedeği korunuyor.",error));
+    return saveQueue;
   }
   async function load(){
     let indexedSave=null;
@@ -110,6 +111,46 @@
   $("camera-home").addEventListener("click",()=>{state.camera={x:0,y:0,zoom:1};draw()});
   function clock(){const d=new Date(),hr=d.getHours();const dayKey=[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");if(localStorage.getItem("little-garden-weather-date")!==dayKey){state.weather=["sunny","cloudy","rainy"][Math.floor(Math.random()*3)];localStorage.setItem("little-garden-weather-date",dayKey);localStorage.setItem("little-garden-weather",state.weather)}else state.weather=localStorage.getItem("little-garden-weather")||"sunny";$("date-label").textContent=d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});$("time-label").textContent=hr<6?"İyi geceler":hr<12?"Günaydın":hr<18?"İyi günler":"İyi akşamlar";$("weather-label").textContent=state.weather==="sunny"?"Güneşli":state.weather==="cloudy"?"Bulutlu":"Yağmurlu";$("weather-icon").textContent=state.weather==="sunny"?"☀":state.weather==="cloudy"?"☁":"☂"}
   function moveCat(){const cat=state.cat;if(!cat.targetX||Math.hypot(cat.targetX-cat.x,cat.targetY-cat.y)<.12){cat.targetX=4+Math.random()*9;cat.targetY=2+Math.random()*10;cat.moving=true}const dx=cat.targetX-cat.x,dy=cat.targetY-cat.y,dist=Math.hypot(dx,dy);if(dist>.08){const step=Math.min(dist,.018);cat.x+=dx/dist*step;cat.y+=dy/dist*step;cat.moving=true}else cat.moving=false;cat.phase+=cat.moving ? .03 : .008}
+  function validateBackup(raw){
+    if(!raw||typeof raw!=="object"||Array.isArray(raw)||raw.schemaVersion!==1)throw new Error("Yedek dosyasının sürümü desteklenmiyor.");
+    if(!raw.plots||typeof raw.plots!=="object"||Array.isArray(raw.plots))throw new Error("Bahçe verisi geçersiz.");
+    const plots={};
+    for(const [k,v] of Object.entries(raw.plots)){
+      const match=/^(\\d+),(\\d+)$/.exec(k);if(!match)throw new Error("Yedekte geçersiz bahçe konumu var.");
+      const x=Number(match[1]),y=Number(match[2]);if(x<0||x>=MAP_W||y<0||y>=MAP_H||!v||typeof v!=="object"||Array.isArray(v))throw new Error("Yedekte geçersiz tarla kaydı var.");
+      if(typeof v.planted!=="boolean")throw new Error("Yedekte tarla durumu eksik.");
+      if(v.planted&&(!Number.isInteger(v.type)||v.type<0||v.type>=FLOWERS.length||!Number.isFinite(v.plantedAt)||v.plantedAt<=0))throw new Error("Yedekte çiçek bilgisi geçersiz.");
+      plots[k]={planted:v.planted,tilled:!!v.tilled};
+      if(v.planted){plots[k].type=v.type;plots[k].plantedAt=v.plantedAt;plots[k].wateredAt=Number.isFinite(v.wateredAt)?v.wateredAt:null}
+    }
+    if(!Number.isFinite(raw.leaves)||raw.leaves<0||raw.leaves>1000000)throw new Error("Yaprak miktarı geçersiz.");
+    if(!Array.isArray(raw.seedInventory)||raw.seedInventory.length!==FLOWERS.length||raw.seedInventory.some(n=>!Number.isInteger(n)||n<0||n>9999))throw new Error("Tohum stoğu geçersiz.");
+    if(!Number.isInteger(raw.selectedSeed)||raw.selectedSeed<0||raw.selectedSeed>=FLOWERS.length)throw new Error("Seçili tohum geçersiz.");
+    const cat=raw.cat&&typeof raw.cat==="object"?raw.cat:null;
+    if(!cat||!Number.isFinite(cat.x)||!Number.isFinite(cat.y))throw new Error("Kedi konumu geçersiz.");
+    return {schemaVersion:1,plots,leaves:Math.floor(raw.leaves),cat:{...state.cat,x:Math.max(0,Math.min(MAP_W-1,cat.x)),y:Math.max(0,Math.min(MAP_H-1,cat.y))},catName:typeof raw.catName==="string"?raw.catName.slice(0,18):"",letterOpened:!!raw.letterOpened,seedInventory:raw.seedInventory.slice(),selectedSeed:raw.selectedSeed};
+  }
+  async function exportBackup(){
+    await saveQueue;
+    const blob=new Blob([JSON.stringify(saveSnapshot(),null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),link=document.createElement("a");
+    link.href=url;link.download="little-garden-yedek-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+    notify("Bahçenin yedeği hazır. ♡");
+  }
+  $("backup-export").addEventListener("click",exportBackup);
+  $("backup-import").addEventListener("change",async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try{
+      if(file.size>2*1024*1024)throw new Error("Yedek dosyası 2 MB sınırını aşıyor.");
+      const parsed=JSON.parse(await file.text()),backup=validateBackup(parsed);
+      if(!confirm("Bu yedek mevcut bahçenin yerini alacak. Devam edilsin mi?"))return;
+      if(!applySave(backup))throw new Error("Yedek uygulanamadı.");
+      await save();updateCounts();renderSeedShop();draw();
+      notify("Bahçen yedekten geri yüklendi. 🌱");
+    }catch(error){notify(error.message||"Yedek dosyası okunamadı.");}
+    finally{e.target.value=""}
+  });
   function openSeedShop(){renderSeedShop();$("seed-modal").classList.remove("hidden")}
   function renderSeedShop(){
     const list=$("seed-list");if(!list)return;list.replaceChildren();
