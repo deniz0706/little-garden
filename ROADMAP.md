@@ -26,7 +26,7 @@ Implemented in the current prototype and merged to main:
 - Irregular sprite-atlas crops with per-object logical sizes/anchors, shared image loading and deduplicated offline precaching.
 - Automated regression tests for growth/watering, camera projection, decoration placement, backup cat state, reduced-motion refresh and atlas rendering.
 
-Still not release-approved: hand-painted art production/integration (the loader is ready, but the manifest is intentionally empty), visual validation of the sprite renderer and depth overlap, private letter text/reveal, background music, PNG install icons, offline/update acceptance and real-device QA. Current emoji/geometric decoration and scene rendering are temporary placeholders, not final art. Optional sound effects and reduced-motion controls are implemented.
+Still not release-approved: hand-painted art integration (a 98-sprite review candidate has been extracted and inventoried in `docs/ASSET_PACK_QA.md`, but the runtime manifest remains intentionally empty), visual validation of the sprite renderer and depth overlap, private letter text/reveal, background music, offline/update acceptance and real-device QA. Current emoji/geometric decoration and scene rendering are temporary placeholders, not final art. Optional sound effects and reduced-motion controls are implemented.
 
 ## 3. Workstreams and priority
 
@@ -35,12 +35,13 @@ Still not release-approved: hand-painted art production/integration (the loader 
 2. [x] Add manifest-driven sprite loading, frame metadata, ground anchors and offline precaching; wire all ground, environment, decoration, flower and cat render slots.
 3. [x] Support irregular atlas rectangles, shared source-image loading and deduplicated offline precaching while preserving uniform animation grids.
 4. [x] Add regression tests for growth/watering, camera projection, decoration placement, backup cat state, reduced-motion refresh and atlas rendering.
-5. Produce a consistent environment pack: ground, path, cottage, pond, trees, flower beds, mailbox and core props.
-6. Produce the cream-white cat with consistent idle, walk, sit, sleep and reaction states.
-7. Produce six flower species with five growth stages each.
-8. Create a contact sheet and inspect assets at actual phone scale.
-9. Integrate modular transparent assets into Canvas; preserve independent hit targets and draw order.
-10. Remove all temporary geometric drawings from the release scene.
+5. [~] First 98-sprite review pack extracted and inventoried; add approved PNG binaries to the repository, then map them to runtime IDs and verify anchors (`docs/ASSET_PACK_QA.md`).
+6. Produce/approve a consistent environment pack: ground, path, cottage, pond, trees, flower beds, mailbox and core props.
+7. Produce/approve the cream-white cat with consistent idle, walk, sit, sleep and reaction states.
+8. Verify six flower species with five ordered growth stages each.
+9. Create a contact sheet and inspect assets at actual phone scale.
+10. Integrate modular transparent assets into Canvas; preserve independent hit targets and draw order.
+11. Remove all temporary geometric drawings from the release scene.
 **Acceptance:** the complete scene reads as one coherent hand-painted isometric game at phone and tablet sizes. No mismatched assets, placeholder geometry, opaque cutout backgrounds or visible halos.
 
 ### P0-B: Garden gameplay
