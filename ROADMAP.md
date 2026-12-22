@@ -13,7 +13,20 @@
 - **Privacy:** never commit personal letter text, names, secrets or private content into the public repository. The letter body is supplied by the owner and injected locally/configured privately.
 - **Scope discipline:** new features are not added until P0 art, core loop, save reliability and mobile acceptance are complete.
 
-## 2. Workstreams and priority
+## 2. Current implementation snapshot (Dec 22)
+
+Implemented in the current prototype and merged to main:
+- IndexedDB persistence with legacy localStorage migration and serialized save writes.
+- JSON save export/import with validation and overwrite confirmation.
+- Six selectable flower species, seed stock, Yaprak seed shop, timed growth and harvesting.
+- Four daily weather states, day/night ambience and once-per-day rain watering.
+- First-discovery flower collection and one-time reward.
+- Basic decoration inventory/shop, placement/removal and save/backup persistence.
+- Roaming cat naming, direct pet interaction and persistent affection count.
+
+Still not release-approved: hand-painted art integration, polished renderer/depth sorting, cat animation states beyond the current prototype, private letter text/reveal, sound controls, PNG install icons, offline/update acceptance and real-device QA. Current emoji/geometric decoration and scene rendering are temporary placeholders, not final art.
+
+## 3. Workstreams and priority
 
 ### P0-A: Visual production and renderer integration
 1. Lock the Art Bible and asset naming/anchor conventions.
@@ -92,7 +105,7 @@
 - Clean-install and update-install acceptance tests.
 - Release notes, version number and stable tag.
 
-## 3. Critical path and schedule
+## 4. Critical path and schedule
 
 The schedule is a target, not permission to ship unfinished work.
 
@@ -108,7 +121,7 @@ The schedule is a target, not permission to ship unfinished work.
 
 If a milestone slips, cut optional polish before reducing art quality, save reliability or core-loop correctness.
 
-## 4. Definition of done
+## 5. Definition of done
 
 A task is complete only when:
 - its acceptance criteria are met;
@@ -119,7 +132,7 @@ A task is complete only when:
 
 A merged PR is not proof that the feature works on a real device. Keep implementation status, test status and visual approval separate.
 
-## 5. Explicitly out of scope for first release
+## 6. Explicitly out of scope for first release
 
 - Multiple large regions or an endless map.
 - 3D graphics, multiplayer, accounts, cloud sync or server economy.
@@ -129,7 +142,7 @@ A merged PR is not proof that the feature works on a real device. Keep implement
 - Complex camera rotation, pathfinding simulation or physics.
 - Unapproved personal content in public source.
 
-## 6. Related specifications
+## 7. Related specifications
 
 - [Game Design](GAME_DESIGN.md): player experience, world layout, mechanics and content.
 - [Technical Design](TECHNICAL_DESIGN.md): renderer, data model, persistence and PWA architecture.
