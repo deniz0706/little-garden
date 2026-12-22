@@ -77,6 +77,11 @@ jobs:
           }
           if (!html.includes('id="sound-toggle"')) throw new Error('Ses kontrolü HTML içinde bulunamadı');
           if (!html.includes('id="motion-toggle"') || !html.includes('aria-live="polite"')) throw new Error('Hareket kontrolü veya canlı durum bildirimi eksik');
+          if (!html.includes('id="install-toggle"') || !html.includes('id="install-modal"')) throw new Error('PWA yükleme arayüzü eksik');
+          const appInstall = fs.readFileSync('app.js', 'utf8');
+          for (const token of ['beforeinstallprompt', 'appinstalled', 'display-mode: standalone', 'Ana Ekrana Ekle']) {
+            if (!appInstall.includes(token)) throw new Error(`PWA yükleme akışı eksik: ${token}`);
+          }
           const appMotion = fs.readFileSync('app.js', 'utf8');
           for (const token of ['prefers-reduced-motion: reduce', 'function setReducedMotion', 'function syncGardenLoop', 'aria-pressed']) {
             if (!appMotion.includes(token)) throw new Error(`Erişilebilirlik özelliği eksik: ${token}`);
