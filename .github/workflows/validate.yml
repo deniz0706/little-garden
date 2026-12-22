@@ -18,6 +18,14 @@ jobs:
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
+      - name: Python ortamını hazırla
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: PWA ikonlarını üret
+        run: |
+          python -m pip install --disable-pip-version-check cairosvg
+          python scripts/build_pwa_icons.py
       - name: JavaScript sözdizimini denetle
         run: |
           node --check app.js
@@ -33,6 +41,10 @@ jobs:
           test -s sw.js
           test -s assets/icon.svg
           test -s assets/icon-maskable.svg
+          test -s assets/icon-192.png
+          test -s assets/icon-512.png
+          test -s assets/icon-maskable-192.png
+          test -s assets/icon-maskable-512.png
           test -s assets/asset-manifest.json
       - name: HTML, PWA ve sprite varlıklarını doğrula
         run: |
@@ -43,6 +55,13 @@ jobs:
             if (!html.includes(file)) throw new Error(`index.html içinde ${file} referansı yok`);
           }
           const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          for (const [file, size] of [['assets/icon-192.png',192],['assets/icon-512.png',512],['assets/icon-maskable-192.png',192],['assets/icon-maskable-512.png',512]]) {
+            const png = fs.readFileSync(file);
+            if (png.toString('hex',0,8) !== '89504e470d0a1a0a' || png.readUInt32BE(16) !== size || png.readUInt32BE(20) !== size) {
+              throw new Error(`PNG icon dimensions or signature invalid: ${file}`);
+            }
+          }
+
           for (const icon of manifest.icons || []) {
             const path = icon.src.replace(/^\.\//, '');
             if (!fs.existsSync(path)) throw new Error(`Manifest icon missing: ${path}`);
@@ -95,7 +114,7 @@ jobs:
             throw new Error('Ses tercihi veya kapalı durum kontrolü eksik');
           }
           const sw = fs.readFileSync('sw.js', 'utf8');
-          if (!sw.includes('./assets/icon-maskable.svg') || !sw.includes('asset-manifest.json') || !sw.includes('cache.addAll(urls)')) {
+          if (!sw.includes('./assets/icon-maskable.svg') || !sw.includes('./assets/icon-192.png') || !sw.includes('./assets/icon-maskable-512.png') || !sw.includes('asset-manifest.json') || !sw.includes('cache.addAll(urls)')) {
             throw new Error('Service worker ikon veya dinamik sprite önbelleklemesini içermiyor');
           }
           for (const file of ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest']) {
