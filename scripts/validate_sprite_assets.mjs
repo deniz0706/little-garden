@@ -78,6 +78,10 @@ function validate() {
     if (!frame || !Number.isInteger(frame.width) || frame.width < 1 || !Number.isInteger(frame.height) || frame.height < 1 || !Number.isInteger(frame.count) || frame.count < 1) {
       fail(`Invalid frame metadata: ${asset.id}`);
     }
+    const hasAtlasPosition = frame.x !== undefined || frame.y !== undefined;
+    if (hasAtlasPosition && (!Number.isInteger(frame.x) || frame.x < 0 || !Number.isInteger(frame.y) || frame.y < 0 || frame.count !== 1)) {
+      fail(`Invalid atlas rectangle metadata: ${asset.id}`);
+    }
     if (!finitePair(asset.size)) fail(`Invalid logical display size: ${asset.id}`);
     if (!Array.isArray(asset.anchor) || asset.anchor.length !== 2 || !asset.anchor.every(Number.isFinite) || asset.anchor[0] < 0 || asset.anchor[0] > asset.size[0] || asset.anchor[1] < 0 || asset.anchor[1] > asset.size[1]) {
       fail(`Invalid ground anchor: ${asset.id}`);
@@ -85,11 +89,17 @@ function validate() {
     if (asset.fps !== undefined && (!Number.isFinite(asset.fps) || asset.fps < 0)) fail(`Invalid animation FPS: ${asset.id}`);
     const bytes = fs.readFileSync(absolute);
     const info = /\.png$/i.test(asset.src) ? pngInfo(bytes, asset.src) : webpInfo(bytes, asset.src);
-    if (info.width % frame.width !== 0 || info.height % frame.height !== 0) {
-      fail(`Image dimensions ${info.width}x${info.height} do not form a complete ${frame.width}x${frame.height} frame grid: ${asset.id}`);
+    if (hasAtlasPosition) {
+      if (frame.x + frame.width > info.width || frame.y + frame.height > info.height) {
+        fail(`Atlas rectangle exceeds image bounds ${info.width}x${info.height}: ${asset.id}`);
+      }
+    } else {
+      if (info.width % frame.width !== 0 || info.height % frame.height !== 0) {
+        fail(`Image dimensions ${info.width}x${info.height} do not form a complete ${frame.width}x${frame.height} frame grid: ${asset.id}`);
+      }
+      const capacity = (info.width / frame.width) * (info.height / frame.height);
+      if (capacity < frame.count) fail(`Declared ${frame.count} frames exceed image capacity ${capacity}: ${asset.id}`);
     }
-    const capacity = (info.width / frame.width) * (info.height / frame.height);
-    if (capacity < frame.count) fail(`Declared ${frame.count} frames exceed image capacity ${capacity}: ${asset.id}`);
     if (/\.png$/i.test(asset.src) && !info.hasTransparency) fail(`PNG transparency channel missing: ${asset.id}`);
     console.log(`✓ ${asset.id}: ${info.width}x${info.height} ${info.format}, ${frame.count} frame(s)`);
   }

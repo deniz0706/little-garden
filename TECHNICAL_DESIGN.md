@@ -42,7 +42,7 @@ Keep simulation state separate from drawing. Rendering must not mutate game stat
 Asset requirements:
 - Transparent PNG or WebP, local files, 2x/3x source art with an explicitly documented in-game display size.
 - Keep interactive objects modular. Do not flatten the entire garden into one background.
-- Sprite sheets use a uniform frame grid. Individual images remain acceptable when atlas packing risks the deadline.
+- Sprite sheets may use either a uniform frame grid (best for animation) or explicit atlas rectangles (best for category sheets with differently sized objects). Multiple manifest entries may point to the same atlas file, each with its own crop rectangle, logical display size and ground anchor. The runtime loads each shared image once and the service worker precaches each source once.
 - Every record has a stable ID, local path, source frame dimensions/count, logical display size and a ground-contact anchor measured from the top-left of one frame.
 - Use a contact sheet and inspect assets at actual phone/tablet scale before integration.
 - Avoid baked dynamic shadows; static contact shading is acceptable.
@@ -66,6 +66,29 @@ Manifest example:
 }
 ```
 Here, source frames are 2x the logical display size. The anchor is the cat's ground-contact point, not the visual center. Only same-origin files under `assets/` are allowed; the service worker precaches every manifest entry during installation.
+For an irregular category sheet, an asset may instead define an explicit crop rectangle:
+```json
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "tree_blossom",
+      "src": "assets/environment/nature-sheet.png",
+      "frame": { "x": 32, "y": 24, "width": 420, "height": 510, "count": 1 },
+      "size": [210, 255],
+      "anchor": [105, 246]
+    },
+    {
+      "id": "tree_willow",
+      "src": "assets/environment/nature-sheet.png",
+      "frame": { "x": 480, "y": 18, "width": 390, "height": 540, "count": 1 },
+      "size": [195, 270],
+      "anchor": [98, 260]
+    }
+  ]
+}
+```
+When either `x` or `y` is present, both must be non-negative integers and `count` must be 1. The rectangle must fit completely inside the source image. Entries may share `src`; each receives its own crop and anchor. Existing grid-based animation records remain unchanged.
 
 ## 5. Simulation rules
 

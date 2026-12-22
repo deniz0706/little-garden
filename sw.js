@@ -1,4 +1,4 @@
-const CACHE_NAME="little-garden-v20";
+const CACHE_NAME="little-garden-v21";
 const ASSET_MANIFEST="./assets/asset-manifest.json";
 const APP_SHELL=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest",ASSET_MANIFEST,"./assets/icon.svg","./assets/icon-maskable.svg","./assets/icon-192.png","./assets/icon-512.png","./assets/icon-maskable-192.png","./assets/icon-maskable-512.png"];
 async function precacheApp(){
@@ -8,12 +8,12 @@ async function precacheApp(){
   if(!response)throw new Error("Asset manifest önbellekte bulunamadı.");
   const manifest=await response.json();
   if(manifest.schemaVersion!==1||!Array.isArray(manifest.assets))throw new Error("Asset manifest şeması geçersiz.");
-  const urls=manifest.assets.map(asset=>{
+  const urls=[...new Set(manifest.assets.map(asset=>{
     if(!asset||typeof asset.src!=="string"||!asset.src.startsWith("assets/")||asset.src.includes(".."))throw new Error("Geçersiz yerel asset yolu.");
     const url=new URL("./"+asset.src,self.location.href);
     if(url.origin!==self.location.origin)throw new Error("Uzak asset kaynağına izin verilmiyor.");
     return url.href;
-  });
+  }))];
   if(urls.length)await cache.addAll(urls);
 }
 self.addEventListener("install",event=>{event.waitUntil(precacheApp().then(()=>self.skipWaiting()))});

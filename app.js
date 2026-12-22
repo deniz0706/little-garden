@@ -8,10 +8,19 @@
   const RESERVED_DECOR_AREAS=[[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
   const ASSET_MANIFEST="./assets/asset-manifest.json";
   const spriteAssets=new Map();
+  const spriteImagePromises=new Map();
+  function loadSpriteImage(url){
+    if(!spriteImagePromises.has(url)){
+      spriteImagePromises.set(url,new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("Görsel yüklenemedi: "+url));image.src=url}));
+    }
+    return spriteImagePromises.get(url);
+  }
   function validAssetRecord(asset){
     if(!asset||typeof asset!=="object"||typeof asset.id!=="string"||! /^[a-z0-9][a-z0-9_-]*$/.test(asset.id))return false;
     if(typeof asset.src!=="string"||!asset.src.startsWith("assets/")||asset.src.includes(".."))return false;
     if(!asset.frame||!Number.isInteger(asset.frame.width)||asset.frame.width<1||!Number.isInteger(asset.frame.height)||asset.frame.height<1||!Number.isInteger(asset.frame.count)||asset.frame.count<1)return false;
+    const hasAtlasPosition=asset.frame.x!==undefined||asset.frame.y!==undefined;
+    if(hasAtlasPosition&&(!Number.isInteger(asset.frame.x)||asset.frame.x<0||!Number.isInteger(asset.frame.y)||asset.frame.y<0||asset.frame.count!==1))return false;
     if(!Array.isArray(asset.size)||asset.size.length!==2||!asset.size.every(n=>Number.isFinite(n)&&n>0))return false;
     if(!Array.isArray(asset.anchor)||asset.anchor.length!==2||!asset.anchor.every(Number.isFinite))return false;
     if(asset.anchor[0]<0||asset.anchor[0]>asset.size[0]||asset.anchor[1]<0||asset.anchor[1]>asset.size[1])return false;
@@ -30,11 +39,16 @@
         try{
           const url=new URL(asset.src,document.baseURI);
           if(url.origin!==location.origin)throw new Error("Uzak görsel kaynağına izin verilmiyor.");
-          const image=new Image();
-          await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("Görsel yüklenemedi: "+asset.src));image.src=url.href});
-          const columns=Math.floor(image.naturalWidth/asset.frame.width),rows=Math.floor(image.naturalHeight/asset.frame.height);
-          if(columns*rows<asset.frame.count)throw new Error("Sprite sheet kare sayısı görsel boyutunu aşıyor: "+asset.id);
-          spriteAssets.set(asset.id,{...asset,image,columns});
+          const image=await loadSpriteImage(url.href);
+          if(asset.frame.x!==undefined||asset.frame.y!==undefined){
+            const rect={x:asset.frame.x,y:asset.frame.y,width:asset.frame.width,height:asset.frame.height};
+            if(rect.x+rect.width>image.naturalWidth||rect.y+rect.height>image.naturalHeight)throw new Error("Atlas kırpma alanı görsel sınırlarını aşıyor: "+asset.id);
+            spriteAssets.set(asset.id,{...asset,image,columns:1,rect});
+          }else{
+            const columns=Math.floor(image.naturalWidth/asset.frame.width),rows=Math.floor(image.naturalHeight/asset.frame.height);
+            if(columns*rows<asset.frame.count)throw new Error("Sprite sheet kare sayısı görsel boyutunu aşıyor: "+asset.id);
+            spriteAssets.set(asset.id,{...asset,image,columns});
+          }
         }catch(error){console.warn("Sprite atlandı; çizim yedeği kullanılacak.",error)}
       }));
     }catch(error){console.warn("Sprite sistemi başlatılamadı; prototip çizimleri kullanılacak.",error)}
@@ -53,7 +67,8 @@
     const frame=count>1&&animate&&asset.fps>0?Math.floor(Date.now()/1000*asset.fps)%count:0;
     const sx=(frame%asset.columns)*asset.frame.width,sy=Math.floor(frame/asset.columns)*asset.frame.height;
     const width=asset.size[0]*z,height=asset.size[1]*z;
-    ctx.drawImage(asset.image,sx,sy,asset.frame.width,asset.frame.height,p.x-asset.anchor[0]*z,p.y-asset.anchor[1]*z,width,height);
+    const rect=asset.rect||{x:sx,y:sy,width:asset.frame.width,height:asset.frame.height};
+    ctx.drawImage(asset.image,rect.x,rect.y,rect.width,rect.height,p.x-asset.anchor[0]*z,p.y-asset.anchor[1]*z,width,height);
     return true;
   }
   function tile(x,y,color,assetId="ground_grass"){if(drawWorldSprite(assetId,x,y,1,false))return;const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*state.camera.zoom,TILE_H*state.camera.zoom,color,"#819b7040")}
