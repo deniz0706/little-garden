@@ -13,6 +13,7 @@ Little Garden is a small, personal cozy-garden game, built as a mobile-first ins
 - Basic decoration shop, placement and removal.
 - IndexedDB save with localStorage migration and JSON backup/restore.
 - PWA manifest and service-worker offline app shell.
+- Platform-aware installation entry point: native browser prompt where available, Safari Add to Home Screen guidance on iOS.
 
 **Visual status:** current Canvas geometry and emoji props are functional placeholders. The final release still requires the hand-painted modular art pack and real-device visual acceptance. The private letter text also remains to be supplied and must not be committed to this public repository.
 
@@ -32,7 +33,7 @@ The project intentionally uses vanilla HTML, CSS and JavaScript with Canvas 2D t
 
 ## Local preview
 
-Serve the repository through a local HTTP server or open the GitHub Pages deployment. Service workers and install behavior require HTTPS or localhost.
+Serve the repository through a local HTTP server or open the GitHub Pages deployment. Service workers and install behavior require HTTPS or localhost. On Android Chromium, use the in-app install entry when the browser offers it. On iPhone/iPad, open the page in Safari, tap Share, then Add to Home Screen. When already installed, the install entry is hidden.
 
 ## GitHub Pages
 
