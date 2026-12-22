@@ -1,0 +1,46 @@
+name: Little Garden Validation
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+      - name: JavaScript sözdizimini denetle
+        run: node --check app.js
+      - name: Manifest JSON kontrolü
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest geçerli')"
+      - name: Gerekli uygulama dosyalarını kontrol et
+        run: |
+          test -s index.html
+          test -s styles.css
+          test -s app.js
+          test -s manifest.webmanifest
+          test -s sw.js
+          test -s assets/icon.svg
+      - name: HTML ve PWA referanslarını kontrol et
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          for (const file of ['styles.css', 'app.js', 'manifest.webmanifest']) {
+            if (!html.includes(file)) throw new Error(`index.html içinde ${file} referansı yok`);
+          }
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          for (const file of ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest']) {
+            if (!sw.includes(file)) throw new Error(`Service worker önbelleğinde ${file} eksik`);
+          }
+          console.log('Uygulama kabuğu ve önbellek referansları geçerli');
+          NODE
