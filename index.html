@@ -32,6 +32,7 @@
       <button class="shop-open" id="decor-open" type="button">Dekor</button>
       <button class="shop-open sound-toggle" id="sound-toggle" type="button" aria-pressed="false">Ses kapalı</button>
       <button class="shop-open motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Hareket normal</button>
+      <button class="shop-open install-toggle" id="install-toggle" type="button">Uygulamayı yükle</button>
     </section>
     <nav class="toolbar" aria-label="Bahçe araçları">
       <button class="tool active" data-tool="select" aria-pressed="true" aria-label="Seçme aracı"><span>👆</span><small>Seç</small></button>
@@ -49,6 +50,7 @@
   <section class="backup-modal hidden" id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-title"><article class="backup-card"><p class="backup-kicker">KÜÇÜK BAHÇENİN GÜVENLİĞİ</p><h2 id="backup-title">Bahçe yedeği</h2><p>İlerlemeni bir dosyaya kaydet veya daha önce aldığın yedeği geri yükle.</p><button id="backup-export" type="button">Yedeği dışa aktar</button><label class="backup-import-label" for="backup-import">Yedekten geri yükle</label><input id="backup-import" type="file" accept="application/json,.json"><button id="backup-close" class="backup-close" type="button">Kapat</button></article></section>
   <section class="seed-modal hidden" id="seed-modal" role="dialog" aria-modal="true" aria-labelledby="seed-title"><article class="seed-card"><header><div><p>BAHÇE DÜKKÂNI</p><h2 id="seed-title">Tohum kesesi</h2></div><strong id="shop-balance">0 yaprak</strong></header><p class="seed-intro">Yetiştirmek istediğin çiçeği seç veya yapraklarınla yeni tohum al.</p><div id="seed-list" class="seed-list"></div><button id="seed-close" class="seed-close" type="button">Bahçeye dön</button></article></section>
   <section class="letter-modal hidden" id="letter-modal" role="dialog" aria-modal="true" aria-labelledby="letter-title"><article class="letter-paper"><div class="letter-stamp">✿</div><p class="letter-kicker">LITTLE GARDEN · POSTA KUTUSU</p><h2 id="letter-title">Sana küçük bir mektup</h2><p id="letter-state" class="letter-state">Posta kutusunda sana ayrılmış bir mektup var.</p><div class="letter-lines" aria-hidden="true"><i></i><i></i><i></i></div><button id="letter-close" type="button">Mektubu kapat</button></article></section>
+  <section class="seed-modal install-modal hidden" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-title"><article class="seed-card"><header><div><p>LITTLE GARDEN</p><h2 id="install-title">Bahçeni ana ekrana ekle</h2></div><strong>♡</strong></header><p class="seed-intro" id="install-instructions">Little Garden'ı uygulama gibi kullanmak için ana ekrana ekleyebilirsin.</p><ol class="install-steps" id="install-steps"></ol><button id="install-close" class="seed-close" type="button">Bahçeye dön</button></article></section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="./app.js" defer></script>
 </body>
