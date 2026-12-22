@@ -34,6 +34,8 @@ jobs:
         run: node scripts/test_growth.mjs
       - name: İzometrik kamera projeksiyonunu test et
         run: node scripts/test_projection.mjs
+      - name: Bahçe dekorasyon yerleşimini test et
+        run: node scripts/test_placement.mjs
       - name: Sprite dosyalarını ve kare ölçülerini doğrula
         run: node scripts/validate_sprite_assets.mjs
       - name: Manifest JSON kontrolü
