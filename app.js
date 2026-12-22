@@ -117,6 +117,7 @@
   const installButton=$("install-toggle");
   const installModal=$("install-modal");
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const isAndroid=/android/i.test(navigator.userAgent);
   let appInstalled=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   function updateInstallButton(){if(installButton)installButton.hidden=appInstalled}
   function showInstallGuide(){
@@ -127,8 +128,9 @@
     items.forEach(label=>{const li=document.createElement("li");li.textContent=label;steps.append(li)});
     $("install-instructions").textContent=isIOS
       ?"iPhone ve iPad'de yükleme Safari'nin Paylaş menüsünden yapılır. Bu ekranda sahte bir yükleme penceresi göstermiyoruz."
-      ?"Bu tarayıcı şu anda doğrudan yükleme penceresi sunmuyor. Menüdeki yükleme seçeneğini kullanabilirsin."
-      :"Little Garden'ı ana ekrana ekleyerek tam ekran, uygulama gibi kullanabilirsin.";
+      :isAndroid
+        ?"Tarayıcı yükleme penceresi sunmadığında menüden Uygulamayı yükle veya Ana ekrana ekle seçeneğini kullan."
+        :"Tarayıcı menüsündeki Uygulamayı yükle seçeneğiyle Little Garden'ı ayrı bir pencereye ekleyebilirsin.";
     installModal.classList.remove("hidden");
   }
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;updateInstallButton()});
