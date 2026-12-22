@@ -99,7 +99,8 @@ Still not release-approved: hand-painted art production/integration (the loader 
 **Acceptance:** after one successful online load/install, the app launches offline, keeps progress after reload/update and can export/import a backup.
 
 ### P1: Polish and release readiness
-- Sound and music toggles; all audio off by default or start only after user gesture.
+- [x] Optional sound-effects toggle, off by default; short local Web Audio cues only after user gesture.
+- Background music toggle/track remains open; no music file is integrated yet.
 - Reduced-motion option and readable contrast.
 - Touch targets, safe-area insets, portrait/landscape fallback behavior.
 - Performance check on mid-range mobile hardware and tablet.

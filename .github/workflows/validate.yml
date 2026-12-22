@@ -75,6 +75,11 @@ jobs:
               throw new Error(`Sprite FPS geçersiz: ${asset.id}`);
             }
           }
+          if (!html.includes('id="sound-toggle"')) throw new Error('Ses kontrolü HTML içinde bulunamadı');
+          const app = fs.readFileSync('app.js', 'utf8');
+          if (!app.includes('little-garden-sound') || !app.includes('function playSound') || !app.includes('if(!soundEnabled)return')) {
+            throw new Error('Ses tercihi veya kapalı durum kontrolü eksik');
+          }
           const sw = fs.readFileSync('sw.js', 'utf8');
           if (!sw.includes('./assets/icon-maskable.svg') || !sw.includes('asset-manifest.json') || !sw.includes('cache.addAll(urls)')) {
             throw new Error('Service worker ikon veya dinamik sprite önbelleklemesini içermiyor');

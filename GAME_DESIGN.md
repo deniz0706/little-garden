@@ -148,7 +148,8 @@ Important content rule: the letter is a personal gift message. The actual wordin
 - App-like full-screen presentation, not a conventional website layout.
 - Calm, minimal interface that leaves the garden as the focus.
 - Clear tool feedback and readable status.
-- Audio/music controls are planned; audio must not autoplay before a user gesture and must be easy to mute.
+- Optional short sound effects are implemented as original Web Audio tones; sound is off by default, can be toggled, and never plays before an explicit user gesture.
+- Background music remains a separate optional art/audio deliverable. Do not autoplay or synthesize a looping substitute.
 - Touch interactions must work without hover.
 - Reduced-motion and readable contrast are desirable release polish.
 

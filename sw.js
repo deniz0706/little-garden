@@ -1,4 +1,4 @@
-const CACHE_NAME="little-garden-v16";
+const CACHE_NAME="little-garden-v17";
 const ASSET_MANIFEST="./assets/asset-manifest.json";
 const APP_SHELL=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest",ASSET_MANIFEST,"./assets/icon.svg","./assets/icon-maskable.svg"];
 async function precacheApp(){
