@@ -25,6 +25,7 @@
       <div><span class="status-icon">☼</span><span id="time-label">Günaydın</span></div>
       <div><span class="status-icon">🍃</span><span id="leaf-count">0 yaprak</span></div>
       <div><span class="status-icon">🌷</span><span id="plant-count">0 çiçek</span></div>
+      <button class="shop-open" id="shop-open" type="button">Tohumlar</button>
     </section>
     <nav class="toolbar" aria-label="Bahçe araçları">
       <button class="tool active" data-tool="select"><span>👆</span><small>Seç</small></button>
@@ -36,6 +37,7 @@
     <footer class="bottom-note">Yavaşla, nefes al. Burası senin küçük bahçen. <span>♡</span></footer>
   </main>
   <section class="name-modal hidden" id="cat-name-modal" role="dialog" aria-modal="true" aria-labelledby="cat-name-title"><div class="name-card"><div class="name-flower">✿</div><h2 id="cat-name-title">Yeni dostuna bir isim ver</h2><p>Bu bahçenin minik kedisinin adı ne olsun?</p><input id="cat-name-input" type="text" maxlength="18" placeholder="Bir isim yaz..." autocomplete="off"><button id="cat-name-save" type="button">Bahçeye hoş geldin ♡</button></div></section>
+  <section class="seed-modal hidden" id="seed-modal" role="dialog" aria-modal="true" aria-labelledby="seed-title"><article class="seed-card"><header><div><p>BAHÇE DÜKKÂNI</p><h2 id="seed-title">Tohum kesesi</h2></div><strong id="shop-balance">0 yaprak</strong></header><p class="seed-intro">Yetiştirmek istediğin çiçeği seç veya yapraklarınla yeni tohum al.</p><div id="seed-list" class="seed-list"></div><button id="seed-close" class="seed-close" type="button">Bahçeye dön</button></article></section>
   <section class="letter-modal hidden" id="letter-modal" role="dialog" aria-modal="true" aria-labelledby="letter-title"><article class="letter-paper"><div class="letter-stamp">✿</div><p class="letter-kicker">LITTLE GARDEN · POSTA KUTUSU</p><h2 id="letter-title">Sana küçük bir mektup</h2><p id="letter-state" class="letter-state">Posta kutusunda sana ayrılmış bir mektup var.</p><div class="letter-lines" aria-hidden="true"><i></i><i></i><i></i></div><button id="letter-close" type="button">Mektubu kapat</button></article></section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="./app.js" defer></script>
