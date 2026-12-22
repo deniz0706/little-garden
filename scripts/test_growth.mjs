@@ -16,11 +16,11 @@ function extract(startMarker, endMarker) {
   return source.slice(start, end).trim();
 }
 const waterPlant = vm.runInNewContext(
-  `(${extract("  function waterPlant(", "\\n  function getGrowth(")})`,
+  `(${extract("  function waterPlant(", "  function getGrowth(")})`,
   { Date: TestDate }
 );
 const getGrowth = vm.runInNewContext(
-  `(${extract("  function getGrowth(", "\\n  let deferredInstallPrompt")})`,
+  `(${extract("  function getGrowth(", "  let deferredInstallPrompt")})`,
   { Date: TestDate, FLOWERS: flowers }
 );
 
