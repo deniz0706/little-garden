@@ -45,7 +45,7 @@
   function roundRect(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
   function diamond(x,y,w,h,fill,stroke){ctx.beginPath();ctx.moveTo(x,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x,y+h/2);ctx.lineTo(x-w/2,y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
   function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
-  function worldToScreen(x,y){const p=iso(x,y),w=canvas.clientWidth,h=canvas.clientHeight;return{x:p.x+state.camera.x+w/2,y:p.y+state.camera.y+h*.43}}
+  function worldToScreen(x,y){const p=iso(x,y),w=canvas.clientWidth,h=canvas.clientHeight,z=state.camera.zoom;return{x:p.x*z+state.camera.x+w/2,y:p.y*z+state.camera.y+h*.43}}
   function drawWorldSprite(id,x,y,scale=1,animate=true){
     const asset=spriteAssets.get(id);if(!asset)return false;
     const z=state.camera.zoom*scale,p=worldToScreen(x,y),count=asset.frame.count;
