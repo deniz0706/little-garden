@@ -30,15 +30,15 @@ Still not release-approved: hand-painted art production/integration (the loader 
 
 ### P0-A: Visual production and renderer integration
 1. [x] Lock the Art Bible and asset naming/anchor conventions.
-2. [x] Add manifest-driven sprite loading, frame metadata, ground anchors and offline precaching; wire all ground, environment, decoration, flower and cat render slots. Real art is still pending.
+2. [x] Add manifest-driven sprite loading, frame metadata, ground anchors and offline precaching; wire all ground, environment, decoration, flower and cat render slots.
 3. [x] Support irregular atlas rectangles, shared source-image loading and deduplicated offline precaching while preserving uniform animation grids.
 4. [x] Add regression tests for growth/watering, camera projection, decoration placement, backup cat state, reduced-motion refresh and atlas rendering.
-2. Produce a consistent environment pack: ground, path, cottage, pond, trees, flower beds, mailbox and core props.
-3. Produce the cream-white cat with consistent idle, walk, sit, sleep and reaction states.
-4. Produce six flower species with five growth stages each.
-5. Create a contact sheet and inspect assets at actual phone scale.
-6. Integrate modular transparent assets into Canvas; preserve independent hit targets and draw order.
-7. Remove all temporary geometric drawings from the release scene.
+5. Produce a consistent environment pack: ground, path, cottage, pond, trees, flower beds, mailbox and core props.
+6. Produce the cream-white cat with consistent idle, walk, sit, sleep and reaction states.
+7. Produce six flower species with five growth stages each.
+8. Create a contact sheet and inspect assets at actual phone scale.
+9. Integrate modular transparent assets into Canvas; preserve independent hit targets and draw order.
+10. Remove all temporary geometric drawings from the release scene.
 **Acceptance:** the complete scene reads as one coherent hand-painted isometric game at phone and tablet sizes. No mismatched assets, placeholder geometry, opaque cutout backgrounds or visible halos.
 
 ### P0-B: Garden gameplay
