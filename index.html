@@ -14,10 +14,10 @@
   <main id="game-shell">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">✿</span><div><strong>Little Garden</strong><small id="date-label">Küçük bahçen</small></div></div>
-      <div class="weather-pill"><span id="weather-icon">☀</span><span id="weather-label">Güneşli</span></div>
+      <div class="weather-pill" role="status" aria-live="polite"><span id="weather-icon">☀</span><span id="weather-label">Güneşli</span></div>
     </header>
     <section class="scene-wrap" aria-label="Bahçe oyun alanı">
-      <canvas id="garden" aria-label="İzometrik bahçe. Parmağınla sürükleyerek gez."></canvas>
+      <canvas id="garden" role="img" aria-describedby="hint" aria-label="İzometrik bahçe oyun alanı. Parmağınla sürükleyerek gez."></canvas>
       <div class="scene-hint" id="hint">Bahçeni keşfetmek için sürükle</div>
       <button class="home-camera" id="camera-home" aria-label="Kamerayı başlangıca getir">⌖</button>
     </section>
@@ -31,14 +31,15 @@
       <button class="shop-open collection-open" id="collection-open" type="button">Kitap</button>
       <button class="shop-open" id="decor-open" type="button">Dekor</button>
       <button class="shop-open sound-toggle" id="sound-toggle" type="button" aria-pressed="false">Ses kapalı</button>
+      <button class="shop-open motion-toggle" id="motion-toggle" type="button" aria-pressed="false">Hareket normal</button>
     </section>
     <nav class="toolbar" aria-label="Bahçe araçları">
-      <button class="tool active" data-tool="select"><span>👆</span><small>Seç</small></button>
-      <button class="tool" data-tool="hoe"><span>♧</span><small>Toprak</small></button>
-      <button class="tool" data-tool="seed"><span>🌱</span><small>Tohum</small></button>
-      <button class="tool" data-tool="water"><span>💧</span><small>Sula</small></button>
-      <button class="tool" data-tool="cat"><span>🐾</span><small>Kedi</small></button>
-      <button class="tool" data-tool="decor"><span>🪴</span><small>Dekor</small></button>
+      <button class="tool active" data-tool="select" aria-pressed="true" aria-label="Seçme aracı"><span>👆</span><small>Seç</small></button>
+      <button class="tool" data-tool="hoe" aria-pressed="false" aria-label="Toprağı hazırla"><span>♧</span><small>Toprak</small></button>
+      <button class="tool" data-tool="seed" aria-pressed="false" aria-label="Tohum ek"><span>🌱</span><small>Tohum</small></button>
+      <button class="tool" data-tool="water" aria-pressed="false" aria-label="Çiçekleri sula"><span>💧</span><small>Sula</small></button>
+      <button class="tool" data-tool="cat" aria-pressed="false" aria-label="Kediyi gönder"><span>🐾</span><small>Kedi</small></button>
+      <button class="tool" data-tool="decor" aria-pressed="false" aria-label="Dekorasyon yerleştir"><span>🪴</span><small>Dekor</small></button>
     </nav>
     <footer class="bottom-note">Yavaşla, nefes al. Burası senin küçük bahçen. <span>♡</span></footer>
   </main>

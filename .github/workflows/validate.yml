@@ -76,6 +76,15 @@ jobs:
             }
           }
           if (!html.includes('id="sound-toggle"')) throw new Error('Ses kontrolü HTML içinde bulunamadı');
+          if (!html.includes('id="motion-toggle"') || !html.includes('aria-live="polite"')) throw new Error('Hareket kontrolü veya canlı durum bildirimi eksik');
+          const appMotion = fs.readFileSync('app.js', 'utf8');
+          for (const token of ['prefers-reduced-motion: reduce', 'function setReducedMotion', 'function syncGardenLoop', 'aria-pressed']) {
+            if (!appMotion.includes(token)) throw new Error(`Erişilebilirlik özelliği eksik: ${token}`);
+          }
+          const css = fs.readFileSync('styles.css', 'utf8');
+          if (!css.includes('@media(prefers-reduced-motion:reduce)') || !css.includes(':focus-visible')) {
+            throw new Error('CSS reduced-motion veya görünür focus stili eksik');
+          }
           const app = fs.readFileSync('app.js', 'utf8');
           if (!app.includes('little-garden-sound') || !app.includes('function playSound') || !app.includes('if(!soundEnabled)return')) {
             throw new Error('Ses tercihi veya kapalı durum kontrolü eksik');
