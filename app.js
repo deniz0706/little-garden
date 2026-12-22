@@ -55,7 +55,7 @@
     ctx.drawImage(asset.image,sx,sy,asset.frame.width,asset.frame.height,p.x-asset.anchor[0]*z,p.y-asset.anchor[1]*z,width,height);
     return true;
   }
-  function tile(x,y,color){const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*state.camera.zoom,TILE_H*state.camera.zoom,color,"#819b7040")}
+  function tile(x,y,color,assetId="ground_grass"){if(drawWorldSprite(assetId,x,y,1,false))return;const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*state.camera.zoom,TILE_H*state.camera.zoom,color,"#819b7040")}
   function drawProceduralFlower(x,y,type=0,scale=1,stage=4){const p=worldToScreen(x,y),z=state.camera.zoom,s=scale*z;ellipse(p.x,p.y+5*s,9*s,4*s,"#78936a66");const height=(5+stage*3)*s;ctx.strokeStyle="#66865d";ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(p.x,p.y+3*s);ctx.quadraticCurveTo(p.x-2*s,p.y-height*.55,p.x,p.y-height);ctx.stroke();ellipse(p.x-4*s,p.y-height*.4,4*s,2*s,"#85a876");ellipse(p.x+4*s,p.y-height*.65,4*s,2*s,"#85a876");const c=FLOWERS[type%FLOWERS.length].color;if(stage>=3){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ellipse(p.x+Math.cos(a)*5*s,p.y-height-2*s+Math.sin(a)*3*s,4*s,5*s,c)}ellipse(p.x,p.y-height-2*s,2.5*s,2.5*s,"#e7c66d")}else{ellipse(p.x,p.y-height,3*s,4*s,stage===0?"#b99b73":"#8eae79")}}
   const FLOWER_ASSET_IDS=["tulip","daisy","lavender","rose","peony","hydrangea"];
   function flower(x,y,type=0,scale=1,stage=4){
@@ -63,10 +63,14 @@
     if(drawWorldSprite(id,x,y,scale,false))return;
     drawProceduralFlower(x,y,type,scale,stage);
   }
-  function tree(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,17*z,7*z,"#657e5a55");ctx.fillStyle="#987b59";ctx.fillRect(p.x-3*z,p.y-35*z,6*z,39*z);ellipse(p.x,p.y-43*z,21*z,23*z,"#7d9b70");ellipse(p.x-12*z,p.y-37*z,13*z,15*z,"#91aa7f");ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#6f9167")}
-  function house(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+8*z,51*z,15*z,"#637c5950");ctx.fillStyle="#e9dfc8";ctx.fillRect(p.x-39*z,p.y-65*z,78*z,68*z);ctx.fillStyle="#b77d68";ctx.beginPath();ctx.moveTo(p.x-48*z,p.y-64*z);ctx.lineTo(p.x,p.y-105*z);ctx.lineTo(p.x+48*z,p.y-64*z);ctx.closePath();ctx.fill();ctx.fillStyle="#8e6257";ctx.fillRect(p.x-8*z,p.y-34*z,17*z,37*z);ctx.fillStyle="#9db6a0";ctx.fillRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.fillRect(p.x+17*z,p.y-48*z,14*z,16*z);ctx.strokeStyle="#fff8e8";ctx.lineWidth=2*z;ctx.strokeRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.strokeRect(p.x+17*z,p.y-48*z,14*z,16*z)}
-  function pond(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y,51*z,25*z,"#9ab9ae");ellipse(p.x,p.y-2*z,44*z,19*z,"#8eb8b0");ctx.strokeStyle="#c4ddd0";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.ellipse(p.x+4*z,p.y-3*z,17*z,5*z,0,0,Math.PI*2);ctx.stroke()}
-  function mailbox(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+4*z,13*z,5*z,"#667c5b55");ctx.fillStyle="#7f6652";ctx.fillRect(p.x-2*z,p.y-18*z,4*z,20*z);roundRect(p.x-10*z,p.y-30*z,20*z,14*z,3*z,"#b77e6d");ctx.fillStyle="#e7c9a9";ctx.fillRect(p.x-7*z,p.y-25*z,14*z,2*z);ctx.fillStyle="#f0dfc5";ctx.fillRect(p.x+4*z,p.y-34*z,2*z,9*z);ctx.fillStyle="#d8a56e";ctx.beginPath();ctx.moveTo(p.x+5*z,p.y-34*z);ctx.lineTo(p.x+12*z,p.y-30*z);ctx.lineTo(p.x+5*z,p.y-27*z);ctx.fill()}
+  function drawProceduralTree(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,17*z,7*z,"#657e5a55");ctx.fillStyle="#987b59";ctx.fillRect(p.x-3*z,p.y-35*z,6*z,39*z);ellipse(p.x,p.y-43*z,21*z,23*z,"#7d9b70");ellipse(p.x-12*z,p.y-37*z,13*z,15*z,"#91aa7f");ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#6f9167")}
+  function tree(x,y){if(drawWorldSprite("tree_oak",x,y,1,false))return;drawProceduralTree(x,y)}
+  function drawProceduralHouse(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+8*z,51*z,15*z,"#637c5950");ctx.fillStyle="#e9dfc8";ctx.fillRect(p.x-39*z,p.y-65*z,78*z,68*z);ctx.fillStyle="#b77d68";ctx.beginPath();ctx.moveTo(p.x-48*z,p.y-64*z);ctx.lineTo(p.x,p.y-105*z);ctx.lineTo(p.x+48*z,p.y-64*z);ctx.closePath();ctx.fill();ctx.fillStyle="#8e6257";ctx.fillRect(p.x-8*z,p.y-34*z,17*z,37*z);ctx.fillStyle="#9db6a0";ctx.fillRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.fillRect(p.x+17*z,p.y-48*z,14*z,16*z);ctx.strokeStyle="#fff8e8";ctx.lineWidth=2*z;ctx.strokeRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.strokeRect(p.x+17*z,p.y-48*z,14*z,16*z)}
+  function house(x,y){if(drawWorldSprite("cottage",x,y,1,false))return;drawProceduralHouse(x,y)}
+  function drawProceduralPond(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y,51*z,25*z,"#9ab9ae");ellipse(p.x,p.y-2*z,44*z,19*z,"#8eb8b0");ctx.strokeStyle="#c4ddd0";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.ellipse(p.x+4*z,p.y-3*z,17*z,5*z,0,0,Math.PI*2);ctx.stroke()}
+  function pond(x,y){if(drawWorldSprite("pond",x,y,1,false))return;drawProceduralPond(x,y)}
+  function drawProceduralMailbox(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+4*z,13*z,5*z,"#667c5b55");ctx.fillStyle="#7f6652";ctx.fillRect(p.x-2*z,p.y-18*z,4*z,20*z);roundRect(p.x-10*z,p.y-30*z,20*z,14*z,3*z,"#b77e6d");ctx.fillStyle="#e7c9a9";ctx.fillRect(p.x-7*z,p.y-25*z,14*z,2*z);ctx.fillStyle="#f0dfc5";ctx.fillRect(p.x+4*z,p.y-34*z,2*z,9*z);ctx.fillStyle="#d8a56e";ctx.beginPath();ctx.moveTo(p.x+5*z,p.y-34*z);ctx.lineTo(p.x+12*z,p.y-30*z);ctx.lineTo(p.x+5*z,p.y-27*z);ctx.fill()}
+  function mailbox(x,y){if(drawWorldSprite("mailbox",x,y,1,false))return;drawProceduralMailbox(x,y)}
   function drawProceduralCat(){const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom,sleep=c.mood==="sleep",sit=c.mood==="sit",bob=sleep?0:(sit?Math.sin(c.phase)*.25:Math.sin(c.phase*2)*.7),tail=Math.sin(c.phase*1.6)*5;ellipse(p.x,p.y+4*z,15*z,6*z,"#637b5a55");if(sleep){ellipse(p.x,p.y-5*z,17*z,9*z,"#f7f0dc");ellipse(p.x-10*z,p.y-10*z,7*z,7*z,"#f7f0dc")}else{ellipse(p.x,p.y-(sit?5:7)*z+bob*z,sit?14*z:13*z,sit?12*z:10*z,"#f7f0dc");ellipse(p.x-8*z,p.y-16*z,7*z,8*z,"#f7f0dc");ellipse(p.x+8*z,p.y-16*z,7*z,8*z,"#f7f0dc")}ctx.fillStyle="#e9b3ad";ctx.beginPath();ctx.moveTo(p.x-12*z,p.y-20*z);ctx.lineTo(p.x-9*z,p.y-30*z);ctx.lineTo(p.x-4*z,p.y-22*z);ctx.fill();ctx.beginPath();ctx.moveTo(p.x+4*z,p.y-22*z);ctx.lineTo(p.x+10*z,p.y-30*z);ctx.lineTo(p.x+13*z,p.y-19*z);ctx.fill();if(sleep){ctx.strokeStyle="#52644e";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x-6*z,p.y-15*z);ctx.quadraticCurveTo(p.x-4*z,p.y-12*z,p.x-2*z,p.y-15*z);ctx.moveTo(p.x+2*z,p.y-15*z);ctx.quadraticCurveTo(p.x+4*z,p.y-12*z,p.x+6*z,p.y-15*z);ctx.stroke();ctx.font=(10*z)+"px serif";ctx.fillStyle="#fff";ctx.fillText("z",p.x+17*z,p.y-29*z);ctx.fillText("z",p.x+23*z,p.y-37*z)}else{ellipse(p.x-4*z,p.y-17*z,1.2*z,1.8*z,"#52644e");ellipse(p.x+4*z,p.y-17*z,1.2*z,1.8*z,"#52644e")}ellipse(p.x,p.y-12*z,2*z,1.4*z,"#d99b9b");ctx.strokeStyle="#f7f0dc";ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(p.x+10*z,p.y-5*z);ctx.quadraticCurveTo(p.x+(23+tail)*z,p.y-20*z,p.x+(17+tail)*z,p.y-27*z);ctx.stroke();if(c.heartUntil>Date.now()){ctx.font=(16*z)+"px serif";ctx.textAlign="center";ctx.fillText("♥",p.x+15*z,p.y-39*z);ctx.fillText("♥",p.x-13*z,p.y-34*z)}}
   function cat(){
     const c=state.cat;
@@ -74,12 +78,20 @@
     if(drawWorldSprite(sprite,c.x,c.y,1,true))return;
     drawProceduralCat();
   }
-  function drawDecoration(item){const p=worldToScreen(item.x,item.y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,15*z,5*z,"#637b5a44");ctx.font=(24*z)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(DECORATIONS[item.type].icon,p.x,p.y-9*z)}
+  const DECOR_ASSET_IDS=["decor_pot","decor_bench","decor_lantern","decor_stepping_stone"];
+  function drawDecoration(item){
+    if(drawWorldSprite(DECOR_ASSET_IDS[item.type]||"decor_pot",item.x,item.y,1,false))return;
+    const p=worldToScreen(item.x,item.y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,15*z,5*z,"#637b5a44");ctx.font=(24*z)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(DECORATIONS[item.type].icon,p.x,p.y-9*z)
+  }
+  function drawPlotGround(x,y,planted){
+    if(drawWorldSprite(planted?"ground_planted":"ground_soil",x,y,.7,false))return;
+    const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,planted?"#8ca879":"#987d60");
+  }
   function draw(){if(!ctx||!canvas.width)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#dce9d7");bg.addColorStop(1,"#cbdcc3");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const edge=Math.min(x,y,MAP_W-1-x,MAP_H-1-y);tile(x,y,edge===0?"#a8bd91":((x*7+y*11)%9===0?"#a9c294":"#b6cba0"))}
+    for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const edge=Math.min(x,y,MAP_W-1-x,MAP_H-1-y);tile(x,y,edge===0?"#a8bd91":((x*7+y*11)%9===0?"#a9c294":"#b6cba0"),edge===0?"ground_edge":"ground_grass")}
     for(let i=0;i<MAP_W;i++){const p=worldToScreen(i,0);if(i%2===0)ellipse(p.x,p.y-15*state.camera.zoom,4*state.camera.zoom,3*state.camera.zoom,"#829d73")}
     pond(3.5,7.3);
-    for(let x=5;x<10;x++)tile(x,9,"#c8b99a");
+    for(let x=5;x<10;x++)tile(x,9,"#c8b99a","ground_path");
     // World props share one stable isometric depth queue. The anchor is the
     // ground-contact point, not the visual center of a tall sprite.
     const queue=[],enqueue=(x,y,order,render)=>queue.push({depth:x+y,secondary:x,order,render});
@@ -89,7 +101,7 @@
     enqueue(12.4,8.1,3,()=>tree(12.4,8.1));
     enqueue(3.1,11.2,4,()=>tree(3.1,11.2));
     enqueue(9.9,11.5,5,()=>tree(9.9,11.5));
-    for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,v.planted?"#8ca879":"#987d60");if(v.planted){const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)}})}
+    for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{drawPlotGround(x,y,v.planted);if(v.planted){const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)}})}
     enqueue(5,6,20,()=>flower(5,6,0,.9));
     enqueue(5.8,6.8,21,()=>flower(5.8,6.8,1,.85));
     enqueue(10.5,8.9,22,()=>flower(10.5,8.9,2,.9));
