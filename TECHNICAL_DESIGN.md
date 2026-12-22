@@ -48,7 +48,7 @@ Asset requirements:
 - Avoid baked dynamic shadows; static contact shading is acceptable.
 - Keep source/master art separate from optimized runtime exports where possible.
 - The runtime manifest is `assets/asset-manifest.json` (schemaVersion 1). An empty `assets` array is valid until real art is ready. Missing optional sprites fall back to procedural prototype drawings and must never block startup. The CI validator checks safe paths, unique IDs, frame grids, logical sizes, anchors, actual PNG/WebP dimensions and PNG transparency support before PR validation and Pages deployment.
-- Sprite IDs currently wired as optional render slots: `ground_grass`, `ground_edge`, `ground_path`, `ground_soil`, `ground_planted`, `cottage`, `pond`, `tree_oak`, `mailbox`, `decor_pot`, `decor_bench`, `decor_lantern`, `decor_stepping_stone`, `cat_idle`, `cat_walk`, `cat_sit`, `cat_sleep`, and `flower_<species>_stage_<0-4>`. Species slugs: tulip, daisy, lavender, rose, peony, hydrangea.
+- Sprite IDs currently wired as optional render slots: `ground_grass`, `ground_edge`, `ground_path`, `ground_soil`, `ground_planted`, `cottage`, `pond`, `tree_oak`, `tree_blossom`, `tree_willow`, `mailbox`, `decor_pot`, `decor_bench`, `decor_lantern`, `decor_stepping_stone`, `cat_idle`, `cat_walk`, `cat_sit`, `cat_sleep`, and `flower_<species>_stage_<0-4>`. Species slugs: tulip, daisy, lavender, rose, peony, hydrangea.
 - Sprite-sheet frames are read left-to-right, then top-to-bottom. `fps: 0` or omitted means static.
 
 Manifest example:

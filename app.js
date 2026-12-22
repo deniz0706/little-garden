@@ -64,7 +64,7 @@
     drawProceduralFlower(x,y,type,scale,stage);
   }
   function drawProceduralTree(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,17*z,7*z,"#657e5a55");ctx.fillStyle="#987b59";ctx.fillRect(p.x-3*z,p.y-35*z,6*z,39*z);ellipse(p.x,p.y-43*z,21*z,23*z,"#7d9b70");ellipse(p.x-12*z,p.y-37*z,13*z,15*z,"#91aa7f");ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#6f9167")}
-  function tree(x,y){if(drawWorldSprite("tree_oak",x,y,1,false))return;drawProceduralTree(x,y)}
+  function tree(x,y,variant="oak"){if(drawWorldSprite("tree_"+variant,x,y,1,false))return;drawProceduralTree(x,y)}
   function drawProceduralHouse(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+8*z,51*z,15*z,"#637c5950");ctx.fillStyle="#e9dfc8";ctx.fillRect(p.x-39*z,p.y-65*z,78*z,68*z);ctx.fillStyle="#b77d68";ctx.beginPath();ctx.moveTo(p.x-48*z,p.y-64*z);ctx.lineTo(p.x,p.y-105*z);ctx.lineTo(p.x+48*z,p.y-64*z);ctx.closePath();ctx.fill();ctx.fillStyle="#8e6257";ctx.fillRect(p.x-8*z,p.y-34*z,17*z,37*z);ctx.fillStyle="#9db6a0";ctx.fillRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.fillRect(p.x+17*z,p.y-48*z,14*z,16*z);ctx.strokeStyle="#fff8e8";ctx.lineWidth=2*z;ctx.strokeRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.strokeRect(p.x+17*z,p.y-48*z,14*z,16*z)}
   function house(x,y){if(drawWorldSprite("cottage",x,y,1,false))return;drawProceduralHouse(x,y)}
   function drawProceduralPond(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y,51*z,25*z,"#9ab9ae");ellipse(p.x,p.y-2*z,44*z,19*z,"#8eb8b0");ctx.strokeStyle="#c4ddd0";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.ellipse(p.x+4*z,p.y-3*z,17*z,5*z,0,0,Math.PI*2);ctx.stroke()}
@@ -97,8 +97,8 @@
     const queue=[],enqueue=(x,y,order,render)=>queue.push({depth:x+y,secondary:x,order,render});
     enqueue(8.1,5.3,0,()=>house(8.1,5.3));
     enqueue(6.1,7.7,1,()=>mailbox(6.1,7.7));
-    enqueue(11.5,3.2,2,()=>tree(11.5,3.2));
-    enqueue(12.4,8.1,3,()=>tree(12.4,8.1));
+    enqueue(11.5,3.2,2,()=>tree(11.5,3.2,"blossom"));
+    enqueue(12.4,8.1,3,()=>tree(12.4,8.1,"willow"));
     enqueue(3.1,11.2,4,()=>tree(3.1,11.2));
     enqueue(9.9,11.5,5,()=>tree(9.9,11.5));
     for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{drawPlotGround(x,y,v.planted);if(v.planted){const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)}})}
