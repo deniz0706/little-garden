@@ -30,6 +30,7 @@ jobs:
           test -s manifest.webmanifest
           test -s sw.js
           test -s assets/icon.svg
+  test -s assets/icon-maskable.svg
       - name: HTML ve PWA referanslarını kontrol et
         run: |
           node <<'NODE'
@@ -38,7 +39,13 @@ jobs:
           for (const file of ['styles.css', 'app.js', 'manifest.webmanifest']) {
             if (!html.includes(file)) throw new Error(`index.html içinde ${file} referansı yok`);
           }
+          const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          for (const icon of manifest.icons || []) {
+            const path = icon.src.replace(/^\.\//, '');
+            if (!fs.existsSync(path)) throw new Error(`Manifest icon missing: ${path}`);
+          }
           const sw = fs.readFileSync('sw.js', 'utf8');
+          if (!sw.includes('./assets/icon-maskable.svg')) throw new Error('Maskable icon is not precached');
           for (const file of ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest']) {
             if (!sw.includes(file)) throw new Error(`Service worker önbelleğinde ${file} eksik`);
           }
