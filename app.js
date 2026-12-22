@@ -150,7 +150,7 @@
       const parsed=JSON.parse(await file.text()),backup=validateBackup(parsed);
       if(!confirm("Bu yedek mevcut bahçenin yerini alacak. Devam edilsin mi?"))return;
       if(!applySave(backup))throw new Error("Yedek uygulanamadı.");
-      await save();updateCounts();renderSeedShop();draw();
+      await save();updateCounts();renderSeedShop();renderCollection();draw();
       notify("Bahçen yedekten geri yüklendi. 🌱");
     }catch(error){notify(error.message||"Yedek dosyası okunamadı.");}
     finally{e.target.value=""}
