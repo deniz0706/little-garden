@@ -31,6 +31,7 @@ The project intentionally uses vanilla HTML, CSS and JavaScript with Canvas 2D t
 - GAME_DESIGN.md: game content and player experience.
 - TECHNICAL_DESIGN.md: architecture and persistence.
 - docs/ART_BIBLE.md: visual direction and asset rules.
+- docs/ASSET_IMPORT_GUIDE.md: Turkish guide for importing Google Flow sheets, crop rectangles, anchors and runtime manifest entries.
 
 ## Local preview
 
