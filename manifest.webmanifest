@@ -1,0 +1,15 @@
+{
+  "name": "Little Garden",
+  "short_name": "Garden",
+  "description": "Kendi küçük bahçen.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e9efdf",
+  "theme_color": "#e9efdf",
+  "icons": [
+    {"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
