@@ -88,7 +88,7 @@ function validate() {
     }
     if (asset.fps !== undefined && (!Number.isFinite(asset.fps) || asset.fps < 0)) fail(`Invalid animation FPS: ${asset.id}`);
     const bytes = fs.readFileSync(absolute);
-    const info = /\\.png$/i.test(asset.src) ? pngInfo(bytes, asset.src) : webpInfo(bytes, asset.src);
+    const info = /\.png$/i.test(asset.src) ? pngInfo(bytes, asset.src) : webpInfo(bytes, asset.src);
     if (hasAtlasPosition) {
       if (frame.x + frame.width > info.width || frame.y + frame.height > info.height) {
         fail(`Atlas rectangle exceeds image bounds ${info.width}x${info.height}: ${asset.id}`);
