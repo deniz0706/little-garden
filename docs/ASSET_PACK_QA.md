@@ -57,3 +57,12 @@ The current runtime manifest is intentionally empty. Do not copy `asset-review-m
 6. Replace procedural placeholders only after visual acceptance.
 
 **Release gate:** P0-A remains open until the complete garden reads as one coherent painterly isometric scene without visible matte artifacts or geometric placeholder art.
+
+## WebP import bundle validation (2026-12-22)
+
+- Re-encoded all 98 non-source PNG sprites as lossless WebP with RGBA transparency.
+- Re-opened every WebP after encoding and verified its pixel dimensions, RGBA mode and non-zero file size.
+- The first WebP archive contained one zero-byte effect file; this was caught and corrected by rebuilding the archive from the PNG sources.
+- Corrected archive: `Little_Garden_WebP_Import_Bundle_v2.zip` (98 WebP files, 15,181,349 bytes compressed; ZIP integrity test passed).
+- The archive contains an `assets/` directory and `IMPORT_INDEX.json` with dimensions and file sizes.
+- This validates packaging only. It does not approve camera consistency, anchors, growth-stage order or runtime integration.
