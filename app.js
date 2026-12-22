@@ -116,7 +116,7 @@
     if(!raw.plots||typeof raw.plots!=="object"||Array.isArray(raw.plots))throw new Error("Bahçe verisi geçersiz.");
     const plots={};
     for(const [k,v] of Object.entries(raw.plots)){
-      const match=/^(\\d+),(\\d+)$/.exec(k);if(!match)throw new Error("Yedekte geçersiz bahçe konumu var.");
+      const match=/^(\d+),(\d+)$/.exec(k);if(!match)throw new Error("Yedekte geçersiz bahçe konumu var.");
       const x=Number(match[1]),y=Number(match[2]);if(x<0||x>=MAP_W||y<0||y>=MAP_H||!v||typeof v!=="object"||Array.isArray(v))throw new Error("Yedekte geçersiz tarla kaydı var.");
       if(typeof v.planted!=="boolean")throw new Error("Yedekte tarla durumu eksik.");
       if(v.planted&&(!Number.isInteger(v.type)||v.type<0||v.type>=FLOWERS.length||!Number.isFinite(v.plantedAt)||v.plantedAt<=0))throw new Error("Yedekte çiçek bilgisi geçersiz.");
@@ -135,7 +135,7 @@
     const blob=new Blob([JSON.stringify(saveSnapshot(),null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob),link=document.createElement("a");
     link.href=url;link.download="little-garden-yedek-"+new Date().toISOString().slice(0,10)+".json";
-    document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     notify("Bahçenin yedeği hazır. ♡");
   }
   $("backup-open").addEventListener("click",()=>$("backup-modal").classList.remove("hidden"));
