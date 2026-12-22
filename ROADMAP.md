@@ -29,7 +29,8 @@ Still not release-approved: hand-painted art production/integration (the loader 
 ## 3. Workstreams and priority
 
 ### P0-A: Visual production and renderer integration
-1. Lock the Art Bible and asset naming/anchor conventions.
+1. [x] Lock the Art Bible and asset naming/anchor conventions.
+2. [x] Add manifest-driven sprite loading, frame metadata, ground anchors and offline precaching; wire all ground, environment, decoration, flower and cat render slots. Real art is still pending.
 2. Produce a consistent environment pack: ground, path, cottage, pond, trees, flower beds, mailbox and core props.
 3. Produce the cream-white cat with consistent idle, walk, sit, sleep and reaction states.
 4. Produce six flower species with five growth stages each.
