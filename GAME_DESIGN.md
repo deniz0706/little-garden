@@ -90,6 +90,8 @@ No hunger, illness, death, compulsory feeding or punishment for leaving the app 
 
 Exact behavior probabilities and animation frame rates are tuning details, not fixed design promises.
 
+Cat affection: **Implemented prototype behavior**. Tapping the cat directly triggers a brief heart/purr response and increments a persistent pet count. This is a gentle interaction counter, not a care meter and has no penalties.
+
 ## 7. Gameplay loop
 
 1. Select a soil plot and prepare it.
@@ -133,7 +135,7 @@ Player can place selected decorations in valid garden positions. Decorations sho
 - Be movable or removable without losing the item.
 - Render in correct isometric draw order.
 
-MVP starts with a small curated set rather than a large shop catalogue. Exact item list/prices are balancing decisions.
+Prototype currently includes a free starter pot, a bench, a lantern and stepping stone. Items are bought with Yaprak, placed on available grid cells and returned to inventory when removed. This is a functional first pass; final art, collision regions, visual preview and isometric depth sorting still require polish. Exact prices are balancing values.
 
 ## 10. Letter and mailbox
 
