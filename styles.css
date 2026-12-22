@@ -27,3 +27,5 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{sc
   .toolbar{padding-left:2px;padding-right:2px}
   .tool{min-width:0;flex:1}
 }
+
+.install-toggle{background:#e8efdf;color:#587650;border-color:#d4e1ca}#install-toggle[hidden]{display:none}.install-steps{margin:0 0 16px;padding-left:22px;color:#667861;font-size:12px;line-height:1.8}.install-steps li{padding-left:3px;margin:5px 0}
