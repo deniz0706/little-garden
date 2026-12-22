@@ -5,14 +5,14 @@
 - HTML, CSS and vanilla JavaScript.
 - Canvas 2D for the isometric world and game-object rendering.
 - PWA manifest + service worker; GitHub Pages hosting.
-- IndexedDB is the target persistent store. Current prototype uses localStorage and must be migrated.
+- IndexedDB is the primary persistent store (`little-garden`, version 1); the legacy `little-garden-save-v1` localStorage record is migrated on first load and retained as a fallback.
 - No framework/engine migration during the one-week delivery window.
 - No backend, login or remote database in MVP.
 - All required runtime assets must be local and precached for offline use.
 
 ## 2. Runtime architecture
 
-Suggested logical modules (they may remain separate files or be grouped carefully while the codebase is small):
+The current MVP intentionally keeps these responsibilities in a small set of files rather than introducing a framework:
 - App/bootstrap: DOM setup, lifecycle, error boundary/fallback.
 - Renderer: camera transform, tile/world draw order, sprite draw helpers.
 - World: map bounds, terrain, paths, collision/interaction regions.
@@ -20,7 +20,7 @@ Suggested logical modules (they may remain separate files or be grouped carefull
 - Simulation: clock, weather, growth calculations and cat behavior.
 - Input: pointer/touch, drag camera, pinch/wheel zoom, tap hit testing.
 - UI: tool selection, modals, toast/status and collection.
-- Persistence: IndexedDB schema, migrations, save queue, export/import.
+- Persistence: versioned IndexedDB database, legacy localStorage migration/fallback, serialized save queue and validated JSON export/import.
 - PWA: manifest, service worker and cache versioning.
 
 Keep simulation state separate from drawing. Rendering must not mutate game state. Time-derived properties should be calculated from stored timestamps, not incremented by frame count.
@@ -47,7 +47,7 @@ Asset requirements:
 - Use a contact sheet and inspect assets at actual phone/tablet scale before integration.
 - Avoid baked dynamic shadows; static contact shading is acceptable.
 - Keep source/master art separate from optimized runtime exports where possible.
-- The runtime manifest is `assets/asset-manifest.json`. An empty `assets` array is valid until real art is ready. Missing optional sprites fall back to the current prototype drawing and must never block startup.
+- The runtime manifest is `assets/asset-manifest.json` (schemaVersion 1). An empty `assets` array is valid until real art is ready. Missing optional sprites fall back to procedural prototype drawings and must never block startup. The CI validator checks safe paths, unique IDs, frame grids, logical sizes, anchors, actual PNG/WebP dimensions and PNG transparency support before PR validation and Pages deployment.
 - Sprite IDs currently wired as optional render slots: `ground_grass`, `ground_edge`, `ground_path`, `ground_soil`, `ground_planted`, `cottage`, `pond`, `tree_oak`, `mailbox`, `decor_pot`, `decor_bench`, `decor_lantern`, `decor_stepping_stone`, `cat_idle`, `cat_walk`, `cat_sit`, `cat_sleep`, and `flower_<species>_stage_<0-4>`. Species slugs: tulip, daisy, lavender, rose, peony, hydrangea.
 - Sprite-sheet frames are read left-to-right, then top-to-bottom. `fps: 0` or omitted means static.
 
@@ -91,16 +91,16 @@ Persist position, facing, a minimal behavior state and a small pet-interaction c
 
 ## 6. Persistence and data safety
 
-Move from localStorage prototype to IndexedDB:
-- Database name: `little-garden`.
-- Versioned object stores for profile/settings, plants, decorations, inventory/collection and world state (exact store split may be adjusted).
-- Stable IDs for entities.
-- One migration reads the existing `little-garden-save-v1` localStorage payload, validates it, writes the new IndexedDB representation, then marks migration complete. Do not delete old data until the new write succeeds.
-- Save after meaningful actions; debounce non-critical movement/animation state.
-- Handle quota/transaction errors with a visible, non-destructive warning.
-- JSON export includes schema version and timestamp.
-- Import validates schema and asks for confirmation before replacing local progress.
-- Never silently overwrite a newer save with an older backup.
+The current implementation uses a single versioned IndexedDB database and one `state` object store containing a complete game snapshot. This is intentionally simple for the MVP and avoids introducing a multi-store migration before release.
+
+- Database name: `little-garden`; database version: 1; object-store key: `current`.
+- The snapshot contains plots, Yaprak balance, cat state/name/affection, letter-opened state, seed inventory/selection, discovered flowers and decoration inventory/placements.
+- When no valid IndexedDB snapshot exists, the app reads the legacy `little-garden-save-v1` localStorage payload. It writes the migrated snapshot to IndexedDB only after a successful read. The legacy record is retained as a fallback and refreshed during subsequent saves.
+- Saves are serialized through a promise queue to avoid overlapping writes. IndexedDB errors are logged while the localStorage fallback remains available.
+- JSON export waits for queued writes and includes a schema version and timestamp.
+- Import validates the schema, plot coordinates, flower IDs/timestamps, inventory bounds, cat coordinates and decoration types, then asks before replacing current progress.
+- Never delete the legacy save during migration or silently accept an unsupported backup version.
+- Future schema changes must increment the IndexedDB version and include an explicit migration. Do not casually change the current snapshot shape.
 
 ## 7. PWA and offline
 
@@ -136,8 +136,9 @@ Move from localStorage prototype to IndexedDB:
 Automated:
 - `node --check app.js` (or each JS module).
 - Manifest JSON parse.
-- Validate asset manifest paths and missing files.
+- Validate sprite manifest records, local file paths, actual image dimensions, complete frame grids and PNG transparency support.
 - Validate save migration and growth-stage calculations with deterministic timestamps.
+- Add browser-level tests for IndexedDB migration, backup round-trip and asset rendering when a browser test harness is introduced.
 
 Manual:
 - First launch and cat naming.

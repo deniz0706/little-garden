@@ -30,6 +30,8 @@ jobs:
         run: |
           node --check app.js
           node --check sw.js
+      - name: Sprite dosyalarını ve kare ölçülerini doğrula
+        run: node scripts/validate_sprite_assets.mjs
       - name: Manifest JSON kontrolü
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('PWA manifest geçerli')"
       - name: Gerekli uygulama dosyalarını kontrol et
