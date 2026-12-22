@@ -19,9 +19,11 @@ jobs:
       - name: Depoyu indir
         uses: actions/checkout@v4
       - name: JavaScript sözdizimini denetle
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check sw.js
       - name: Manifest JSON kontrolü
-        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest geçerli')"
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('PWA manifest geçerli')"
       - name: Gerekli uygulama dosyalarını kontrol et
         run: |
           test -s index.html
@@ -30,8 +32,9 @@ jobs:
           test -s manifest.webmanifest
           test -s sw.js
           test -s assets/icon.svg
-  test -s assets/icon-maskable.svg
-      - name: HTML ve PWA referanslarını kontrol et
+          test -s assets/icon-maskable.svg
+          test -s assets/asset-manifest.json
+      - name: HTML, PWA ve sprite varlıklarını doğrula
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -44,10 +47,40 @@ jobs:
             const path = icon.src.replace(/^\.\//, '');
             if (!fs.existsSync(path)) throw new Error(`Manifest icon missing: ${path}`);
           }
+          const assets = JSON.parse(fs.readFileSync('assets/asset-manifest.json', 'utf8'));
+          if (assets.schemaVersion !== 1 || !Array.isArray(assets.assets)) {
+            throw new Error('Sprite manifest şeması geçersiz');
+          }
+          const ids = new Set();
+          for (const asset of assets.assets) {
+            if (!asset || typeof asset.id !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/.test(asset.id) || ids.has(asset.id)) {
+              throw new Error(`Geçersiz veya yinelenen sprite ID: ${asset?.id}`);
+            }
+            ids.add(asset.id);
+            if (typeof asset.src !== 'string' || !asset.src.startsWith('assets/') || asset.src.includes('..') || !/\.(png|webp)$/i.test(asset.src)) {
+              throw new Error(`Güvenli olmayan sprite yolu: ${asset.src}`);
+            }
+            if (!fs.existsSync(asset.src)) throw new Error(`Sprite dosyası bulunamadı: ${asset.src}`);
+            const frame = asset.frame, size = asset.size, anchor = asset.anchor;
+            if (!frame || !Number.isInteger(frame.width) || frame.width < 1 || !Number.isInteger(frame.height) || frame.height < 1 || !Number.isInteger(frame.count) || frame.count < 1) {
+              throw new Error(`Sprite frame metadata geçersiz: ${asset.id}`);
+            }
+            if (!Array.isArray(size) || size.length !== 2 || !size.every(n => Number.isFinite(n) && n > 0)) {
+              throw new Error(`Sprite display size geçersiz: ${asset.id}`);
+            }
+            if (!Array.isArray(anchor) || anchor.length !== 2 || !anchor.every(Number.isFinite) || anchor[0] < 0 || anchor[0] > size[0] || anchor[1] < 0 || anchor[1] > size[1]) {
+              throw new Error(`Sprite ground anchor geçersiz: ${asset.id}`);
+            }
+            if (asset.fps !== undefined && (!Number.isFinite(asset.fps) || asset.fps < 0)) {
+              throw new Error(`Sprite FPS geçersiz: ${asset.id}`);
+            }
+          }
           const sw = fs.readFileSync('sw.js', 'utf8');
-          if (!sw.includes('./assets/icon-maskable.svg')) throw new Error('Maskable icon is not precached');
+          if (!sw.includes('./assets/icon-maskable.svg') || !sw.includes('asset-manifest.json') || !sw.includes('cache.addAll(urls)')) {
+            throw new Error('Service worker ikon veya dinamik sprite önbelleklemesini içermiyor');
+          }
           for (const file of ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest']) {
             if (!sw.includes(file)) throw new Error(`Service worker önbelleğinde ${file} eksik`);
           }
-          console.log('Uygulama kabuğu ve önbellek referansları geçerli');
+          console.log(`${assets.assets.length} sprite kaydı doğrulandı; uygulama kabuğu ve PWA referansları geçerli`);
           NODE

@@ -40,26 +40,32 @@ Keep simulation state separate from drawing. Rendering must not mutate game stat
 ## 4. Asset pipeline
 
 Asset requirements:
-- Transparent PNG or WebP, local files, 2x/3x target display size.
-- Stable filenames: `environment_cottage_front.png`, `cat_walk_01.png`, `flower_tulip_bloom.png` etc.
-- Each asset has documented logical width/height, pixel dimensions, anchor point, draw layer and interaction bounds.
+- Transparent PNG or WebP, local files, 2x/3x source art with an explicitly documented in-game display size.
 - Keep interactive objects modular. Do not flatten the entire garden into one background.
-- Sprite sheets must use consistent frame dimensions and alignment; individual PNGs are acceptable if atlas packing becomes a deadline risk.
-- Use a contact sheet and inspect at actual device scale before integration.
+- Sprite sheets use a uniform frame grid. Individual images remain acceptable when atlas packing risks the deadline.
+- Every record has a stable ID, local path, source frame dimensions/count, logical display size and a ground-contact anchor measured from the top-left of one frame.
+- Use a contact sheet and inspect assets at actual phone/tablet scale before integration.
 - Avoid baked dynamic shadows; static contact shading is acceptable.
 - Keep source/master art separate from optimized runtime exports where possible.
+- The runtime manifest is `assets/asset-manifest.json`. An empty `assets` array is valid until real art is ready. Missing optional sprites fall back to the current prototype drawing and must never block startup.
+- Sprite IDs currently wired as optional render slots: `cat_idle`, `cat_walk`, `cat_sit`, `cat_sleep`, and `flower_<species>_stage_<0-4>`. Species slugs: tulip, daisy, lavender, rose, peony, hydrangea.
+- Sprite-sheet frames are read left-to-right, then top-to-bottom. `fps: 0` or omitted means static.
 
-Suggested asset manifest record:
+Manifest example:
 ```json
 {
-  "id": "cat_idle",
-  "src": "assets/cat/cat_idle.png",
-  "logicalSize": [96, 80],
-  "anchor": [48, 68],
-  "layer": "character",
-  "frames": 1
+  "schemaVersion": 1,
+  "assets": [{
+    "id": "cat_walk",
+    "src": "assets/cat/cat_walk.webp",
+    "frame": { "width": 192, "height": 160, "count": 4 },
+    "size": [96, 80],
+    "anchor": [48, 68],
+    "fps": 6
+  }]
 }
 ```
+Here, source frames are 2x the logical display size. The anchor is the cat's ground-contact point, not the visual center. Only same-origin files under `assets/` are allowed; the service worker precaches every manifest entry during installation.
 
 ## 5. Simulation rules
 
