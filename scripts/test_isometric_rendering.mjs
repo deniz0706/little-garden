@@ -41,6 +41,7 @@ const projectionContext = {
 };
 const worldToScreen = vm.runInNewContext(`(${extract("worldToScreen", "screenToWorld")})`, projectionContext);
 const screenToWorld = vm.runInNewContext(`(${extract("screenToWorld", "cameraForPinch")})`, projectionContext);
+projectionContext.worldToScreen = worldToScreen;
 const nearestTile = vm.runInNewContext(`(${extract("nearestTile", "isMeadowUnlocked")})`, projectionContext);
 for (const [x, y] of [[0, 0], [8.1, 5.3], [6, 10], [14, 14], [2.25, 9.2]]) {
   const screen = worldToScreen(x, y);
