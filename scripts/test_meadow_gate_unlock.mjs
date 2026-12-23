@@ -31,7 +31,7 @@ const isMeadowPlotTile = vm.runInNewContext(
 );
 const isReservedDecorTile = vm.runInNewContext(
   "(" + source.slice(source.indexOf("  function isReservedDecorTile("), source.indexOf("\n  function interact(")).trim() + ")",
-  { state, MEADOW_PLOT_TILES, RESERVED_DECOR_AREAS, isMeadowUnlocked }
+  { state, MEADOW_PLOT_TILES, RESERVED_DECOR_AREAS, isMeadowUnlocked, isMeadowPlotTile }
 );
 
 assert.equal(isMeadowUnlocked(), false, "Five unique species must leave the gate closed.");
