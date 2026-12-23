@@ -51,6 +51,18 @@ async function readSavedState() {
 }
 
 try {
+  await page.addInitScript(() => {
+    const key = "little-garden-save-v1";
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify({
+        schemaVersion: 1, savedAt: Date.now(), plots: {}, leaves: 0,
+        cat: { x: 7.3, y: 7.2, phase: 0, targetX: 7.3, targetY: 7.2, moving: false, pets: 0 },
+        catName: "Garden QA", letterOpened: false,
+        seedInventory: [2, 2, 1, 0, 0, 0], selectedSeed: 0,
+        discoveredFlowers: [], decorInventory: [1, 0, 0, 0], decorations: []
+      }));
+    }
+  });
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   await page.waitForSelector("#garden");
   await page.waitForFunction(() => document.querySelector("#plant-count")?.textContent.includes("0 çiçek"));
@@ -65,7 +77,9 @@ try {
 
   await page.locator('.tool[data-tool="water"]').tap();
   await tapTile(8, 8);
-  await waitForToast("sulandı");
+  await page.waitForFunction(() => /sulandı|zaten aktif/.test(document.querySelector("#toast")?.textContent || ""));
+  const watered = await page.evaluate(() => JSON.parse(localStorage.getItem("little-garden-save-v1")));
+  assert.ok(Number.isFinite(watered.plots["8,8"].wateredAt), "Watering or daily rain must be recorded.");
 
   await page.waitForFunction(async () => {
     const raw = localStorage.getItem("little-garden-save-v1");
