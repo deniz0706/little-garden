@@ -167,7 +167,7 @@ try {
   bedRow = page.locator("#decor-list .seed-row").filter({ hasText: "Kedi yatağı" });
   assert.match(await bedRow.textContent(), /1 adet/, "Buying the cat bed must add exactly one to inventory.");
   await bedRow.locator("button").nth(0).tap();
-  await tapTile(8, 7);
+  await tapTile(2, 5);
   await waitForToast("yerleştirildi");
 
   await page.locator("#decor-open").tap();
@@ -203,7 +203,7 @@ try {
   assert.equal(saved.decorInventory[4], 0, "Placed cat bed must leave no extra inventory item.");
   assert.equal(saved.decorInventory[5], 0, "Placed yarn toy must leave no extra inventory item.");
   assert.equal(saved.decorInventory[6], 0, "Placed water bowl must leave no extra inventory item.");
-  assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 8, y: 7, type: 4 }, { x: 4, y: 4, type: 5 }, { x: 2, y: 2, type: 6 }], "Cat objects and moved decoration must persist after reload.");
+  assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 2, y: 5, type: 4 }, { x: 4, y: 4, type: 5 }, { x: 2, y: 2, type: 6 }], "Cat objects and moved decoration must persist after reload.");
   assert.equal(Object.keys(saved.plots).length, 0, "Harvested plot must remain empty after reload.");
 
   const privateLetter = "Sevgilim,\n\nBu bahçedeki her çiçek sana küçük bir gülümseme getirsin. {kedi} de sana eşlik etsin.\n\nSeni seviyorum.";
