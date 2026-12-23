@@ -53,12 +53,29 @@ assert.deepEqual(houseRoute.destination,{x:11,y:5});
 assert.ok(houseRoute.path.length>0);
 for(const cell of houseRoute.path){
   assert.equal(isCatWalkableAt(cell.x,cell.y,11,5),true,"Every route waypoint must be walkable.");
-  assert.equal(classifyWorldTile(cell.x,cell.y),"structure"===classifyWorldTile(cell.x,cell.y)?"open":classifyWorldTile(cell.x,cell.y),"Cat route must not cross a structure.");
+  assert.notEqual(classifyWorldTile(cell.x,cell.y),"structure","Cat route must not cross a structure.");
 }
 const pondApproach=findCatRoute(7.3,7.2,3,7);
 assert.ok(pondApproach,"A blocked tap target should resolve to a reachable shore cell.");
 assert.equal(isCatWalkableAt(pondApproach.destination.x,pondApproach.destination.y,3,7),true);
 assert.notEqual(classifyWorldTile(pondApproach.destination.x,pondApproach.destination.y),"water");
+state.plots={};
+state.decorations=[];
+state.weather="cloudy";
+state.cat={x:7.3,y:7.2,targetX:11,targetY:5,moving:true,phase:0,mood:"idle",nextMoodAt:100000};
+const moveStart=source.indexOf("  function moveCat(){");
+const moveEnd=source.indexOf("\n  function sanitizeBackupCat",moveStart);
+const TestDate=class extends Date{static now(){return 1000}};
+const moveCat=vm.runInNewContext("("+source.slice(moveStart,moveEnd).trim()+")",{
+  state,MAP_W:15,MAP_H:15,Math,Date:TestDate,DECORATIONS,
+  hasButterflyVisitor:()=>false,butterflyPosition:()=>({x:0,y:0}),isCatWalkableAt,findCatRoute
+});
+for(let frame=0;frame<1800&&Math.hypot(state.cat.targetX-state.cat.x,state.cat.targetY-state.cat.y)>.15;frame++){
+  moveCat();
+  const tileX=Math.round(state.cat.x),tileY=Math.round(state.cat.y);
+  if(tileX!==7||tileY!==7)assert.equal(isCatWalkableAt(state.cat.x,state.cat.y,state.cat.targetX,state.cat.targetY),true,"The moving cat must remain on walkable cells.");
+}
+assert.ok(Math.hypot(state.cat.targetX-state.cat.x,state.cat.targetY-state.cat.y)<.2,"The cat must reach a destination on the far side of the cottage.");
 assert.match(source, /if\(isCatWalkableAt\(nx,ny,c\.targetX,c\.targetY\)\)/);
 assert.match(source, /const xOnly=isCatWalkableAt\(nx,c\.y,c\.targetX,c\.targetY\),yOnly=isCatWalkableAt\(c\.x,ny,c\.targetX,c\.targetY\)/);
 console.log("Ortak dünya doluluk, dekorasyon yerleşimi ve kedi hareket testleri başarılı.");
