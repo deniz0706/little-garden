@@ -8,6 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def report(label,image):
     alpha=image.getchannel("A")
     print(f"IMAGE {label}: {image.size}, alpha-extrema={alpha.getextrema()}, alpha-common={Counter(alpha.getdata()).most_common(8)}")
+    print(f"  FULL THRESHOLD 8 BOUNDS: {alpha.point(lambda value:255 if value>=8 else 0).getbbox()}")
     for threshold in [1,8,16,32,64,96,128,192]:
         mask=alpha.point(lambda value:255 if value>=threshold else 0)
         boxes=[]
