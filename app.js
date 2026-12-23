@@ -273,7 +273,7 @@
     const clean={};
     if(!raw||typeof raw!=="object"||Array.isArray(raw))return clean;
     for(const [position,plot] of Object.entries(raw)){
-      const match=/^(\\d+),(\\d+)$/.exec(position);
+      const match=/^(\d+),(\d+)$/.exec(position);
       if(!match)continue;
       const x=Number(match[1]),y=Number(match[2]);
       if(x<0||x>=MAP_W||y<0||y>=MAP_H||!plot||typeof plot!=="object"||Array.isArray(plot)||typeof plot.planted!=="boolean")continue;
