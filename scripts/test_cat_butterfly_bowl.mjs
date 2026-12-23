@@ -59,7 +59,7 @@ function createCat(itemType, weather = "cloudy", discoveries = [], itemX = 9, it
   );
   const moveCat = vm.runInNewContext(
     "(" + source.slice(moveStart, moveEnd).trim() + ")",
-    { state, DECORATIONS, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor: catHasButterflyVisitor, butterflyPosition: catButterflyPosition }
+    { state, DECORATIONS, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor: catHasButterflyVisitor, butterflyPosition: catButterflyPosition, isCatWalkableAt:()=>true }
   );
   return { state, moveCat };
 }
