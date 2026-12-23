@@ -10,9 +10,9 @@ assert.notEqual(end, -1, "Koleksiyon kilometre taşı fonksiyonunun sonu bulunam
 
 const state = { discoveredFlowers: [] };
 const COLLECTION_MILESTONES = [
-  { id: "first-bloom", title: "İlk keşif", description: "Bir çiçek türünü keşfet.", required: 1 },
-  { id: "colorful-garden", title: "Renkli bahçe", description: "Üç farklı çiçek türü keşfet.", required: 3 },
-  { id: "spring-keeper", title: "Bahar koleksiyoncusu", description: "Altı türün tamamını keşfet.", required: 6 }
+  { id: "first-bloom", title: "İlk keşif", description: "Bir çiçek türünü keşfet.", required: 1, reward: 2 },
+  { id: "colorful-garden", title: "Renkli bahçe", description: "Üç farklı çiçek türü keşfet.", required: 3, reward: 8 },
+  { id: "spring-keeper", title: "Bahar koleksiyoncusu", description: "Altı türün tamamını keşfet.", required: 6, reward: 16 }
 ];
 const getProgress = vm.runInNewContext(
   "(" + source.slice(start, end).trim() + ")",
