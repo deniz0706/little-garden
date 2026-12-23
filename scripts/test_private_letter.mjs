@@ -68,9 +68,13 @@ assert.equal(Object.hasOwn(snapshot, "letterText"), false);
 const FLOWERS = Array.from({ length: 6 }, () => ({}));
 const DECORATIONS = Array.from({ length: 7 }, () => ({}));
 const COLLECTION_MILESTONES = [{ id: "first-bloom", required: 1 }, { id: "colorful-garden", required: 3 }, { id: "spring-keeper", required: 6 }];
+const reconcileClaimedMilestones = vm.runInNewContext(
+  "(" + extract("  function reconcileClaimedMilestones(", "\n  function awardCollectionMilestones(") + ")",
+  { COLLECTION_MILESTONES }
+);
 const validateBackup = vm.runInNewContext(
   "(" + extract("  function validateBackup(", "\n  async function exportBackup(") + ")",
-  { FLOWERS, DECORATIONS, COLLECTION_MILESTONES, MAP_W: 15, MAP_H: 15, sanitizeBackupCat: cat => cat }
+  { FLOWERS, DECORATIONS, COLLECTION_MILESTONES, reconcileClaimedMilestones, MAP_W: 15, MAP_H: 15, sanitizeBackupCat: cat => cat }
 );
 const backup = validateBackup({
   schemaVersion: 1, plots: {}, leaves: 0, seedInventory: [2, 2, 1, 0, 0, 0],
