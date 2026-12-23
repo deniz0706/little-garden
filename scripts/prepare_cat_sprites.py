@@ -75,7 +75,7 @@ def save(image, path):
 def main():
     loaded = {key: source_image(*value) for key, value in SHEETS.items()}
 
-    # The original pose sheet has three tall poses arranged horizontally.
+    # The original pose sheet provides the static idle and rainy-shelter poses.
     pose_columns = []
     for col in range(3):
         x0 = round(col * loaded["pose"].width / 3)
@@ -83,12 +83,6 @@ def main():
         pose_columns.append(normalize_frame(loaded["pose"].crop((x0, 0, x1, loaded["pose"].height))))
     save(pose_columns[1], CAT_OUT / "cat_idle.png")
     save(pose_columns[2], CAT_OUT / "cat_pose_sit.png")
-    pose_sheet = Image.new("RGBA", (CELL_W * 3, CELL_H), (0, 0, 0, 0))
-    for col, frame in enumerate(pose_columns):
-        pose_sheet.alpha_composite(frame, (col * CELL_W, 0))
-    save(pose_sheet, CAT_OUT / "cat_pose_sheet.png")
-
-    save(normalize_grid(loaded["variants"]), CAT_OUT / "cat_pose_variants.png")
     save(normalize_grid(loaded["walk"]), CAT_OUT / "cat_walk.png")
     save(normalize_grid(loaded["idle"]), CAT_OUT / "cat_sit.png")
     save(normalize_grid(loaded["sleep"]), CAT_OUT / "cat_sleep.png")
