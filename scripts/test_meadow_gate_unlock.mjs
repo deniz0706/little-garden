@@ -12,7 +12,7 @@ function expression(startMarker, endMarker) {
 }
 
 const HOME_GARDEN_PLOT_TILES = vm.runInNewContext(
-  "("+expression("  const HOME_GARDEN_PLOT_TILES=", ";\\n  const MEADOW_PLOT_TILES=")+")"
+  "("+expression("  const HOME_GARDEN_PLOT_TILES=", ";\n  const MEADOW_PLOT_TILES=")+")"
 );
 const MEADOW_PLOT_TILES = vm.runInNewContext(
   "(" + expression("  const MEADOW_PLOT_TILES=", ";\n  const RESERVED_DECOR_AREAS=") + ")"
@@ -30,7 +30,7 @@ const isMeadowUnlocked = vm.runInNewContext(
   { state }
 );
 const isHomeGardenPlotTile = vm.runInNewContext(
-  "("+source.slice(source.indexOf("  function isHomeGardenPlotTile("), source.indexOf("\\n  function isMeadowPlotTile(")).trim()+")",
+  "("+source.slice(source.indexOf("  function isHomeGardenPlotTile("), source.indexOf("\n  function isMeadowPlotTile(")).trim()+")",
   { HOME_GARDEN_PLOT_TILES }
 );
 const isMeadowPlotTile = vm.runInNewContext(
@@ -38,7 +38,7 @@ const isMeadowPlotTile = vm.runInNewContext(
   { MEADOW_PLOT_TILES }
 );
 const isPlantablePlotTile = vm.runInNewContext(
-  "("+source.slice(source.indexOf("  function isPlantablePlotTile("), source.indexOf("\\n  function isReservedDecorTile(")).trim()+")",
+  "("+source.slice(source.indexOf("  function isPlantablePlotTile("), source.indexOf("\n  function isReservedDecorTile(")).trim()+")",
   { isHomeGardenPlotTile, isMeadowPlotTile, isMeadowUnlocked }
 );
 const isReservedDecorTile = vm.runInNewContext(
