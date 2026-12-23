@@ -131,9 +131,13 @@ const restoredState = {
 };
 const sanitizeSavePlots = raw => raw && typeof raw === "object" ? raw : {};
 const sanitizeBackupCat = cat => cat;
+const reconcileClaimedMilestones = vm.runInNewContext(
+  "(" + extract("  function reconcileClaimedMilestones(", "\n  function awardCollectionMilestones(") + ")",
+  { COLLECTION_MILESTONES }
+);
 const applySave = vm.runInNewContext(
   "(" + extract("  function applySave(", "  function writeSave(") + ")",
-  { state: restoredState, sanitizeSavePlots, sanitizeBackupCat, FLOWERS, DECORATIONS, COLLECTION_MILESTONES, MAP_W: 15, MAP_H: 15 }
+  { state: restoredState, sanitizeSavePlots, sanitizeBackupCat, FLOWERS, DECORATIONS, COLLECTION_MILESTONES, reconcileClaimedMilestones, MAP_W: 15, MAP_H: 15 }
 );
 assert.equal(applySave(snapshot), true);
 assert.deepEqual(JSON.parse(JSON.stringify(restoredState.decorations)), [{ x: 8, y: 13, type: 0 }], "Moved position survives save/restore.");
