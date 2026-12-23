@@ -40,6 +40,21 @@ async function tapTile(x, y) {
   assert.ok(position.y > 0 && position.y < box.height, "Tile Y must be inside the canvas.");
   await canvas.tap({ position });
 }
+async function cancelPointerAtTile(x, y) {
+  const canvas = page.locator("#garden");
+  const box = await canvas.boundingBox();
+  assert.ok(box, "Garden canvas must be visible.");
+  const position = {
+    x: box.x + box.width / 2 + (x - y) * 38,
+    y: box.y + box.height * 0.43 + (x + y) * 19
+  };
+  await page.evaluate(({ x, y }) => {
+    const canvas = document.querySelector("#garden");
+    const options = { bubbles: true, pointerId: 77, pointerType: "touch", isPrimary: true, clientX: x, clientY: y };
+    canvas.dispatchEvent(new PointerEvent("pointerdown", options));
+    canvas.dispatchEvent(new PointerEvent("pointercancel", options));
+  }, position);
+}
 async function readSavedState(targetPage = page) {
   return targetPage.evaluate(async () => {
     const db = await new Promise((resolve, reject) => {
@@ -143,6 +158,11 @@ try {
   await page.locator('.tool[data-tool="move"]').tap();
   await tapTile(3, 3);
   await waitForToast("Dekorasyon seçildi");
+  await cancelPointerAtTile(4, 3);
+  await page.waitForTimeout(100);
+  const afterCancelledMove = await page.evaluate(() => JSON.parse(localStorage.getItem("little-garden-save-v1")));
+  assert.ok(afterCancelledMove.decorations.some(item => item.x === 3 && item.y === 3), "Pointer cancellation must not commit a decoration move.");
+  assert.ok(!afterCancelledMove.decorations.some(item => item.x === 4 && item.y === 3), "Pointer cancellation must leave the item at its original cell.");
   await tapTile(4, 3);
   await waitForToast("taşındı");
 
