@@ -2,7 +2,8 @@
 """Create visual QA previews for every original cat animation sheet."""
 from pathlib import Path
 from zipfile import ZipFile
-from PIL import Image, ImageDraw\nimport importlib.util
+from PIL import Image, ImageDraw
+import importlib.util
 import io, json
 
 ROOT = Path(__file__).resolve().parents[1]
