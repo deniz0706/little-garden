@@ -269,19 +269,36 @@
   function saveSnapshot(){
     return {schemaVersion:1,savedAt:Date.now(),plots:state.plots,leaves:state.leaves,cat:state.cat,catName:state.catName,letterOpened:state.letterOpened,seedInventory:state.seedInventory,selectedSeed:state.selectedSeed,discoveredFlowers:state.discoveredFlowers,decorInventory:state.decorInventory,decorations:state.decorations};
   }
+  function sanitizeSavePlots(raw){
+    const clean={};
+    if(!raw||typeof raw!=="object"||Array.isArray(raw))return clean;
+    for(const [position,plot] of Object.entries(raw)){
+      const match=/^(\\d+),(\\d+)$/.exec(position);
+      if(!match)continue;
+      const x=Number(match[1]),y=Number(match[2]);
+      if(x<0||x>=MAP_W||y<0||y>=MAP_H||!plot||typeof plot!=="object"||Array.isArray(plot)||typeof plot.planted!=="boolean")continue;
+      if(plot.planted){
+        if(!Number.isInteger(plot.type)||plot.type<0||plot.type>=FLOWERS.length||!Number.isFinite(plot.plantedAt)||plot.plantedAt<=0)continue;
+        clean[position]={planted:true,type:plot.type,plantedAt:plot.plantedAt,wateredAt:Number.isFinite(plot.wateredAt)&&plot.wateredAt>=plot.plantedAt?plot.wateredAt:null};
+      }else if(plot.tilled===true){
+        clean[position]={planted:false,tilled:true};
+      }
+    }
+    return clean;
+  }
   function applySave(s){
     if(!s||typeof s!=="object"||Array.isArray(s)||s.schemaVersion>1)return false;
     const hasKnownField=["plots","leaves","cat","catName","letterOpened"].some(k=>Object.prototype.hasOwnProperty.call(s,k));
     if(!hasKnownField)return false;
-    state.plots=s.plots&&typeof s.plots==="object"&&!Array.isArray(s.plots)?s.plots:{};
-    state.leaves=Number.isFinite(s.leaves)?Math.max(0,s.leaves):0;
-    if(s.cat&&typeof s.cat==="object"&&!Array.isArray(s.cat))state.cat={...state.cat,...s.cat};
+    state.plots=sanitizeSavePlots(s.plots);
+    state.leaves=Number.isFinite(s.leaves)?Math.max(0,Math.min(1000000,Math.floor(s.leaves))):0;
+    if(s.cat&&typeof s.cat==="object"&&!Array.isArray(s.cat))state.cat=sanitizeBackupCat(s.cat);
     state.catName=typeof s.catName==="string"?s.catName.slice(0,18):"";
     state.letterOpened=!!s.letterOpened;
-    if(Array.isArray(s.seedInventory))state.seedInventory=FLOWERS.map((_,i)=>Math.max(0,Math.floor(Number(s.seedInventory[i])||0)));
+    if(Array.isArray(s.seedInventory))state.seedInventory=FLOWERS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(s.seedInventory[i])||0))));
     state.selectedSeed=Number.isInteger(s.selectedSeed)&&s.selectedSeed>=0&&s.selectedSeed<FLOWERS.length?s.selectedSeed:0;
     state.discoveredFlowers=Array.isArray(s.discoveredFlowers)?[...new Set(s.discoveredFlowers.filter(n=>Number.isInteger(n)&&n>=0&&n<FLOWERS.length))]:[];
-    if(Array.isArray(s.decorInventory))state.decorInventory=DECORATIONS.map((_,i)=>Math.max(0,Math.floor(Number(s.decorInventory[i])||0)));
+    if(Array.isArray(s.decorInventory))state.decorInventory=DECORATIONS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(s.decorInventory[i])||0))));
     if(Array.isArray(s.decorations))state.decorations=s.decorations.filter(d=>d&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<MAP_W&&d.y>=0&&d.y<MAP_H&&Number.isInteger(d.type)&&d.type>=0&&d.type<DECORATIONS.length).map(d=>({x:d.x,y:d.y,type:d.type}));
     return true;
   }
