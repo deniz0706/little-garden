@@ -75,7 +75,9 @@ for(let frame=0;frame<1800&&Math.hypot(state.cat.targetX-state.cat.x,state.cat.t
   const tileX=Math.round(state.cat.x),tileY=Math.round(state.cat.y);
   if(tileX!==7||tileY!==7)assert.equal(isCatWalkableAt(state.cat.x,state.cat.y,state.cat.targetX,state.cat.targetY),true,"The moving cat must remain on walkable cells.");
 }
+assert.equal(state.cat.targetX,11,"Pathfinding must preserve the requested reachable destination.");
+assert.equal(state.cat.targetY,5);
 assert.ok(Math.hypot(state.cat.targetX-state.cat.x,state.cat.targetY-state.cat.y)<.2,"The cat must reach a destination on the far side of the cottage.");
-assert.match(source, /if\(isCatWalkableAt\(nx,ny,c\.targetX,c\.targetY\)\)/);
-assert.match(source, /const xOnly=isCatWalkableAt\(nx,c\.y,c\.targetX,c\.targetY\),yOnly=isCatWalkableAt\(c\.x,ny,c\.targetX,c\.targetY\)/);
+assert.match(source, /const route=findCatRoute\(c\.x,c\.y,c\.targetX,c\.targetY\)/);
+assert.match(source, /if\(isCatWalkableAt\(nx,ny,c\.targetX,c\.targetY\)\|\|remainsInCurrentTile\)/);
 console.log("Ortak dünya doluluk, dekorasyon yerleşimi ve kedi hareket testleri başarılı.");
