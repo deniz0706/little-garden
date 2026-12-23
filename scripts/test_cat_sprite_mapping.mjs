@@ -43,6 +43,26 @@ state.cat.mood="sit";state.weather="rainy";calls.length=0;cat();
 assert.equal(calls[0],"cat_pose_sit","Yağmurda kulübeye sığınan kedi ayrı oturma pozunu kullanmalı.");
 state.cat.mood="idle";state.cat.moving=true;state.weather="sunny";calls.length=0;cat();
 assert.equal(calls[0],"cat_walk","Hareket ederken yürüme döngüsü kullanılmalı.");
+const fallbackCases=[
+  ["idle",false,"cat_variant_01"],
+  ["sit",false,"cat_variant_03"],
+  ["sleep",false,"cat_variant_04"],
+  ["meow",false,"cat_variant_06"],
+  ["stretch",false,"cat_variant_05"],
+  ["leap",false,"cat_pose_leap"],
+  ["idle",true,"cat_variant_02"]
+];
+for(const [mood,moving,expected] of fallbackCases){
+  state.cat.mood=mood;state.cat.moving=moving;state.weather="sunny";calls.length=0;
+  const fallbackCat=vm.runInNewContext("("+app.slice(start,end).trim()+")",{
+    state,
+    drawWorldSprite:(id)=>{calls.push(id);return id===expected;},
+    drawProceduralCat:()=>{throw new Error("Statik kedi yedeği varken prosedürel çizim kullanılmamalı.");},
+    Math
+  });
+  fallbackCat();
+  assert.equal(calls[1],expected,` ${mood} durumunda doğru statik yedek kullanılmalı.`);
+}
 assert.ok(sources.includes('split_grid(loaded["pose"], columns=3, rows=1)'),"Pose sheet üç tam yükseklikte sütun olarak kesilmeli.");
 assert.ok(sources.includes('save(normalized_pose[0], CAT_OUT / "cat_pose_leap.png")'),"Kelebekli sıçrama pozu ayrı sprite olarak üretilmeli.");
 assert.ok(sources.includes('split_grid(loaded["variants"], columns=3, rows=2)'),"Altı varyantın tamamı 3x2 kaynaktan çıkarılmalı.");
