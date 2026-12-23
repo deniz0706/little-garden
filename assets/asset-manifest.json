@@ -714,6 +714,142 @@
         45,
         24
       ]
+    },
+    {
+      "id": "ground_grass",
+      "src": "assets/ground/ground_01.webp",
+      "frame": {
+        "width": 764,
+        "height": 380,
+        "count": 1
+      },
+      "size": [
+        76,
+        38
+      ],
+      "anchor": [
+        38,
+        19
+      ]
+    },
+    {
+      "id": "ground_edge",
+      "src": "assets/ground/ground_02.webp",
+      "frame": {
+        "width": 777,
+        "height": 403,
+        "count": 1
+      },
+      "size": [
+        76,
+        39.4
+      ],
+      "anchor": [
+        38,
+        19.7
+      ]
+    },
+    {
+      "id": "ground_soil",
+      "src": "assets/ground/ground_05.webp",
+      "frame": {
+        "width": 793,
+        "height": 369,
+        "count": 1
+      },
+      "size": [
+        76,
+        35.36
+      ],
+      "anchor": [
+        38,
+        17.68
+      ]
+    },
+    {
+      "id": "ground_planted",
+      "src": "assets/ground/ground_06.webp",
+      "frame": {
+        "width": 779,
+        "height": 386,
+        "count": 1
+      },
+      "size": [
+        76,
+        37.67
+      ],
+      "anchor": [
+        38,
+        18.84
+      ]
+    },
+    {
+      "id": "bridge",
+      "src": "assets/environment/environment_06.webp",
+      "frame": {
+        "width": 783,
+        "height": 471,
+        "count": 1
+      },
+      "size": [
+        104,
+        62.55
+      ],
+      "anchor": [
+        52,
+        59
+      ]
+    },
+    {
+      "id": "fern",
+      "src": "assets/environment/environment_03.webp",
+      "frame": {
+        "width": 759,
+        "height": 564,
+        "count": 1
+      },
+      "size": [
+        92,
+        68.33
+      ],
+      "anchor": [
+        46,
+        65
+      ]
+    },
+    {
+      "id": "mushroom_cluster",
+      "src": "assets/environment/environment_04.webp",
+      "frame": {
+        "width": 754,
+        "height": 486,
+        "count": 1
+      },
+      "size": [
+        92,
+        59.29
+      ],
+      "anchor": [
+        46,
+        56
+      ]
+    },
+    {
+      "id": "garden_arch",
+      "src": "assets/structures/structure_06.webp",
+      "frame": {
+        "width": 485,
+        "height": 616,
+        "count": 1
+      },
+      "size": [
+        76,
+        96.5
+      ],
+      "anchor": [
+        38,
+        94
+      ]
     }
   ]
 }

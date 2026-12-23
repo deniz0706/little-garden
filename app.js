@@ -85,6 +85,10 @@
   function house(x,y){if(drawWorldSprite("cottage",x,y,1,false))return;drawProceduralHouse(x,y)}
   function drawProceduralPond(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y,51*z,25*z,"#9ab9ae");ellipse(p.x,p.y-2*z,44*z,19*z,"#8eb8b0");ctx.strokeStyle="#c4ddd0";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.ellipse(p.x+4*z,p.y-3*z,17*z,5*z,0,0,Math.PI*2);ctx.stroke()}
   function pond(x,y){if(drawWorldSprite("pond",x,y,1,false))return;drawProceduralPond(x,y)}
+  function bridge(x,y){drawWorldSprite("bridge",x,y,1,false)}
+  function fern(x,y){drawWorldSprite("fern",x,y,1,false)}
+  function mushroomCluster(x,y){drawWorldSprite("mushroom_cluster",x,y,1,false)}
+  function gardenArch(x,y){drawWorldSprite("garden_arch",x,y,1,false)}
   function drawProceduralMailbox(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+4*z,13*z,5*z,"#667c5b55");ctx.fillStyle="#7f6652";ctx.fillRect(p.x-2*z,p.y-18*z,4*z,20*z);roundRect(p.x-10*z,p.y-30*z,20*z,14*z,3*z,"#b77e6d");ctx.fillStyle="#e7c9a9";ctx.fillRect(p.x-7*z,p.y-25*z,14*z,2*z);ctx.fillStyle="#f0dfc5";ctx.fillRect(p.x+4*z,p.y-34*z,2*z,9*z);ctx.fillStyle="#d8a56e";ctx.beginPath();ctx.moveTo(p.x+5*z,p.y-34*z);ctx.lineTo(p.x+12*z,p.y-30*z);ctx.lineTo(p.x+5*z,p.y-27*z);ctx.fill()}
   function mailbox(x,y){if(drawWorldSprite("mailbox",x,y,1,false))return;drawProceduralMailbox(x,y)}
   function drawProceduralCat(){const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom,sleep=c.mood==="sleep",sit=c.mood==="sit",bob=sleep?0:(sit?Math.sin(c.phase)*.25:Math.sin(c.phase*2)*.7),tail=Math.sin(c.phase*1.6)*5;ellipse(p.x,p.y+4*z,15*z,6*z,"#637b5a55");if(sleep){ellipse(p.x,p.y-5*z,17*z,9*z,"#f7f0dc");ellipse(p.x-10*z,p.y-10*z,7*z,7*z,"#f7f0dc")}else{ellipse(p.x,p.y-(sit?5:7)*z+bob*z,sit?14*z:13*z,sit?12*z:10*z,"#f7f0dc");ellipse(p.x-8*z,p.y-16*z,7*z,8*z,"#f7f0dc");ellipse(p.x+8*z,p.y-16*z,7*z,8*z,"#f7f0dc")}ctx.fillStyle="#e9b3ad";ctx.beginPath();ctx.moveTo(p.x-12*z,p.y-20*z);ctx.lineTo(p.x-9*z,p.y-30*z);ctx.lineTo(p.x-4*z,p.y-22*z);ctx.fill();ctx.beginPath();ctx.moveTo(p.x+4*z,p.y-22*z);ctx.lineTo(p.x+10*z,p.y-30*z);ctx.lineTo(p.x+13*z,p.y-19*z);ctx.fill();if(sleep){ctx.strokeStyle="#52644e";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x-6*z,p.y-15*z);ctx.quadraticCurveTo(p.x-4*z,p.y-12*z,p.x-2*z,p.y-15*z);ctx.moveTo(p.x+2*z,p.y-15*z);ctx.quadraticCurveTo(p.x+4*z,p.y-12*z,p.x+6*z,p.y-15*z);ctx.stroke();ctx.font=(10*z)+"px serif";ctx.fillStyle="#fff";ctx.fillText("z",p.x+17*z,p.y-29*z);ctx.fillText("z",p.x+23*z,p.y-37*z)}else{ellipse(p.x-4*z,p.y-17*z,1.2*z,1.8*z,"#52644e");ellipse(p.x+4*z,p.y-17*z,1.2*z,1.8*z,"#52644e")}ellipse(p.x,p.y-12*z,2*z,1.4*z,"#d99b9b");ctx.strokeStyle="#f7f0dc";ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(p.x+10*z,p.y-5*z);ctx.quadraticCurveTo(p.x+(23+tail)*z,p.y-20*z,p.x+(17+tail)*z,p.y-27*z);ctx.stroke();if(c.heartUntil>Date.now()){ctx.font=(16*z)+"px serif";ctx.textAlign="center";ctx.fillText("♥",p.x+15*z,p.y-39*z);ctx.fillText("♥",p.x-13*z,p.y-34*z)}}
@@ -94,7 +98,7 @@
     if(drawWorldSprite(sprite,c.x,c.y,1,true))return;
     drawProceduralCat();
   }
-  const DECOR_ASSET_IDS=["decor_pot","decor_bench","decor_lantern","decor_stepping_stone"];
+  const DECOR_ASSET_IDS=["decor_pot","decor_bench","decor_lantern","ground_path"];
   function drawDecoration(item){
     if(drawWorldSprite(DECOR_ASSET_IDS[item.type]||"decor_pot",item.x,item.y,1,false))return;
     const p=worldToScreen(item.x,item.y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,15*z,5*z,"#637b5a44");ctx.font=(24*z)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(DECORATIONS[item.type].icon,p.x,p.y-9*z)
@@ -113,10 +117,13 @@
     const queue=[],enqueue=(x,y,order,render)=>queue.push({depth:x+y,secondary:x,order,render});
     enqueue(8.1,5.3,0,()=>house(8.1,5.3));
     enqueue(6.1,7.7,1,()=>mailbox(6.1,7.7));
-    enqueue(11.5,3.2,2,()=>tree(11.5,3.2,"blossom"));
-    enqueue(12.4,8.1,3,()=>tree(12.4,8.1,"willow"));
-    enqueue(3.1,11.2,4,()=>tree(3.1,11.2));
-    enqueue(9.9,11.5,5,()=>tree(9.9,11.5));
+    enqueue(4.45,7.35,2,()=>bridge(4.45,7.35));
+    enqueue(11.5,3.2,3,()=>tree(11.5,3.2,"blossom"));
+    enqueue(12.4,8.1,4,()=>fern(12.4,8.1));
+    enqueue(2.25,9.2,5,()=>mushroomCluster(2.25,9.2));
+    enqueue(7.2,9.7,6,()=>gardenArch(7.2,9.7));
+    enqueue(3.1,11.2,7,()=>tree(3.1,11.2));
+    enqueue(9.9,11.5,8,()=>tree(9.9,11.5));
     for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{drawPlotGround(x,y,v.planted);if(v.planted){const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)}})}
     enqueue(5,6,20,()=>flower(5,6,0,.9));
     enqueue(5.8,6.8,21,()=>flower(5.8,6.8,1,.85));
