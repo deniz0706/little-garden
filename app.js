@@ -216,13 +216,13 @@
     if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=MAP_W||y<0||y>=MAP_H)return "out-of-bounds";
     if(isPlantablePlotTile(x,y))return "plantable-bed";
     if(isMeadowPlotTile(x,y)&&!isMeadowUnlocked())return "reserved";
-    if(state.plots[key(x,y)])return "plot";
-    if(state.decorations.some(item=>item.x===x&&item.y===y))return "decoration";
     if(x===4&&y===7)return "path";
     if(x>=5&&x<=9&&y===9)return "path";
     if(x>=2&&x<=5&&y>=6&&y<=9)return "water";
     if(x>=6&&x<=10&&y>=4&&y<=6)return "structure";
     if(RESERVED_DECOR_AREAS.some(([minX,maxX,minY,maxY])=>x>=minX&&x<=maxX&&y>=minY&&y<=maxY))return "structure";
+    if(state.plots[key(x,y)])return "plot";
+    if(state.decorations.some(item=>item.x===x&&item.y===y))return "decoration";
     return "open";
   }
   function canPlaceDecorationAt(x,y,ignoreItem=null){
