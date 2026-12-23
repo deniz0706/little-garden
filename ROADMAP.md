@@ -78,7 +78,7 @@ A merged PR or green CI run is not proof of touch-device acceptance. Keep implem
 
 ### P0-E: Collection, economy and progression
 1. [x] One currency: Yaprak.
-2. [~] First-time flower discoveries and harvests award Yaprak; three collection milestones are displayed, while reward-bearing achievements and cat/world rewards remain.
+2. [~] First-time flower discoveries and harvests award Yaprak; three collection milestones award one-time Yaprak bonuses of 2/8/16; cat/world rewards remain.
 3. [~] Seeds and selected garden decorations are purchasable; cat toys/bed are not yet available.
 4. Future-area discovery unlocks remain unimplemented; no pay-to-unlock economy is present.
 5. [x] No daily login streaks, energy timers, paid currency or grind loops.
