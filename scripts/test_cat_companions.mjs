@@ -87,17 +87,23 @@ const saveState = {
   seedInventory: [2, 2, 1, 0, 0, 0], selectedSeed: 0,
   discoveredFlowers: [], decorInventory: [1, 0, 0, 0], decorations: []
 };
+const COLLECTION_MILESTONES = [{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}];
+const reconcileClaimedMilestones = vm.runInNewContext(
+  "(" + source.slice(source.indexOf("  function reconcileClaimedMilestones("), source.indexOf("\n  function awardCollectionMilestones(")).trim() + ")",
+  { COLLECTION_MILESTONES }
+);
 const applySave = vm.runInNewContext(
   "(" + source.slice(applyStart, applyEnd).trim() + ")",
   {
     state: saveState,
     FLOWERS: Array(6).fill({}),
     DECORATIONS,
-    COLLECTION_MILESTONES: [{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],
+    COLLECTION_MILESTONES,
     MAP_W: 15,
     MAP_H: 15,
     sanitizeSavePlots: plots => plots || {},
-    sanitizeBackupCat: cat => cat
+    sanitizeBackupCat: cat => cat,
+    reconcileClaimedMilestones
   }
 );
 assert.equal(applySave({
