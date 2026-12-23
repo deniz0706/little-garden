@@ -118,6 +118,12 @@ try {
   await tapTile(6, 10);
   await waitForToast("keşfedildi");
   await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("4 yaprak"));
+  await page.locator("#collection-open").tap();
+  await page.waitForSelector("#milestone-list .milestone-row");
+  assert.equal(await page.locator("#milestone-list .milestone-row.unlocked").count(), 1, "One discovered species should unlock exactly one milestone.");
+  assert.match(await page.locator("#milestone-list").textContent(), /İlk keşif/);
+  assert.match(await page.locator("#milestone-list").textContent(), /Renkli bahçe/);
+  await page.locator("#collection-close").tap();
   await tapTile(6, 10);
   await tapTile(6, 10);
   await page.waitForTimeout(250);
