@@ -39,6 +39,8 @@ jobs:
         run: node scripts/test_growth.mjs
       - name: Çapa, ekim, sulama ve hasat akışını test et
         run: node scripts/test_gameplay_interactions.mjs
+      - name: Posta kutusu mektubunu test et
+        run: node scripts/test_mailbox_letter.mjs
       - name: İzometrik kamera projeksiyonunu test et
         run: node scripts/test_projection.mjs
       - name: Bahçe dekorasyon yerleşimini test et
