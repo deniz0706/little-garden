@@ -213,7 +213,7 @@
     }catch(error){console.warn("Ses efekti oynatılamadı.",error)}
   }
   function notify(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove("show"),1900)}
-  function nearestTile(px,py){const w=canvas.clientWidth,h=canvas.clientHeight;let best=null,dist=1e9;for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const p=worldToScreen(x,y),d=Math.hypot(px-p.x,(py-p.y)*1.7);if(d<dist){dist=d;best={x,y}}}return dist<40*state.camera.zoom?best:null}
+  function nearestTile(px,py){const w=canvas.clientWidth,h=canvas.clientHeight;let best=null,dist=1e9;for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const p=worldToScreen(x,y),d=Math.hypot(px-p.x,(py-p.y)*1.7);if(d<dist-1e-9){dist=d;best={x,y}}}return dist<40*state.camera.zoom?best:null}
   function isMeadowUnlocked(){return new Set(state.discoveredFlowers||[]).size>=6}
   function isHomeGardenPlotTile(x,y){return HOME_GARDEN_PLOT_TILES.some(([px,py])=>px===x&&py===y)}
   function isMeadowPlotTile(x,y){return MEADOW_PLOT_TILES.some(([px,py])=>px===x&&py===y)}
