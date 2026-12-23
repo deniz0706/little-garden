@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 const manifest=JSON.parse(readFileSync(new URL("../assets/asset-manifest.json",import.meta.url),"utf8"));
 const ids=new Set(manifest.assets.map(asset=>asset.id));
-for(const id of ["cat_idle","cat_walk","cat_sit","cat_sleep","cat_meow","cat_stretch","cat_leap","cat_pose_sit","cat_pose_variants","cottage"]){
+for(const id of ["cat_idle","cat_walk","cat_sit","cat_sleep","cat_meow","cat_stretch","cat_leap","cat_pose_sit","cat_pose_sheet","cat_pose_variants","cottage"]){
   assert.ok(ids.has(id),`Manifestte ${id} sprite'ı bulunmalı.`);
 }
 const sources=readFileSync(new URL("./prepare_cat_sprites.py",import.meta.url),"utf8");
