@@ -1,7 +1,7 @@
 # First Generated Asset Pack: QA Inventory
 
-**Status:** review candidate, not runtime-integrated  
-**Review date:** 2026-12-22  
+**Status:** selected assets runtime-integrated; visual acceptance still pending  
+**Audit date:** 2026-12-23  
 **Source:** 14 exported 2720×1530 JPG sheets supplied for Little Garden
 
 ## Inventory
@@ -32,29 +32,29 @@
 3. Some particle exports are tiny fragments. Treat them as particle/atlas components, not full-size world objects.
 4. A few decor items have alternate views. Select the best matching version rather than loading duplicates by default.
 5. Source sheets are not perfectly consistent in isometric camera projection. Normalize logical size and anchors in the actual scene.
-6. The five flower images per species must be checked for semantic growth order before mapping to stage IDs.
+6. Flower stage order was reviewed and mapped in the runtime manifest; visual readability at actual gameplay zoom remains unapproved.
 7. The nine cat images are pose/action candidates, not a validated continuous walk animation.
 
 ## Runtime integration map
 
-The current renderer already exposes these IDs:
+The renderer exposes these runtime slots (some optional slots still use procedural fallbacks):
 
 - Ground: `ground_grass`, `ground_edge`, `ground_path`, `ground_soil`, `ground_planted`
 - Environment: `cottage`, `pond`, `tree_oak`, `tree_blossom`, `tree_willow`, `mailbox`
 - Decor: `decor_pot`, `decor_bench`, `decor_lantern`, `decor_stepping_stone`
-- Cat: `cat_idle`, `cat_walk`, `cat_sit`, `cat_sleep`
+- Cat: `cat_idle`, `cat_walk`, `cat_sit`, `cat_sleep`, `cat_meow`, `cat_stretch`, `cat_leap`, `cat_pose_sit`
 - Flowers: `flower_<species>_stage_<0-4>`
 
-The current runtime manifest is intentionally empty. Do not copy `asset-review-manifest.json` over `assets/asset-manifest.json`: its fields and provisional IDs do not match the runtime schema.
+The runtime manifest is now populated with the selected production candidates, including all 30 flower stages, cat state atlases, cottage, ground, environment and selected props. Do not copy `asset-review-manifest.json` over `assets/asset-manifest.json`: its fields and provisional IDs do not match the runtime schema.
 
 ## Next steps
 
-1. Use a binary-safe method to add approved PNGs under `assets/`.
-2. Choose the best crop/version for each renderer slot.
-3. Verify stage order, logical dimensions and ground-contact anchors.
-4. Add runtime manifest records only after the corresponding image files exist in the repository.
-5. Run the existing sprite validator and inspect phone/tablet rendering.
-6. Replace procedural placeholders only after visual acceptance.
+1. Inspect the current integrated scene on the target phone/tablet at normal gameplay zoom.
+2. Record scale, ground-anchor, alpha-edge and depth-overlap defects by asset ID.
+3. Adjust logical sizes and anchors only from observed visual evidence.
+4. Evaluate remaining fence, decor and effect candidates without crowding the garden.
+5. Run the sprite validator and full regression workflow after each asset change.
+6. Remove procedural fallbacks only after the complete scene passes visual acceptance.
 
 **Release gate:** P0-A remains open until the complete garden reads as one coherent painterly isometric scene without visible matte artifacts or geometric placeholder art.
 
@@ -65,7 +65,7 @@ The current runtime manifest is intentionally empty. Do not copy `asset-review-m
 - The first WebP archive contained one zero-byte effect file; this was caught and corrected by rebuilding the archive from the PNG sources.
 - Corrected archive: `Little_Garden_WebP_Import_Bundle_v2.zip` (98 WebP files, 15,181,349 bytes compressed; ZIP integrity test passed).
 - The archive contains an `assets/` directory and `IMPORT_INDEX.json` with dimensions and file sizes.
-- This validates packaging only. It does not approve camera consistency, anchors, growth-stage order or runtime integration.
+- This validates packaging only. Selected assets have since been mapped into the runtime manifest and renderer; packaging validation still does not approve camera consistency, anchors, alpha edges or in-game visual quality.
 
 ## Visual QA: flower stage order and cat poses
 

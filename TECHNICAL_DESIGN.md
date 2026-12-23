@@ -30,7 +30,7 @@ Keep simulation state separate from drawing. Rendering must not mutate game stat
 - Fixed isometric projection with approximately 2:1 ground diamonds.
 - Initial logical tile target: 64x32 world units; tune after art import.
 - World coordinates are independent from screen pixels.
-- Camera supports pan and zoom, with sensible bounds and a reset/home action if needed.
+- Camera supports one-finger pan, two-finger pinch zoom anchored beneath the gesture midpoint, mouse-wheel zoom and a reset/home action. Pinch zoom is clamped to 0.65–1.5x and should not jump the scene beneath the fingers.
 - No rotation in MVP.
 - Draw world props through a stable back-to-front queue keyed by world-space ground anchor (x + y), with secondary x and explicit order tie-breakers. Grass/edge/path tiles and the pond remain in the terrain pass; cottage, mailbox, trees, planted plots, decorative flowers, placed decorations and the cat participate in the shared object pass. Tall sprite art must keep its logical ground-contact anchor independent from its visual top.
 - Interactive hit testing uses world coordinates and explicit object bounds, not only the visual sprite rectangle.
@@ -165,7 +165,7 @@ Automated:
 
 Manual:
 - First launch and cat naming.
-- Pan/zoom/tap on phone and tablet.
+- One-finger pan, two-finger pinch zoom, tap and pointer-cancel recovery on phone and tablet.
 - Plant, water, close app, wait, reopen, verify growth.
 - Harvest once, reload, verify no duplicate reward.
 - Place/move/remove decoration and reload.
