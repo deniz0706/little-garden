@@ -4,7 +4,7 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const start = source.indexOf("  function getCollectionMilestoneProgress(");
-const end = source.indexOf("\n  function renderCollection(", start);
+const end = source.indexOf("\n  function awardCollectionMilestones(", start);
 assert.notEqual(start, -1, "Koleksiyon kilometre taşı fonksiyonu bulunamadı.");
 assert.notEqual(end, -1, "Koleksiyon kilometre taşı fonksiyonunun sonu bulunamadı.");
 
