@@ -408,7 +408,7 @@
     if(Array.isArray(s.seedInventory))state.seedInventory=FLOWERS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(s.seedInventory[i])||0))));
     state.selectedSeed=Number.isInteger(s.selectedSeed)&&s.selectedSeed>=0&&s.selectedSeed<FLOWERS.length?s.selectedSeed:0;
     state.discoveredFlowers=Array.isArray(s.discoveredFlowers)?[...new Set(s.discoveredFlowers.filter(n=>Number.isInteger(n)&&n>=0&&n<FLOWERS.length))]:[];
-    state.claimedMilestones=Array.isArray(s.claimedMilestones)?[...new Set(s.claimedMilestones.filter(id=>COLLECTION_MILESTONES.some(item=>item.id===id)))]:COLLECTION_MILESTONES.filter(item=>state.discoveredFlowers.length>=item.required).map(item=>item.id);
+    state.claimedMilestones=reconcileClaimedMilestones(state.discoveredFlowers,s.claimedMilestones);
     if(Array.isArray(s.decorInventory))state.decorInventory=DECORATIONS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(s.decorInventory[i])||0))));
     if(Array.isArray(s.decorations))state.decorations=s.decorations.filter(d=>d&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<MAP_W&&d.y>=0&&d.y<MAP_H&&Number.isInteger(d.type)&&d.type>=0&&d.type<DECORATIONS.length).map(d=>({x:d.x,y:d.y,type:d.type}));
     return true;
@@ -640,7 +640,7 @@
     const cat=raw.cat&&typeof raw.cat==="object"?raw.cat:null;
     if(!cat||!Number.isFinite(cat.x)||!Number.isFinite(cat.y))throw new Error("Kedi konumu geçersiz.");
     const discoveredFlowers=Array.isArray(raw.discoveredFlowers)?[...new Set(raw.discoveredFlowers.filter(n=>Number.isInteger(n)&&n>=0&&n<FLOWERS.length))]:[];
-    const claimedMilestones=Array.isArray(raw.claimedMilestones)?[...new Set(raw.claimedMilestones.filter(id=>COLLECTION_MILESTONES.some(item=>item.id===id)))]:COLLECTION_MILESTONES.filter(item=>discoveredFlowers.length>=item.required).map(item=>item.id);
+    const claimedMilestones=reconcileClaimedMilestones(discoveredFlowers,raw.claimedMilestones);
     return {schemaVersion:1,plots,leaves:Math.floor(raw.leaves),discoveredFlowers,claimedMilestones,decorInventory:Array.isArray(raw.decorInventory)?DECORATIONS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(raw.decorInventory[i])||0)))):DECORATIONS.map((_,i)=>i===0?1:0),decorations:Array.isArray(raw.decorations)?raw.decorations.filter(d=>d&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<MAP_W&&d.y>=0&&d.y<MAP_H&&Number.isInteger(d.type)&&d.type>=0&&d.type<DECORATIONS.length).map(d=>({x:d.x,y:d.y,type:d.type})):[],cat:sanitizeBackupCat(cat),catName:typeof raw.catName==="string"?raw.catName.slice(0,18):"",letterOpened:!!raw.letterOpened,seedInventory:raw.seedInventory.slice(),selectedSeed:raw.selectedSeed};
   }
   async function exportBackup(){
@@ -684,6 +684,12 @@
   function getCollectionMilestoneProgress(){
     const count=new Set(state.discoveredFlowers).size,claimed=state.claimedMilestones||[];
     return COLLECTION_MILESTONES.map(item=>({id:item.id,title:item.title,description:item.description,required:item.required,reward:item.reward,progress:Math.min(count,item.required),unlocked:count>=item.required,claimed:claimed.includes(item.id)}));
+  }
+  function reconcileClaimedMilestones(discovered,rawClaims){
+    const count=new Set(discovered).size;
+    const valid=Array.isArray(rawClaims)?rawClaims.filter(id=>COLLECTION_MILESTONES.some(item=>item.id===id)):[];
+    const reached=COLLECTION_MILESTONES.filter(item=>count>=item.required).map(item=>item.id);
+    return [...new Set([...valid,...reached])];
   }
   function awardCollectionMilestones(){
     const count=new Set(state.discoveredFlowers).size,awarded=[];
