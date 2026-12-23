@@ -243,6 +243,31 @@
     }
     return kind==="path"||kind==="open"||kind==="plantable-bed"||kind==="plot";
   }
+  function findCatRoute(startX,startY,targetX,targetY){
+    const start={x:Math.round(startX),y:Math.round(startY)},goal={x:Math.round(targetX),y:Math.round(targetY)};
+    const queue=[start],previous=new Map([[key(start.x,start.y),null]]);
+    let best=start,bestDistance=Math.hypot(start.x-targetX,start.y-targetY),reachedGoal=false;
+    const directions=[[1,0],[-1,0],[0,1],[0,-1]];
+    for(let index=0;index<queue.length;index++){
+      const current=queue[index],distance=Math.hypot(current.x-targetX,current.y-targetY);
+      if(distance<bestDistance&&isCatWalkableAt(current.x,current.y,targetX,targetY)){best=current;bestDistance=distance}
+      if(current.x===goal.x&&current.y===goal.y&&isCatWalkableAt(current.x,current.y,targetX,targetY)){best=current;reachedGoal=true;break}
+      for(const [dx,dy] of directions){
+        const x=current.x+dx,y=current.y+dy,k=key(x,y);
+        if(x<0||x>=MAP_W||y<0||y>=MAP_H||previous.has(k)||!isCatWalkableAt(x,y,targetX,targetY))continue;
+        previous.set(k,key(current.x,current.y));queue.push({x,y});
+      }
+    }
+    if(!reachedGoal&&best.x===start.x&&best.y===start.y)return null;
+    const path=[];let cursor=key(best.x,best.y);
+    while(cursor&&cursor!==key(start.x,start.y)){
+      const [x,y]=cursor.split(",").map(Number);path.push({x,y});cursor=previous.get(cursor);
+    }
+    path.reverse();
+    const destination=reachedGoal?{x:targetX,y:targetY}:{x:best.x,y:best.y};
+    if(path.length)path[path.length-1]=destination;
+    return{path,destination};
+  }
   function updatePlotStatus(x,y){
     selectedPlotTile={x,y};
     const el=$("plot-status");if(!el)return;
@@ -527,16 +552,23 @@
         c.targetY=Math.max(0,Math.min(MAP_H-1,y+.25));
       }else{c.targetX=4+Math.random()*9;c.targetY=2+Math.random()*10}
       c.moving=true;if(Math.random()<.18){c.mood="leap";c.moodUntil=now+750}else{c.mood="idle";c.moodUntil=0}
-    }const dx=c.targetX-c.x,dy=c.targetY-c.y,dist=Math.hypot(dx,dy);if(dist>.08){
+    }const navigation=moveCat.navigation||(moveCat.navigation={route:[],targetX:null,targetY:null});
+    if(navigation.targetX!==c.targetX||navigation.targetY!==c.targetY){navigation.route=[];navigation.targetX=c.targetX;navigation.targetY=c.targetY}
+    if(navigation.route.length&&Math.hypot(navigation.route[0].x-c.x,navigation.route[0].y-c.y)<.12)navigation.route.shift();
+    const waypoint=navigation.route[0]||{x:c.targetX,y:c.targetY};
+    const dx=waypoint.x-c.x,dy=waypoint.y-c.y,dist=Math.hypot(dx,dy);
+    if(dist>.08){
       const step=Math.min(dist,.018),nx=c.x+dx/dist*step,ny=c.y+dy/dist*step;
       if(isCatWalkableAt(nx,ny,c.targetX,c.targetY)){c.x=nx;c.y=ny;c.moving=true}
       else{
-        const xOnly=isCatWalkableAt(nx,c.y,c.targetX,c.targetY),yOnly=isCatWalkableAt(c.x,ny,c.targetX,c.targetY);
-        if(xOnly||yOnly){
-          const useX=xOnly&&(!yOnly||Math.hypot(c.targetX-nx,c.targetY-c.y)<=Math.hypot(c.targetX-c.x,c.targetY-ny));
-          if(useX)c.x=nx;else c.y=ny;
-          c.moving=true;
-        }else{c.moving=false;c.targetX=c.x;c.targetY=c.y;c.nextMoodAt=now+3500}
+        const route=findCatRoute(c.x,c.y,c.targetX,c.targetY);
+        if(route){
+          c.targetX=route.destination.x;c.targetY=route.destination.y;
+          navigation.targetX=c.targetX;navigation.targetY=c.targetY;
+          navigation.route=route.path;
+          if(!navigation.route.length){c.moving=false;c.nextMoodAt=now+3500}
+          else c.moving=true;
+        }else{c.moving=false;c.targetX=c.x;c.targetY=c.y;navigation.route=[];navigation.targetX=c.targetX;navigation.targetY=c.targetY;c.nextMoodAt=now+3500}
       }
     }else{c.moving=false;c.nextMoodAt=now+5000+Math.random()*9000}c.phase+=c.moving?.03:.008}
   function sanitizeBackupCat(cat){
