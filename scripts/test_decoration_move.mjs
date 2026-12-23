@@ -17,7 +17,7 @@ const state = {
   decorations: [], pendingDecorationMove: null,
   seedInventory: [2, 2, 1, 0, 0, 0], selectedSeed: 0,
   discoveredFlowers: [], claimedMilestones: [], cat: { x: 7, y: 7 }, catName: "Minik",
-  letterOpened: false
+  letterOpened: false, worldDiscoveries: ["first-purr","bed-nap"]
 };
 const notices = [];
 let saves = 0, draws = 0, sounds = 0, shopRenders = 0;
@@ -26,6 +26,7 @@ const DECORATIONS = [
   { name: "Bahçe feneri" }, { name: "Basamak taşı" },
   { name: "Kedi yatağı" }, { name: "Yün top" }, { name: "Su kabı" }
 ];
+const WORLD_DISCOVERIES = [{id:"first-purr"},{id:"flower-visit"},{id:"butterfly-play"},{id:"bed-nap"},{id:"yarn-play"},{id:"water-bowl"},{id:"rain-shelter"}];
 const COLLECTION_MILESTONES = [
   { id: "first-bloom", required: 1 }, { id: "colorful-garden", required: 3 }, { id: "spring-keeper", required: 6 }
 ];
@@ -42,7 +43,7 @@ const isMeadowPlotTile = (x,y) => MEADOW_PLOT_TILES.some(([px,py])=>px===x&&py==
 const isPlantablePlotTile = (x,y) => isHomeGardenPlotTile(x,y)||(isMeadowPlotTile(x,y)&&isMeadowUnlocked());
 const RESERVED_DECOR_AREAS = [[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
 const sandbox = {
-  state, DECORATIONS, FLOWERS, COLLECTION_MILESTONES, HOME_GARDEN_PLOT_TILES, MEADOW_PLOT_TILES, isHomeGardenPlotTile, isMeadowUnlocked, isMeadowPlotTile, isPlantablePlotTile, MAP_W: 15, MAP_H: 15,
+  state, DECORATIONS, FLOWERS, WORLD_DISCOVERIES, COLLECTION_MILESTONES, HOME_GARDEN_PLOT_TILES, MEADOW_PLOT_TILES, isHomeGardenPlotTile, isMeadowUnlocked, isMeadowPlotTile, isPlantablePlotTile, MAP_W: 15, MAP_H: 15,
   key: (x, y) => String(x) + "," + String(y),
   isReservedDecorTile,
   notify: message => notices.push(message),
@@ -125,7 +126,7 @@ const saveSnapshot = vm.runInNewContext(
 );
 const snapshot = saveSnapshot();
 const restoredState = {
-  plots: {}, leaves: 0, cat: {}, catName: "", letterOpened: false,
+  plots: {}, leaves: 0, cat: {}, catName: "", letterOpened: false, worldDiscoveries: [],
   seedInventory: [], selectedSeed: 0, discoveredFlowers: [], claimedMilestones: [],
   decorInventory: [], decorations: []
 };
@@ -141,6 +142,7 @@ const applySave = vm.runInNewContext(
 );
 assert.equal(applySave(snapshot), true);
 assert.deepEqual(JSON.parse(JSON.stringify(restoredState.decorations)), [{ x: 8, y: 13, type: 0 }], "Moved position survives save/restore.");
+assert.deepEqual(Array.from(restoredState.worldDiscoveries), ["first-purr","bed-nap"], "World discoveries survive schema v2 save/restore.");
 
 state.tool = "select";
 const beforeRemoveSave = saves;
