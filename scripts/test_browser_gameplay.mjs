@@ -153,6 +153,11 @@ try {
   assert.match(await page.locator("#leaf-count").textContent(), /6 yaprak/, "Repeated harvest taps must not duplicate rewards.");
 
   await page.locator('.tool[data-tool="decor"]').tap();
+  await cancelPointerAtTile(3, 3);
+  await page.waitForTimeout(100);
+  const afterCancelledPlacement = await page.evaluate(() => JSON.parse(localStorage.getItem("little-garden-save-v1")));
+  assert.equal(afterCancelledPlacement.decorInventory[0], 1, "Pointer cancellation must not consume placement inventory.");
+  assert.equal(afterCancelledPlacement.decorations.length, 0, "Pointer cancellation must not place a decoration.");
   await tapTile(3, 3);
   await waitForToast("yerleştirildi");
   await page.locator('.tool[data-tool="move"]').tap();
