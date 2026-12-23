@@ -105,4 +105,11 @@ assert.equal(chooseNewestSave({schemaVersion:1,savedAt:NaN,plots:{}},newerFallba
 assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,plots:{},leaves:30}),oldIndexed,"Zaman damgasız eski kayıt yeni kayıt yerine seçilmemeli.");
 assert.equal(chooseNewestSave(null,newerFallback),newerFallback,"Tek geçerli yerel yedek kullanılmalı.");
 assert.equal(chooseNewestSave(null,corruptNewer),null,"Geçersiz kayıt seçilmemeli.");
+assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,savedAt:300,plots:"corrupt",leaves:40}),oldIndexed,
+  "Yapı olarak bozuk daha yeni kayıt, sağlam eski kaydı ezmemeli.");
+assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,savedAt:300,plots:{},leaves:"corrupt"}),oldIndexed,
+  "Sayısal olmayan bakiye içeren kayıt reddedilmeli.");
+assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,savedAt:300,plots:{},catName:42}),oldIndexed,
+  "Geçersiz kedi adı içeren kayıt reddedilmeli.");
+
 console.log("İki depo arasında en yeni geçerli kayıt seçimi testleri başarılı.");
