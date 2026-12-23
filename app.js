@@ -5,6 +5,7 @@
   const TILE_W=76,TILE_H=38,MAP_W=15,MAP_H=15;
   const DECORATIONS=[{name:"Saksı",icon:"🪴",cost:0},{name:"Ahşap bank",icon:"🪑",cost:8},{name:"Bahçe feneri",icon:"🏮",cost:6},{name:"Basamak taşı",icon:"🪨",cost:3}];
   const FLOWERS=[{name:"Lale",color:"#e9a5aa",hours:4,cost:2},{name:"Papatya",color:"#fff1d4",hours:6,cost:3},{name:"Lavanta",color:"#aa92c4",hours:8,cost:4},{name:"Gül",color:"#d98591",hours:12,cost:5},{name:"Şakayık",color:"#edb3c1",hours:18,cost:7},{name:"Ortanca",color:"#91a9d4",hours:24,cost:8}];
+  const COLLECTION_MILESTONES=[{id:"first-bloom",title:"İlk keşif",description:"Bir çiçek türünü keşfet.",required:1},{id:"colorful-garden",title:"Renkli bahçe",description:"Üç farklı çiçek türü keşfet.",required:3},{id:"spring-keeper",title:"Bahar koleksiyoncusu",description:"Altı türün tamamını keşfet.",required:6}];
   const RESERVED_DECOR_AREAS=[[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
   // Artwork is intentionally procedural in this gameplay-first phase.
   const state={camera:{x:0,y:0,zoom:1},tool:"select",plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0,heartUntil:0},lastTime:Date.now(),weather:"sunny",catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,discoveredFlowers:[],decorInventory:[1,0,0,0],selectedDecor:0,decorations:[],pendingDecorationMove:null,plants:[],drag:null,toastTimer:0};
@@ -501,6 +502,10 @@
   $("decor-close").addEventListener("click",()=>$("decor-modal").classList.add("hidden"));
   $("decor-modal").addEventListener("click",e=>{if(e.target.id==="decor-modal")$("decor-modal").classList.add("hidden")});
   function openCollection(){renderCollection();$("collection-modal").classList.remove("hidden")}
+  function getCollectionMilestoneProgress(){
+    const count=new Set(state.discoveredFlowers).size;
+    return COLLECTION_MILESTONES.map(item=>({id:item.id,title:item.title,description:item.description,required:item.required,progress:Math.min(count,item.required),unlocked:count>=item.required}));
+  }
   function renderCollection(){
     const list=$("collection-list");if(!list)return;list.replaceChildren();
     FLOWERS.forEach((flower,i)=>{
@@ -511,6 +516,18 @@
       const detail=document.createElement("small");detail.textContent=found?flower.hours+" saatlik çiçek":"İlk hasadını bekliyor";
       info.append(name,detail);row.append(swatch,info);list.append(row);
     });
+    const milestoneList=$("milestone-list");
+    if(milestoneList){
+      milestoneList.replaceChildren();
+      getCollectionMilestoneProgress().forEach(item=>{
+        const row=document.createElement("div");row.className="milestone-row"+(item.unlocked?" unlocked":"");
+        const marker=document.createElement("span");marker.className="milestone-marker";marker.textContent=item.unlocked?"✓":"✦";
+        const info=document.createElement("div");info.className="milestone-info";
+        const title=document.createElement("strong");title.textContent=item.title;
+        const detail=document.createElement("small");detail.textContent=item.unlocked?"Tamamlandı":item.progress+" / "+item.required+" tür";
+        info.append(title,detail);row.append(marker,info);milestoneList.append(row);
+      });
+    }
     $("collection-progress").textContent=state.discoveredFlowers.length+" / "+FLOWERS.length+" keşif";
   }
   $("collection-open").addEventListener("click",openCollection);
