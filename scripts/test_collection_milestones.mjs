@@ -4,15 +4,15 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const start = source.indexOf("  function getCollectionMilestoneProgress(");
-const end = source.indexOf("\n  function renderCollection(", start);
+const end = source.indexOf("\n  function awardCollectionMilestones(", start);
 assert.notEqual(start, -1, "Koleksiyon kilometre taşı fonksiyonu bulunamadı.");
 assert.notEqual(end, -1, "Koleksiyon kilometre taşı fonksiyonunun sonu bulunamadı.");
 
 const state = { discoveredFlowers: [] };
 const COLLECTION_MILESTONES = [
-  { id: "first-bloom", title: "İlk keşif", description: "Bir çiçek türünü keşfet.", required: 1 },
-  { id: "colorful-garden", title: "Renkli bahçe", description: "Üç farklı çiçek türü keşfet.", required: 3 },
-  { id: "spring-keeper", title: "Bahar koleksiyoncusu", description: "Altı türün tamamını keşfet.", required: 6 }
+  { id: "first-bloom", title: "İlk keşif", description: "Bir çiçek türünü keşfet.", required: 1, reward: 2 },
+  { id: "colorful-garden", title: "Renkli bahçe", description: "Üç farklı çiçek türü keşfet.", required: 3, reward: 8 },
+  { id: "spring-keeper", title: "Bahar koleksiyoncusu", description: "Altı türün tamamını keşfet.", required: 6, reward: 16 }
 ];
 const getProgress = vm.runInNewContext(
   "(" + source.slice(start, end).trim() + ")",

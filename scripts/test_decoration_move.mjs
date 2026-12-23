@@ -13,17 +13,21 @@ const extract = (startToken, endToken) => {
 
 const state = {
   tool: "decor", plots: {}, leaves: 17,
-  decorInventory: [1, 0, 0, 0], selectedDecor: 0,
+  decorInventory: [1, 0, 0, 0, 0, 0], selectedDecor: 0,
   decorations: [], pendingDecorationMove: null,
   seedInventory: [2, 2, 1, 0, 0, 0], selectedSeed: 0,
-  discoveredFlowers: [], cat: { x: 7, y: 7 }, catName: "Minik",
+  discoveredFlowers: [], claimedMilestones: [], cat: { x: 7, y: 7 }, catName: "Minik",
   letterOpened: false
 };
 const notices = [];
 let saves = 0, draws = 0, sounds = 0, shopRenders = 0;
 const DECORATIONS = [
   { name: "Saksı" }, { name: "Ahşap bank" },
-  { name: "Bahçe feneri" }, { name: "Basamak taşı" }
+  { name: "Bahçe feneri" }, { name: "Basamak taşı" },
+  { name: "Kedi yatağı" }, { name: "Yün top" }
+];
+const COLLECTION_MILESTONES = [
+  { id: "first-bloom", required: 1 }, { id: "colorful-garden", required: 3 }, { id: "spring-keeper", required: 6 }
 ];
 const FLOWERS = [
   { name: "Lale" }, { name: "Papatya" }, { name: "Lavanta" },
@@ -31,7 +35,7 @@ const FLOWERS = [
 ];
 const isReservedDecorTile = (x, y) => x === 7 && y === 9;
 const sandbox = {
-  state, DECORATIONS, FLOWERS, MAP_W: 15, MAP_H: 15,
+  state, DECORATIONS, FLOWERS, COLLECTION_MILESTONES, MAP_W: 15, MAP_H: 15,
   key: (x, y) => String(x) + "," + String(y),
   isReservedDecorTile,
   notify: message => notices.push(message),
@@ -94,14 +98,14 @@ const saveSnapshot = vm.runInNewContext(
 const snapshot = saveSnapshot();
 const restoredState = {
   plots: {}, leaves: 0, cat: {}, catName: "", letterOpened: false,
-  seedInventory: [], selectedSeed: 0, discoveredFlowers: [],
+  seedInventory: [], selectedSeed: 0, discoveredFlowers: [], claimedMilestones: [],
   decorInventory: [], decorations: []
 };
 const sanitizeSavePlots = raw => raw && typeof raw === "object" ? raw : {};
 const sanitizeBackupCat = cat => cat;
 const applySave = vm.runInNewContext(
   "(" + extract("  function applySave(", "  function writeSave(") + ")",
-  { state: restoredState, sanitizeSavePlots, sanitizeBackupCat, FLOWERS, DECORATIONS, MAP_W: 15, MAP_H: 15 }
+  { state: restoredState, sanitizeSavePlots, sanitizeBackupCat, FLOWERS, DECORATIONS, COLLECTION_MILESTONES, MAP_W: 15, MAP_H: 15 }
 );
 assert.equal(applySave(snapshot), true);
 assert.deepEqual(JSON.parse(JSON.stringify(restoredState.decorations)), [{ x: 11, y: 12, type: 0 }], "Moved position survives save/restore.");

@@ -20,7 +20,7 @@ Implemented in `main`:
 - Six flower species with five procedural growth stages each; seed inventory/shop, timed growth, watering, harvest rewards and flower-discovery collection.
 - Four daily weather states, daily rain watering and local-time status/ambience.
 - Decoration inventory/shop, placement/removal and persistence.
-- Named roaming cat with procedural idle/sit/sleep drawing; petting feedback, flower visits, rainy-day shelter and sunny resting. Cat bed/yarn-toy interactions are being added without new art assets.
+- Named roaming cat with procedural idle/sit/sleep drawing; petting feedback, flower visits, rainy-day shelter, sunny resting, purchasable bed and yarn-toy interactions. All remain procedural/icon-based.
 - Mailbox letter reveal and reread flow, with cat-name personalization.
 - Runtime sprite loading and imported artwork are removed from the active gameplay build. The source art bundle is archived for the final visual phase; PWA install icons remain.
 - Automated regression tests for gameplay, growth, save sanitization, cat behavior, projection, touch gestures, procedural rendering and PWA validation.
@@ -78,7 +78,7 @@ A merged PR or green CI run is not proof of touch-device acceptance. Keep implem
 
 ### P0-E: Collection, economy and progression
 1. [x] One currency: Yaprak.
-2. [~] First-time flower discoveries and harvests award Yaprak; three collection milestones are displayed, while reward-bearing achievements and cat/world rewards remain.
+2. [~] First-time flower discoveries and harvests award Yaprak; three collection milestones award one-time Yaprak bonuses of 2/8/16; cat/world rewards remain.
 3. [~] Seeds and selected garden decorations are purchasable; cat toys/bed are not yet available.
 4. Future-area discovery unlocks remain unimplemented; no pay-to-unlock economy is present.
 5. [x] No daily login streaks, energy timers, paid currency or grind loops.

@@ -117,7 +117,7 @@ try {
   await page.locator('.tool[data-tool="select"]').tap();
   await tapTile(6, 10);
   await waitForToast("keşfedildi");
-  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("4 yaprak"));
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("6 yaprak"));
   await page.locator("#collection-open").tap();
   await page.waitForSelector("#milestone-list .milestone-row");
   assert.equal(await page.locator("#milestone-list .milestone-row.unlocked").count(), 1, "One discovered species should unlock exactly one milestone.");
@@ -127,7 +127,7 @@ try {
   await tapTile(6, 10);
   await tapTile(6, 10);
   await page.waitForTimeout(250);
-  assert.match(await page.locator("#leaf-count").textContent(), /4 yaprak/, "Repeated harvest taps must not duplicate rewards.");
+  assert.match(await page.locator("#leaf-count").textContent(), /6 yaprak/, "Repeated harvest taps must not duplicate rewards.");
 
   await page.locator('.tool[data-tool="decor"]').tap();
   await tapTile(3, 3);
@@ -139,7 +139,7 @@ try {
   await waitForToast("taşındı");
 
   await page.reload({ waitUntil: "networkidle" });
-  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("4 yaprak"));
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("6 yaprak"));
 
   await page.evaluate(() => {
     const key = "little-garden-save-v1";
