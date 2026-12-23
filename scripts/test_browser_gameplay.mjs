@@ -268,6 +268,7 @@ try {
   }
   assert.equal(restored.cat.x, backupData.cat.x, "Cat X position must survive backup restore.");
   assert.equal(restored.cat.y, backupData.cat.y, "Cat Y position must survive backup restore.");
+  assert.equal(await freshPage.evaluate(() => localStorage.getItem("little-garden-private-letter-v1")), null, "Private letter text must not transfer through a game backup.");
   assert.deepEqual(freshErrors, [], "Fresh-profile backup import must not produce uncaught browser errors.");
   assert.deepEqual(pageErrors, [], "The browser must not emit uncaught page errors.");
 
