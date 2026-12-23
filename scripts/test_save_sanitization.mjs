@@ -161,7 +161,8 @@ async function runLoadRecoveryScenario({indexedSave,fallbackSave,writeFails=fals
     `(${extract("  async function load(){","  let pointer=null;")})`,
     {
       openSaveDB:async()=>db,localStorage,SAVE_KEY:"little-garden-save",
-      chooseNewestSave,isValidSaveSnapshot,applySave:scenarioApplySave,\n      writeSave:vm.runInNewContext(`(${extract("  function writeSave(","  function save()")})`,{}),
+      chooseNewestSave,isValidSaveSnapshot,applySave:scenarioApplySave,
+      writeSave:vm.runInNewContext(`(${extract("  function writeSave(","  function save()")})`,{}),
       saveSnapshot:()=>({
         schemaVersion:1,savedAt:Date.now(),plots:scenarioState.plots,
         leaves:scenarioState.leaves,cat:scenarioState.cat,catName:scenarioState.catName,
