@@ -23,12 +23,6 @@ jobs:
           if [ -f Little_Garden_WebP_Import_Bundle_v3.zip ]; then
             unzip -oq Little_Garden_WebP_Import_Bundle_v3.zip -d .
           fi
-      - name: Normalize edilmiş sprite önizlemesini yükle
-        uses: actions/upload-artifact@v4
-        with:
-          name: final-sprite-preview
-          path: final-sprite-preview.jpg
-          retention-days: 2
       - name: Python ortamını hazırla
         uses: actions/setup-python@v5
         with:
@@ -39,6 +33,12 @@ jobs:
           python scripts/build_pwa_icons.py
           python scripts/prepare_cat_sprites.py
           python scripts/build_final_sprite_preview.py
+      - name: Normalize edilmiş sprite önizlemesini yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-sprite-preview
+          path: final-sprite-preview.jpg
+          retention-days: 2
       - name: JavaScript sözdizimini denetle
         run: |
           node --check app.js
