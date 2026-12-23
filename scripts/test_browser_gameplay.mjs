@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const browser = await chromium.launch({ headless: true });
@@ -7,10 +8,12 @@ const context = await browser.newContext({
   deviceScaleFactor: 1,
   isMobile: true,
   hasTouch: true,
-  serviceWorkers: "block"
+  serviceWorkers: "block",
+  acceptDownloads: true
 });
 const page = await context.newPage();
 const pageErrors = [];
+let freshContext = null;
 page.on("pageerror", error => pageErrors.push(error.message));
 
 async function waitForToast(text) {
@@ -37,8 +40,8 @@ async function tapTile(x, y) {
   assert.ok(position.y > 0 && position.y < box.height, "Tile Y must be inside the canvas.");
   await canvas.tap({ position });
 }
-async function readSavedState() {
-  return page.evaluate(async () => {
+async function readSavedState(targetPage = page) {
+  return targetPage.evaluate(async () => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open("little-garden", 1);
       request.onsuccess = () => resolve(request.result);
@@ -217,10 +220,60 @@ try {
   await page.locator("#letter-editor-cancel").tap();
   const savedAfterLetter = await readSavedState();
   assert.equal(Object.hasOwn(savedAfterLetter, "privateLetter"), false, "Private letter must not enter the game save.");
+  await page.locator("#letter-close").tap();
+
+  await page.locator("#backup-open").tap();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#backup-export").tap()
+  ]);
+  const backupPath = await download.path();
+  assert.ok(backupPath, "Backup export must produce a downloadable JSON file.");
+  const backupJson = await readFile(backupPath, "utf8");
+  const backupData = JSON.parse(backupJson);
+  assert.equal(backupData.catName, "Garden QA");
+  assert.deepEqual(backupData.discoveredFlowers, [0]);
+  assert.deepEqual(backupData.claimedMilestones, ["first-bloom"]);
+  assert.equal(Object.hasOwn(backupData, "privateLetter"), false, "Exported JSON must not contain the private letter.");
+
+  freshContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+    serviceWorkers: "block",
+    acceptDownloads: true
+  });
+  const freshPage = await freshContext.newPage();
+  const freshErrors = [];
+  freshPage.on("pageerror", error => freshErrors.push(error.message));
+  await freshPage.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await freshPage.locator("#cat-name-input").fill("Temporary");
+  await freshPage.locator("#cat-name-save").tap();
+  await freshPage.locator("#backup-open").tap();
+  freshPage.once("dialog", dialog => dialog.accept());
+  await freshPage.locator("#backup-import").setInputFiles({
+    name: "little-garden-roundtrip.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(backupJson)
+  });
+  await freshPage.waitForFunction(
+    () => document.querySelector("#toast")?.textContent.includes("geri yüklendi"),
+    undefined,
+    { timeout: 10000 }
+  );
+  const restored = await readSavedState(freshPage);
+  for (const key of ["plots", "leaves", "seedInventory", "selectedSeed", "discoveredFlowers", "claimedMilestones", "decorInventory", "decorations", "catName", "letterOpened"]) {
+    assert.deepEqual(restored[key], backupData[key], "Fresh-profile backup round-trip must preserve " + key + ".");
+  }
+  assert.equal(restored.cat.x, backupData.cat.x, "Cat X position must survive backup restore.");
+  assert.equal(restored.cat.y, backupData.cat.y, "Cat Y position must survive backup restore.");
+  assert.deepEqual(freshErrors, [], "Fresh-profile backup import must not produce uncaught browser errors.");
   assert.deepEqual(pageErrors, [], "The browser must not emit uncaught page errors.");
 
-  console.log("Mobile browser touch, planting, watering, reload, elapsed growth, harvest, duplicate-tap protection, decoration movement, cat-item purchases, placement/restore, water-bowl inventory and private local letter editing passed.");
+  console.log("Mobile browser gameplay, cat interactions, private letter editing and fresh-profile backup round-trip passed.");
 } finally {
+  if (freshContext) await freshContext.close();
   await context.close();
   await browser.close();
 }
