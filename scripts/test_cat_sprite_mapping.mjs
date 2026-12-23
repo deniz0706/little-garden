@@ -5,7 +5,7 @@ import vm from "node:vm";
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 const manifest=JSON.parse(readFileSync(new URL("../assets/asset-manifest.json",import.meta.url),"utf8"));
 const ids=new Set(manifest.assets.map(asset=>asset.id));
-for(const id of ["cat_idle","cat_walk","cat_sit","cat_sleep","cat_meow","cat_stretch","cat_leap","cat_pose_sit","cottage"]){
+for(const id of ["cat_idle","cat_walk","cat_sit","cat_sleep","cat_meow","cat_stretch","cat_leap","cat_pose_sit","cat_variant_01","cat_variant_02","cat_variant_03","cat_variant_04","cat_variant_05","cat_variant_06","cottage"]){
   assert.ok(ids.has(id),`Manifestte ${id} sprite'ı bulunmalı.`);
 }
 assert.ok(!ids.has("cat_pose_sheet")&&!ids.has("cat_pose_variants"),
@@ -36,4 +36,6 @@ state.cat.mood="sit";state.weather="rainy";calls.length=0;cat();
 assert.equal(calls[0],"cat_pose_sit","Yağmurda kulübeye sığınan kedi ayrı oturma pozunu kullanmalı.");
 state.cat.mood="idle";state.cat.moving=true;state.weather="sunny";calls.length=0;cat();
 assert.equal(calls[0],"cat_walk","Hareket ederken yürüme döngüsü kullanılmalı.");
-console.log("Sekiz kaynak sheet, kedi animasyon durumları ve kulübe pozu doğru bağlandı.");
+assert.ok(sources.includes('split_grid(loaded["pose"], columns=3, rows=1)'),"Pose sheet üç tam yükseklikte sütun olarak kesilmeli.");
+assert.ok(sources.includes('split_grid(loaded["variants"], columns=3, rows=2)'),"Altı varyantın tamamı 3x2 kaynaktan çıkarılmalı.");
+console.log("Kedi kaynak düzenleri, altı varyant sprite'ı, animasyon durumları ve kulübe pozu doğrulandı.");
