@@ -170,7 +170,7 @@ try {
   toyRow = page.locator("#decor-list .seed-row").filter({ hasText: "Yün top" });
   assert.match(await toyRow.textContent(), /1 adet/, "Buying the yarn toy must add exactly one to inventory.");
   await toyRow.locator("button").nth(0).tap();
-  await tapTile(9, 7);
+  await tapTile(10, 7);
   await waitForToast("yerleştirildi");
 
   await page.reload({ waitUntil: "networkidle" });
@@ -183,7 +183,7 @@ try {
   assert.equal(saved.decorInventory[0], 0, "Moving must not change decoration inventory.");
   assert.equal(saved.decorInventory[4], 0, "Placed cat bed must leave no extra inventory item.");
   assert.equal(saved.decorInventory[5], 0, "Placed yarn toy must leave no extra inventory item.");
-  assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 8, y: 7, type: 4 }, { x: 9, y: 7, type: 5 }], "Cat objects and moved decoration must persist after reload.");
+  assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 8, y: 7, type: 4 }, { x: 10, y: 7, type: 5 }], "Cat objects and moved decoration must persist after reload.");
   assert.equal(Object.keys(saved.plots).length, 0, "Harvested plot must remain empty after reload.");
   assert.deepEqual(pageErrors, [], "The browser must not emit uncaught page errors.");
 
