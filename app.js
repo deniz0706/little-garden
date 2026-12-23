@@ -376,9 +376,14 @@
         if(nearbyFlower){
           c.moving=false;c.mood="sit";c.moodUntil=now+5000;c.heartUntil=now+1800;c.nextMoodAt=now+6500;c.phase+=.008;return;
         }
+        if(state.weather==="rainy"&&Math.hypot(c.x-8.1,c.y-6.25)<.65){
+          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;return;
+        }
       }
       const planted=Object.entries(state.plots).filter(([,plot])=>plot?.planted);
-      if(planted.length&&Math.random()<.35){
+      if(state.weather==="rainy"&&Math.random()<.6){
+        c.targetX=8.1;c.targetY=6.25;
+      }else if(planted.length&&Math.random()<.35){
         const [plotKey]=planted[Math.floor(Math.random()*planted.length)];
         const [x,y]=plotKey.split(",").map(Number);
         c.targetX=Math.max(0,Math.min(MAP_W-1,x+.45));
