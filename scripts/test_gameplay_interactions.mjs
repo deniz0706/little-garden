@@ -110,7 +110,7 @@ assert.ok(saves>=5,"Durum değiştiren etkileşimler kaydedilmeli.");
 assert.ok(countUpdates>=2,"Tohum ve hasat sayaçları yenilemeli.");
 assert.ok(source.includes("id=\"plot-status\"")===false,"The UI status element is stored in index.html, not app.js.");
 assert.ok(source.includes("function updatePlotStatus(x,y)"),"Plot status must be updated after tapping a world cell.");
-assert.ok(source.includes("Sulama desteği isteğe bağlı")&&source.includes("Sulama desteği kullanıldı"),"Per-plot status must explain the one-time watering benefit.");
+assert.ok(source.includes("el sulaması veya yağmur bir kez hızlandırır")&&source.includes("yağmur ikinci kez bonus vermez"),"Per-plot status must explain the one-time watering benefit.");
 state.plots["2,3"]={planted:true,type:1,plantedAt:now-1};
 state.tool="water";interact(2,3);
 assert.equal(state.plots["2,3"].wateredAt,now,"An existing legacy flower outside the new beds remains waterable.");
