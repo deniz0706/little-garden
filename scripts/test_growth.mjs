@@ -137,7 +137,7 @@ assert.equal(rainState.plots["7,10"].wateredAt, laterRainAt);
 rainState.weather = "sunny";
 rainState.plots["8,10"] = { planted: true, type: 2, plantedAt: now, wateredAt: null };
 assert.equal(applyRain(), false, "Sunny weather must not water crops.");
-assert.ok(source.includes('window.addEventListener("pageshow",()=>{clock();draw()})'),
+assert.ok(source.includes('window.addEventListener("pageshow",()=>{clock();moveCat();draw()})'),
   "BFCache/pageshow resume must recalculate local time and weather.");
 
 
