@@ -38,7 +38,7 @@ def alpha_bounds(image):
     mask = image.getchannel("A").point(lambda value: 255 if value >= ALPHA_THRESHOLD else 0)
     return mask.getbbox()
 
-def normalize_frame(frame):
+def prepare_crop(frame):
     bounds = alpha_bounds(frame)
     if not bounds:
         raise ValueError("Sprite karesinde görünür kedi bulunamadı.")
@@ -46,14 +46,31 @@ def normalize_frame(frame):
     padding = 12
     crop = frame.crop((max(0, left-padding), max(0, top-padding),
                        min(frame.width, right+padding), min(frame.height, bottom+padding)))
-    alpha = crop.getchannel("A").point(lambda value: 0 if value < ALPHA_THRESHOLD else value)
-    crop.putalpha(alpha)
-    crop.thumbnail(FRAME_MAX, Image.Resampling.LANCZOS)
-    canvas = Image.new("RGBA", (CELL_W, CELL_H), (0, 0, 0, 0))
-    x = (CELL_W - crop.width) // 2
-    y = GROUND_Y - crop.height
-    canvas.alpha_composite(crop, (x, y))
-    return canvas
+    crop.putalpha(crop.getchannel("A").point(
+        lambda value: 0 if value < ALPHA_THRESHOLD else value))
+    return crop
+
+def normalize_frames(frames):
+    # One shared scale prevents the cat from growing/shrinking between states.
+    crops = [prepare_crop(frame) for frame in frames]
+    max_width = max(crop.width for crop in crops)
+    max_height = max(crop.height for crop in crops)
+    scale = min(1.0, FRAME_MAX[0] / max_width, FRAME_MAX[1] / max_height)
+    normalized = []
+    for crop in crops:
+        width = max(1, round(crop.width * scale))
+        height = max(1, round(crop.height * scale))
+        if (width, height) != crop.size:
+            crop = crop.resize((width, height), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGBA", (CELL_W, CELL_H), (0, 0, 0, 0))
+        x = (CELL_W - crop.width) // 2
+        y = GROUND_Y - crop.height
+        canvas.alpha_composite(crop, (x, y))
+        normalized.append(canvas)
+    return normalized
+
+def normalize_frame(frame):
+    return normalize_frames([frame])[0]
 
 def split_grid(image, columns, rows):
     frames = []
@@ -82,23 +99,39 @@ def save(image, path):
 def main():
     loaded = {key: source_image(*value) for key, value in SHEETS.items()}
 
-    # The pose sheet is three full-height columns, NOT a 3x2 grid.
-    # Its artwork crosses the half-height line, so splitting it into two rows
-    # clips the cats' lower bodies.
+    # Pose sheet: 3 full-height columns. Variants and animation sheets: 3x2.
     pose_columns = split_grid(loaded["pose"], columns=3, rows=1)
-    save(normalize_frame(pose_columns[1]), CAT_OUT / "cat_idle.png")
-    save(normalize_frame(pose_columns[2]), CAT_OUT / "cat_pose_sit.png")
+    variant_frames = split_grid(loaded["variants"], columns=3, rows=2)
+    animation_names = ("walk", "idle", "sleep", "meow", "stretch", "leap")
+    animation_frames = {
+        name: split_grid(loaded[name], columns=3, rows=2)
+        for name in animation_names
+    }
 
-    # The variants sheet is a genuine 3x2 grid of six independent poses.
-    # Export every pose as its own transparent sprite instead of ignoring it.
-    for index, frame in enumerate(split_grid(loaded["variants"], columns=3, rows=2), start=1):
-        save(normalize_frame(frame), CAT_OUT / f"cat_variant_{index:02d}.png")
-    save(normalize_grid(loaded["walk"]), CAT_OUT / "cat_walk.png")
-    save(normalize_grid(loaded["idle"]), CAT_OUT / "cat_sit.png")
-    save(normalize_grid(loaded["sleep"]), CAT_OUT / "cat_sleep.png")
-    save(normalize_grid(loaded["meow"]), CAT_OUT / "cat_meow.png")
-    save(normalize_grid(loaded["stretch"]), CAT_OUT / "cat_stretch.png")
-    save(normalize_grid(loaded["leap"]), CAT_OUT / "cat_leap.png")
+    # Use a single scale across all 45 frames so switching states does not
+    # change the apparent cat size.
+    ordered_frames = pose_columns + variant_frames + [
+        frame for name in animation_names for frame in animation_frames[name]
+    ]
+    normalized = iter(normalize_frames(ordered_frames))
+    normalized_pose = [next(normalized) for _ in pose_columns]
+    normalized_variants = [next(normalized) for _ in variant_frames]
+    normalized_animations = {
+        name: [next(normalized) for _ in animation_frames[name]]
+        for name in animation_names
+    }
+
+    save(normalized_pose[1], CAT_OUT / "cat_idle.png")
+    save(normalized_pose[2], CAT_OUT / "cat_pose_sit.png")
+    for index, frame in enumerate(normalized_variants, start=1):
+        save(frame, CAT_OUT / f"cat_variant_{index:02d}.png")
+
+    for name, frames in normalized_animations.items():
+        atlas = Image.new("RGBA", (CELL_W * 3, CELL_H * 2), (0, 0, 0, 0))
+        for index, frame in enumerate(frames):
+            atlas.alpha_composite(frame, ((index % 3) * CELL_W, (index // 3) * CELL_H))
+        output_name = "cat_sit" if name == "idle" else f"cat_{name}"
+        save(atlas, CAT_OUT / f"{output_name}.png")
 
     cottage_path = ROOT / "assets" / "Create_isometric_cottage_game_asset_bcf8c9af.png"
     cottage = Image.open(cottage_path).convert("RGBA")
