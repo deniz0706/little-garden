@@ -53,6 +53,23 @@ assert.equal(getGrowth(lateWatered).ready, true,
 assert.equal(waterPlant({ planted: false, plantedAt: 0 }), false,
   "Ekilmemiş toprak sulama bonusu almamalı.");
 
+const rainFirst = { planted: true, type: 0, plantedAt: 0, wateredAt: null };
+now = 1 * hour;
+assert.equal(waterPlant(rainFirst), true, "Rain may grant the single watering benefit.");
+const rainTimestamp = rainFirst.wateredAt;
+now = 2 * hour;
+assert.equal(waterPlant(rainFirst), false, "Manual watering after rain must not stack another benefit.");
+assert.equal(rainFirst.wateredAt, rainTimestamp, "Rain's original watering timestamp must remain unchanged.");
+
+const handFirst = { planted: true, type: 0, plantedAt: 0, wateredAt: null };
+now = 1 * hour;
+assert.equal(waterPlant(handFirst), true, "Manual watering may grant the single watering benefit.");
+const handTimestamp = handFirst.wateredAt;
+now = 2 * hour;
+assert.equal(waterPlant(handFirst), false, "Rain after manual watering must not stack another benefit.");
+assert.equal(handFirst.wateredAt, handTimestamp, "Manual watering's original timestamp must remain unchanged.");
+
+
 assert.ok(source.includes("changed=waterPlant(plot)||changed"),
   "Yağmur, manuel sulamayla aynı tek-seferlik kayıt işlevini kullanmalı.");
 assert.ok(source.includes("if(waterPlant(state.plots[k]))"),
