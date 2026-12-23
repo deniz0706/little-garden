@@ -89,7 +89,7 @@ A merged PR or green CI run is not proof of touch-device acceptance. Keep implem
 1. [x] Mailbox near the cottage is the discovery point.
 2. [x] Opening it triggers a letter modal/reveal.
 3. [x] The mailbox presents a personal-style letter, not a memory archive.
-4. [~] Final owner-authored private wording still needs to be supplied/configured locally; no private text may be committed publicly.
+4. [x] Add a local-only letter editor; owner-authored private wording can be entered on-device and is excluded from public source and JSON backups. Final wording still needs to be entered by the owner.
 5. [x] Allow rereading after first discovery.
 **Acceptance:** letter opens reliably on touch, text is legible, private content is absent from public source/history and modal can be closed accessibly.
 

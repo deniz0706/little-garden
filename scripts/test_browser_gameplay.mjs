@@ -185,9 +185,24 @@ try {
   assert.equal(saved.decorInventory[5], 0, "Placed yarn toy must leave no extra inventory item.");
   assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 8, y: 7, type: 4 }, { x: 4, y: 4, type: 5 }], "Cat objects and moved decoration must persist after reload.");
   assert.equal(Object.keys(saved.plots).length, 0, "Harvested plot must remain empty after reload.");
+
+  const privateLetter = "Sevgilim,\n\nBu bahçedeki her çiçek sana küçük bir gülümseme getirsin. {kedi} de sana eşlik etsin.\n\nSeni seviyorum.";
+  await page.locator("#letter-modal").evaluate(element => element.classList.remove("hidden"));
+  await page.locator("#letter-edit").tap();
+  await page.locator("#letter-editor-text").fill(privateLetter);
+  await page.locator("#letter-editor-save").tap();
+  await page.waitForFunction(() => localStorage.getItem("little-garden-private-letter-v1")?.startsWith("Sevgilim,"));
+  assert.match(await page.locator("#letter-state").textContent(), /Garden QA/, "The private letter should replace the cat-name token.");
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator("#letter-modal").evaluate(element => element.classList.remove("hidden"));
+  await page.locator("#letter-edit").tap();
+  assert.equal(await page.locator("#letter-editor-text").inputValue(), privateLetter, "The private letter must remain on this device after reload.");
+  await page.locator("#letter-editor-cancel").tap();
+  const savedAfterLetter = await readSavedState();
+  assert.equal(Object.hasOwn(savedAfterLetter, "privateLetter"), false, "Private letter must not enter the game save.");
   assert.deepEqual(pageErrors, [], "The browser must not emit uncaught page errors.");
 
-  console.log("Mobile browser touch, planting, watering, reload, elapsed growth, harvest, duplicate-tap protection, decoration movement, cat-item purchases and placement/restore passed.");
+  console.log("Mobile browser touch, planting, watering, reload, elapsed growth, harvest, duplicate-tap protection, decoration movement, cat-item purchases, placement/restore and private local letter editing passed.");
 } finally {
   await context.close();
   await browser.close();

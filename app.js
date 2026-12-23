@@ -582,7 +582,43 @@
   $("shop-open").addEventListener("click",openSeedShop);
   $("seed-close").addEventListener("click",()=>$("seed-modal").classList.add("hidden"));
   $("seed-modal").addEventListener("click",e=>{if(e.target.id==="seed-modal")$("seed-modal").classList.add("hidden")});
-  function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");const friend=state.catName||"minik dostun";$("letter-state").textContent="Sevgili bahçıvan,\\n\\nBu küçük bahçeyi güzelleştiren şey yalnızca çiçekler değil. Her gün ayırdığın küçücük zaman, toprağa verdiğin emek ve yanında dolaşan "+friend+" da burayı özel kılıyor.\\n\\nYeni yılın; huzur, güzel sürprizler ve filizlenen umutlarla dolsun. Ne zaman yorulursan bu bahçeye uğra. Burada acele etmek zorunda değilsin.\\n\\nSevgiyle,\\nLittle Garden ♡";state.letterOpened=true;save()}
+  const PRIVATE_LETTER_KEY="little-garden-private-letter-v1";
+  const DEFAULT_LETTER_TEXT=`Sevgili bahçıvan,
+
+Bu küçük bahçeyi güzelleştiren şey yalnızca çiçekler değil. Her gün ayırdığın küçücük zaman, toprağa verdiğin emek ve yanında dolaşan {kedi} da burayı özel kılıyor.
+
+Yeni yılın; huzur, güzel sürprizler ve filizlenen umutlarla dolsun. Ne zaman yorulursan bu bahçeye uğra. Burada acele etmek zorunda değilsin.
+
+Sevgiyle,
+Little Garden ♡`;
+  function getLetterText(){
+    const custom=localStorage.getItem(PRIVATE_LETTER_KEY),template=typeof custom==="string"&&custom.trim()?custom:DEFAULT_LETTER_TEXT;
+    return template.replaceAll("{kedi}",state.catName||"minik dostun");
+  }
+  function savePrivateLetter(text){
+    const value=String(text??"").trim();
+    if(value.length<20)throw new Error("Mektup en az 20 karakter olmalı.");
+    if(value.length>1800)throw new Error("Mektup 1800 karakteri aşamaz.");
+    if(value===DEFAULT_LETTER_TEXT)localStorage.removeItem(PRIVATE_LETTER_KEY);
+    else localStorage.setItem(PRIVATE_LETTER_KEY,value);
+    return getLetterText();
+  }
+  function openLetterEditor(){
+    $("letter-editor-text").value=localStorage.getItem(PRIVATE_LETTER_KEY)||DEFAULT_LETTER_TEXT;
+    $("letter-editor-modal").classList.remove("hidden");
+    $("letter-editor-text").focus();
+  }
+  $("letter-edit").addEventListener("click",openLetterEditor);
+  $("letter-editor-cancel").addEventListener("click",()=>$("letter-editor-modal").classList.add("hidden"));
+  $("letter-editor-modal").addEventListener("click",e=>{if(e.target.id==="letter-editor-modal")$("letter-editor-modal").classList.add("hidden")});
+  $("letter-editor-save").addEventListener("click",()=>{
+    try{$("letter-state").textContent=savePrivateLetter($("letter-editor-text").value);$("letter-editor-modal").classList.add("hidden");notify("Mektup bu cihazda kaydedildi. ♡")}
+    catch(error){notify(error.message||"Mektup kaydedilemedi.")}
+  });
+  $("letter-editor-reset").addEventListener("click",()=>{
+    localStorage.removeItem(PRIVATE_LETTER_KEY);$("letter-editor-text").value=DEFAULT_LETTER_TEXT;$("letter-state").textContent=getLetterText();notify("Varsayılan mektup geri yüklendi.");
+  });
+  function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=getLetterText();state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
   await load();updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();clock()}});
   if("serviceWorker"in navigator&&location.protocol!=="file:"){const registerServiceWorker=()=>navigator.serviceWorker.register("./sw.js").catch(()=>{});if(document.readyState==="complete")registerServiceWorker();else window.addEventListener("load",registerServiceWorker,{once:true})}

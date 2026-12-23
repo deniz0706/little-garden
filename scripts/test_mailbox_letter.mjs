@@ -9,12 +9,19 @@ assert.notEqual(start,-1,"Posta kutusu işlevi bulunamadı.");
 assert.notEqual(end,-1,"Posta kutusu işlevinin sonu bulunamadı.");
 
 const classes=new Set(["hidden"]);
+const defaultStart=source.indexOf("  const DEFAULT_LETTER_TEXT=");
+const defaultEnd=source.indexOf(";\n  function getLetterText(",defaultStart);
+assert.notEqual(defaultStart,-1,"Varsayılan mektup metni bulunamadı.");
+assert.notEqual(defaultEnd,-1,"Varsayılan mektup metni sonu bulunamadı.");
+const DEFAULT_LETTER_TEXT=vm.runInNewContext("("+source.slice(defaultStart+"  const DEFAULT_LETTER_TEXT=".length,defaultEnd)+")");
+const getLetterText=()=>DEFAULT_LETTER_TEXT.replaceAll("{kedi}",state.catName||"minik dostun");
+
 const modal={classList:{remove(name){classes.delete(name)}}};
 const letterState={textContent:""};
 const elements={"letter-modal":modal,"letter-state":letterState};
 const state={catName:"Pofuduk",letterOpened:false};
 let saves=0;
-const sandbox={state,$:id=>elements[id],save:()=>{saves++}};
+const sandbox={state,$:id=>elements[id],save:()=>{saves++},getLetterText};
 const openLetter=vm.runInNewContext("("+source.slice(start,end).trim()+")",sandbox);
 
 openLetter();
