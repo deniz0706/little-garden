@@ -992,6 +992,108 @@
         26,
         69
       ]
+    },
+    {
+      "id": "cat_variant_01",
+      "src": "assets/cat/cat_variant_01.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 1
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ]
+    },
+    {
+      "id": "cat_variant_02",
+      "src": "assets/cat/cat_variant_02.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 1
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ]
+    },
+    {
+      "id": "cat_variant_03",
+      "src": "assets/cat/cat_variant_03.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 1
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ]
+    },
+    {
+      "id": "cat_variant_04",
+      "src": "assets/cat/cat_variant_04.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 1
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ]
+    },
+    {
+      "id": "cat_variant_05",
+      "src": "assets/cat/cat_variant_05.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 1
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ]
+    },
+    {
+      "id": "cat_variant_06",
+      "src": "assets/cat/cat_variant_06.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 1
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ]
     }
   ]
 }
