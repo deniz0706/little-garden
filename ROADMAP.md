@@ -29,7 +29,7 @@ Remaining release gates:
 - Complete gameplay acceptance on touch: full garden loop, repeated taps/reloads, decoration move/place/remove and exact reward persistence.
 - Complete cat/world interactions that materially improve the gift experience; keep purely cosmetic animation polish for the final art phase.
 - Final private letter wording must be supplied/configured locally; do not commit personal text publicly.
-- Offline cold launch, backup round-trip on a fresh profile, cached-update migration, clean-install/update-install and real-device gameplay acceptance remain manual release gates.
+- Automated Chromium coverage now verifies the versioned app-shell cache, offline cold launch and offline reload. Fresh-profile backup round-trip, installed-device cache update migration, clean-install/update-install and real-device gameplay acceptance remain release gates.
 - Background music is optional and remains out of the critical path.
 - Final art quality, composition, animation and asset acceptance are explicitly deferred until all gameplay and gift-reveal milestones are complete.
 
