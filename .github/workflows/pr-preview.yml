@@ -47,6 +47,7 @@ jobs:
           python preview-source/scripts/build_pwa_icons.py
 
           mkdir -p public
+          rm -f main-source/Little_Garden_WebP_Import_Bundle_v3.zip main-source/cat_sprite_sheet-*.zip preview-source/Little_Garden_WebP_Import_Bundle_v3.zip preview-source/cat_sprite_sheet-*.zip
           cp -a main-source/. public/
 
           preview="public/previews/pr-${PR_NUMBER}"
