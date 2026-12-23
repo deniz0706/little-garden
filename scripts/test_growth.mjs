@@ -140,4 +140,34 @@ assert.equal(applyRain(), false, "Sunny weather must not water crops.");
 assert.ok(source.includes('window.addEventListener("pageshow",()=>{clock();draw()})'),
   "BFCache/pageshow resume must recalculate local time and weather.");
 
+
+const localMidnightBefore = { getFullYear: () => 2026, getMonth: () => 11, getDate: () => 31 };
+const localMidnightAfter = { getFullYear: () => 2027, getMonth: () => 0, getDate: () => 1 };
+assert.notEqual(getLocalDayKey(localMidnightBefore), getLocalDayKey(localMidnightAfter),
+  "Local midnight across a year boundary must create exactly one new local day key.");
+const dstSpringBefore = { getFullYear: () => 2026, getMonth: () => 2, getDate: () => 29 };
+const dstSpringAfter = { getFullYear: () => 2026, getMonth: () => 2, getDate: () => 29 };
+assert.equal(getLocalDayKey(dstSpringBefore), getLocalDayKey(dstSpringAfter),
+  "A DST spring-forward hour skipped inside the same local calendar date must not create a second weather day.");
+const dstAutumnBefore = { getFullYear: () => 2026, getMonth: () => 9, getDate: () => 25 };
+const dstAutumnAfter = { getFullYear: () => 2026, getMonth: () => 9, getDate: () => 25 };
+assert.equal(getLocalDayKey(dstAutumnBefore), getLocalDayKey(dstAutumnAfter),
+  "A repeated DST autumn hour inside the same local calendar date must not create a second weather day.");
+
+const nextDayRainState = {
+  weather: "rainy",
+  plots: { "6,10": { planted: true, type: 0, plantedAt: 0, wateredAt: null } }
+};
+const nextDayRain = vm.runInNewContext(
+  `(${extract("  function waterRainPlants(", "  function getGrowth(")})`,
+  { state: nextDayRainState, waterPlant, Date: TestDate }
+);
+now = 5 * hour;
+assert.equal(nextDayRain(), true, "First rainy day grants the single watering benefit.");
+const firstRainDayTimestamp = nextDayRainState.plots["6,10"].wateredAt;
+now = 29 * hour;
+assert.equal(nextDayRain(), false, "A later rainy local day must not grant a second benefit to the same crop.");
+assert.equal(nextDayRainState.plots["6,10"].wateredAt, firstRainDayTimestamp,
+  "The first rain timestamp remains authoritative across local date rollover.");
+
 console.log("Büyüme, clock rollback/forward, deterministic weather, rain idempotence and resume tests passed.");
