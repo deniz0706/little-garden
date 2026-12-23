@@ -29,18 +29,9 @@ const isMeadowUnlocked = vm.runInNewContext(
   "(" + source.slice(source.indexOf("  function isMeadowUnlocked("), source.indexOf("\n  function isMeadowPlotTile(")).trim() + ")",
   { state }
 );
-const isHomeGardenPlotTile = vm.runInNewContext(
-  "("+source.slice(source.indexOf("  function isHomeGardenPlotTile("), source.indexOf("\n  function isMeadowPlotTile(")).trim()+")",
-  { HOME_GARDEN_PLOT_TILES }
-);
-const isMeadowPlotTile = vm.runInNewContext(
-  "(" + source.slice(source.indexOf("  function isMeadowPlotTile("), source.indexOf("\n  function isReservedDecorTile(")).trim() + ")",
-  { MEADOW_PLOT_TILES }
-);
-const isPlantablePlotTile = vm.runInNewContext(
-  "("+source.slice(source.indexOf("  function isPlantablePlotTile("), source.indexOf("\n  function isReservedDecorTile(")).trim()+")",
-  { isHomeGardenPlotTile, isMeadowPlotTile, isMeadowUnlocked }
-);
+const isHomeGardenPlotTile = (x,y) => HOME_GARDEN_PLOT_TILES.some(([px,py])=>px===x&&py===y);
+const isMeadowPlotTile = (x,y) => MEADOW_PLOT_TILES.some(([px,py])=>px===x&&py===y);
+const isPlantablePlotTile = (x,y) => isHomeGardenPlotTile(x,y)||(isMeadowPlotTile(x,y)&&isMeadowUnlocked());
 const isReservedDecorTile = vm.runInNewContext(
   "(" + source.slice(source.indexOf("  function isReservedDecorTile("), source.indexOf("\n  function interact(")).trim() + ")",
   { state, MEADOW_PLOT_TILES, RESERVED_DECOR_AREAS, isMeadowUnlocked, isMeadowPlotTile }
