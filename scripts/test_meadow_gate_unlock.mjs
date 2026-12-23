@@ -28,7 +28,7 @@ assert.deepEqual(Array.from(MEADOW_PLOT_TILES, tile => Array.from(tile)), [[6, 3
 
 const state = { discoveredFlowers: [0, 1, 2, 3, 4], plots: {}, decorations: [] };
 const isMeadowUnlocked = vm.runInNewContext(
-  "(" + source.slice(source.indexOf("  function isMeadowUnlocked("), source.indexOf("\n  function isMeadowPlotTile(")).trim() + ")",
+  "(" + source.slice(source.indexOf("  function isMeadowUnlocked("), source.indexOf("\n  function isHomeGardenPlotTile(")).trim() + ")",
   { state }
 );
 const isHomeGardenPlotTile = (x,y) => HOME_GARDEN_PLOT_TILES.some(([px,py])=>px===x&&py===y);
