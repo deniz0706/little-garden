@@ -518,7 +518,8 @@
         c.targetX=Math.max(0,Math.min(MAP_W-1,item.x+.25));
         c.targetY=Math.max(0,Math.min(MAP_H-1,item.y+.25));
       }else if(butterfly&&Math.random()<.22){
-        c.targetX=butterfly.x;c.targetY=butterfly.y;
+        // Approach the butterfly from the open ground beside the reserved tree cell.
+        c.targetX=butterfly.x+.45;c.targetY=butterfly.y+.35;
       }else if(planted.length&&Math.random()<.35){
         const [plotKey]=planted[Math.floor(Math.random()*planted.length)];
         const [x,y]=plotKey.split(",").map(Number);
