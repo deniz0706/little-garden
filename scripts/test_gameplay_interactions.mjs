@@ -99,7 +99,7 @@ ready=true;interact(6,10);
 assert.deepEqual(JSON.parse(JSON.stringify(state.plots["6,10"])),{planted:false,tilled:true},"Harvesting the replanted flower returns the bed to prepared soil.");
 interact(6,10);
 assert.equal(state.plots["6,10"],undefined,"Prepared soil can be safely reset to a natural bed.");
-assert.deepEqual(Array.from(state.discoveredFlowers),[0],"Aynı tür ikinci kez keşfedilmemeli.");
+assert.deepEqual(Array.from(state.discoveredFlowers),[0,1],"A newly harvested species must be added to the collection.");
 state.tool="seed";interact(5,5);
 assert.equal(state.plots["5,5"],undefined,"Hazırlanmamış kareye tohum ekilmemeli.");
 assert.ok(notices.some(message=>message.includes("Önce toprak")),"Geçersiz ekim açıklayıcı geri bildirim vermeli.");
