@@ -32,6 +32,15 @@ jobs:
           python -m pip install --disable-pip-version-check cairosvg
           python scripts/build_pwa_icons.py
           python scripts/prepare_cat_sprites.py
+      - name: Kedi kaynak karelerini görsel denetim için hazırla
+        run: python scripts/inspect_cat_sources.py
+      - name: Kedi kaynak denetim çıktısını sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: cat-source-qa
+          path: cat-source-qa/
+          if-no-files-found: error
+          retention-days: 7
       - name: JavaScript sözdizimini denetle
         run: |
           node --check app.js
