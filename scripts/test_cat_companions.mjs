@@ -22,8 +22,8 @@ const moveEnd = source.indexOf("\n  function sanitizeBackupCat", moveStart);
 assert.notEqual(moveStart, -1, "Kedi hareket işlevi bulunamadı.");
 assert.notEqual(moveEnd, -1, "Kedi hareket işlevinin sonu bulunamadı.");
 
-function createCat(itemType, weather = "cloudy") {
-  const item = { x: 9, y: 11, type: itemType };
+function createCat(itemType, weather = "cloudy", itemX = 9, itemY = 11) {
+  const item = { x: itemX, y: itemY, type: itemType };
   const state = {
     weather,
     plots: {},
@@ -65,10 +65,15 @@ assert.equal(toy.state.cat.moving, false);
 assert.equal(toy.state.cat.mood, "leap", "Yün topa ulaşınca kısa oyun tepkisi vermeli.");
 assert.equal(toy.state.cat.heartUntil, 2700, "Oyun tepkisi kısa kalp geri bildirimi göstermeli.");
 
-const rain = createCat(bedIndex, "rainy");
+const rain = createCat(bedIndex, "rainy", 8.1, 6.25);
 rain.moveCat();
 assert.equal(rain.state.cat.targetX, 8.1, "Yağmurda kulübe hedefi kedi eşyasından önce gelmeli.");
 assert.equal(rain.state.cat.targetY, 6.25);
+rain.state.cat.x = 8.1;
+rain.state.cat.y = 6.25;
+rain.moveCat();
+assert.equal(rain.state.cat.mood, "sit", "Rain shelter must win over a colocated cat bed.");
+assert.equal(rain.state.cat.moodUntil, 10000);
 
 const applyStart = source.indexOf("  function applySave(");
 const applyEnd = source.indexOf("\n  function writeSave(", applyStart);
