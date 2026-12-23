@@ -110,7 +110,7 @@ const oldIndexed={schemaVersion:1,savedAt:100,plots:{},leaves:10};
 const newerFallback={schemaVersion:1,savedAt:200,plots:{},leaves:25};
 assert.equal(chooseNewestSave(oldIndexed,newerFallback),newerFallback,"Yeni localStorage kaydı eski IndexedDB kaydını geçmeli.");
 assert.equal(chooseNewestSave(newerFallback,oldIndexed),newerFallback,"Yeni IndexedDB kaydı korunmalı.");
-const corruptNewer={schemaVersion:2,savedAt:999,plots:{},leaves:999};
+const corruptNewer={schemaVersion:3,savedAt:999,plots:{},leaves:999};
 assert.equal(chooseNewestSave(oldIndexed,corruptNewer),oldIndexed,"Desteklenmeyen şema reddedilmeli.");
 assert.equal(chooseNewestSave({schemaVersion:1,savedAt:NaN,plots:{}},newerFallback),newerFallback,"Geçersiz zaman damgası reddedilmeli.");
 assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,plots:{},leaves:30}),oldIndexed,"Zaman damgasız eski kayıt yeni kayıt yerine seçilmemeli.");
@@ -130,11 +130,11 @@ async function runLoadRecoveryScenario({indexedSave,fallbackSave,writeFails=fals
   const scenarioState={
     plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0},
     catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,
-    discoveredFlowers:[],decorInventory:[1,0,0,0],decorations:[]
+    discoveredFlowers:[],decorInventory:[1,0,0,0],decorations:[],worldDiscoveries:[]
   };
   const scenarioApplySave=vm.runInNewContext(
     `(${extract("  function applySave(","  function writeSave(")})`,
-    {state:scenarioState,FLOWERS,DECORATIONS,COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots,reconcileClaimedMilestones}
+    {state:scenarioState,FLOWERS,DECORATIONS,WORLD_DISCOVERIES:[{id:"first-purr"},{id:"flower-visit"},{id:"butterfly-play"},{id:"bed-nap"},{id:"yarn-play"},{id:"water-bowl"},{id:"rain-shelter"}],COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots,reconcileClaimedMilestones}
   );
   const local={value:fallbackSave===null?null:JSON.stringify(fallbackSave)};
   const localStorage={
