@@ -32,7 +32,7 @@ assert.equal(classifyWorldTile(8,5), "structure");
 assert.equal(classifyWorldTile(7,9), "path");
 assert.equal(classifyWorldTile(5,10), "plantable-bed");
 assert.equal(classifyWorldTile(13,12), "decoration");
-assert.equal(classifyWorldTile(12,12), "structure");
+assert.equal(classifyWorldTile(10,11), "structure");
 assert.equal(classifyWorldTile(14,14), "open");
 assert.equal(canPlaceDecorationAt(14,14), true);
 assert.equal(canPlaceDecorationAt(7,9), false);
