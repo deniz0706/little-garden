@@ -56,6 +56,10 @@ assert.deepEqual(JSON.parse(JSON.stringify(state.plots)),{
 assert.equal(state.leaves,42,"Yaprak bakiyesi tam sayıya çevrilmeli.");
 assert.equal(state.cat.pets,7,"Kedi etkileşim sayısı korunmalı.");
 assert.deepEqual(Array.from(state.claimedMilestones),["first-bloom"],"Eski kayıt, daha önce açılmış kilometre taşını ödülü yeniden vermeden claimed saymalı.");
+const editedClaims={...valid,claimedMilestones:[]};
+assert.equal(applySave(editedClaims),true);
+assert.deepEqual(Array.from(state.claimedMilestones),["first-bloom"],
+  "An explicitly emptied claim list must not permit a previously earned reward to be paid again.");
 
 const corrupted={
   schemaVersion:1,
