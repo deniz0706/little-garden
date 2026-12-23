@@ -88,6 +88,13 @@ const strippedClaimsBackup = validateBackup({
 });
 assert.deepEqual(Array.from(strippedClaimsBackup.claimedMilestones), ["first-bloom"],
   "An explicit empty claim list must not let an already-earned reward be claimed again.");
+const forgedClaimsBackup = validateBackup({
+  ...legacyBackup,
+  claimedMilestones: ["spring-keeper"],
+  discoveredFlowers: [0]
+});
+assert.deepEqual(Array.from(forgedClaimsBackup.claimedMilestones), ["first-bloom"],
+  "A save cannot pre-claim an unearned milestone to block its future reward.");
 assert.throws(
   () => validateBackup({ ...legacyBackup, claimedMilestones: "corrupt" }),
   /Koleksiyon ödül kaydı geçersiz/,
