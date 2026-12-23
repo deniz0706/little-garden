@@ -37,6 +37,8 @@ jobs:
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest geçerli')"
       - name: GitHub Pages yapılandırması
         uses: actions/configure-pages@v5
+      - name: Sanat kaynak paketini yayın dışı bırak
+        run: rm -f Little_Garden_WebP_Import_Bundle_v3.zip cat_sprite_sheet-*.zip
       - name: Site dosyalarını hazırla
         uses: actions/upload-pages-artifact@v3
         with:
