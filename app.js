@@ -112,6 +112,14 @@
     plant.wateredAt=at;
     return true;
   }
+  function waterRainPlants(at=Date.now()){
+    if(state.weather!=="rainy")return false;
+    let changed=false;
+    for(const plot of Object.values(state.plots)){
+      if(plot?.planted)changed=waterPlant(plot,at)||changed;
+    }
+    return changed;
+  }
   function getGrowth(plant){
     const now=Date.now(),plantedAt=Number.isFinite(plant.plantedAt)?plant.plantedAt:now;
     const elapsed=Math.max(0,now-plantedAt),base=(FLOWERS[plant.type||0]||FLOWERS[0]).hours*3600000;
@@ -530,7 +538,26 @@
   });
   document.querySelectorAll(".tool").forEach(button=>button.setAttribute("aria-pressed",String(button.classList.contains("active"))));
   updateSoundButton();$("sound-toggle").addEventListener("click",()=>{soundEnabled=!soundEnabled;localStorage.setItem("little-garden-sound",soundEnabled?"on":"off");updateSoundButton();if(soundEnabled)playSound("tap")});
-  function clock(){const d=new Date(),hr=d.getHours();const dayKey=[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");if(localStorage.getItem("little-garden-weather-date")!==dayKey){state.weather=["sunny","cloudy","rainy","foggy"][Math.floor(Math.random()*4)];localStorage.setItem("little-garden-weather-date",dayKey);localStorage.setItem("little-garden-weather",state.weather)}else state.weather=localStorage.getItem("little-garden-weather")||"sunny";if(state.weather==="rainy"&&localStorage.getItem("little-garden-rain-watered-date")!==dayKey){let changed=false;for(const plot of Object.values(state.plots)){if(plot.planted)changed=waterPlant(plot)||changed;}localStorage.setItem("little-garden-rain-watered-date",dayKey);if(changed)save()}if(selectedPlotTile)updatePlotStatus(selectedPlotTile.x,selectedPlotTile.y);$("date-label").textContent=d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});$("time-label").textContent=hr<6?"İyi geceler":hr<12?"Günaydın":hr<18?"İyi günler":"İyi akşamlar";$("weather-label").textContent=state.weather==="sunny"?"Güneşli":state.weather==="cloudy"?"Bulutlu":state.weather==="rainy"?"Yağmurlu":"Sisli";$("weather-icon").textContent=state.weather==="sunny"?"☀":state.weather==="cloudy"?"☁":state.weather==="rainy"?"☂":"☁"}
+  function getLocalDayKey(date){
+    return [date.getFullYear(),date.getMonth()+1,date.getDate()].join("-");
+  }
+  function weatherForDayKey(dayKey){
+    let hash=7;
+    for(let i=0;i<dayKey.length;i++)hash=(hash*31+dayKey.charCodeAt(i))>>>0;
+    return ["sunny","cloudy","rainy","foggy"][hash%4];
+  }
+  function clock(){
+    const d=new Date(),hr=d.getHours(),dayKey=getLocalDayKey(d);
+    state.weather=weatherForDayKey(dayKey);
+    localStorage.setItem("little-garden-weather-date",dayKey);
+    localStorage.setItem("little-garden-weather",state.weather);
+    if(waterRainPlants(Date.now()))save();
+    if(selectedPlotTile)updatePlotStatus(selectedPlotTile.x,selectedPlotTile.y);
+    $("date-label").textContent=d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
+    $("time-label").textContent=hr<6?"İyi geceler":hr<12?"Günaydın":hr<18?"İyi günler":"İyi akşamlar";
+    $("weather-label").textContent=state.weather==="sunny"?"Güneşli":state.weather==="cloudy"?"Bulutlu":state.weather==="rainy"?"Yağmurlu":"Sisli";
+    $("weather-icon").textContent=state.weather==="sunny"?"☀":state.weather==="cloudy"?"☁":state.weather==="rainy"?"☂":"☁";
+  }
   function moveCat(){const c=state.cat,now=Date.now(),hour=new Date().getHours();if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.mood==="sleep"&&c.moodUntil&&now>=c.moodUntil){c.mood="stretch";c.moodUntil=now+1600;c.moving=false;return}if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"||c.mood==="drink"||c.mood==="stretch"||c.mood==="meow"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(c.mood==="leap"&&c.heartUntil>now){c.moving=false;c.phase+=.03;return}if(!c.moving&&now>=c.nextMoodAt){const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return}if(!c.targetX||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
       if(c.moving){
         if(state.weather==="rainy"&&Math.hypot(c.x-8.1,c.y-6.25)<.65){
@@ -785,6 +812,6 @@ Little Garden ♡`;
   });
   function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=getLetterText();state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
-  await load();updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();clock()}});
+  await load();updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){clock();draw()}});window.addEventListener("pageshow",()=>{clock();draw()});
   if("serviceWorker"in navigator&&location.protocol!=="file:"){const registerServiceWorker=()=>navigator.serviceWorker.register("./sw.js").catch(()=>{});if(document.readyState==="complete")registerServiceWorker();else window.addEventListener("load",registerServiceWorker,{once:true})}
 })();
