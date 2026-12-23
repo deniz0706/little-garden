@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import vm from "node:vm";
 
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 const manifest=JSON.parse(readFileSync(new URL("../assets/asset-manifest.json",import.meta.url),"utf8"));
@@ -16,17 +15,20 @@ const start=app.indexOf("  function cat(){");
 const end=app.indexOf("\n  const DECOR_ASSET_IDS",start);
 assert.notEqual(start,-1);
 assert.notEqual(end,-1);
+const state={cat:{x:8.1,y:6.25,mood:"idle",moving:false},weather:"sunny"};
 const calls=[];
 const cat=vm.runInNewContext("("+app.slice(start,end).trim()+")",{
-  state:{cat:{x:4,y:5,mood:"idle",moving:false},weather:"sunny"},
+  state,
   drawWorldSprite:(id)=>{calls.push(id);return true;},
   drawProceduralCat:()=>{throw new Error("Sprite yokken prosedürel çizime düşmemeli.");},
   Math
 });
 for(const [mood,expected] of [["idle","cat_idle"],["sit","cat_sit"],["sleep","cat_sleep"],["meow","cat_meow"],["stretch","cat_stretch"],["leap","cat_leap"]]){
-  calls.length=0;
-  const c=vm.runInNewContext("({x:4,y:5,mood,moving:false})",{mood});
-  // The production function closes over state, so update its shared state.
-  vm.runInNewContext("state.cat.mood = mood",{state:vm.runInNewContext("state",{state:{cat:{},weather:"sunny"}}),mood});
+  state.cat.mood=mood;state.cat.moving=false;state.weather="sunny";calls.length=0;cat();
+  assert.equal(calls[0],expected,`${mood} durumunda doğru sprite seçilmeli.`);
 }
-console.log("Kedi sprite manifest ve animasyon kaynakları kontrol edildi.");
+state.cat.mood="sit";state.weather="rainy";calls.length=0;cat();
+assert.equal(calls[0],"cat_pose_sit","Yağmurda kulübeye sığınan kedi ayrı oturma pozunu kullanmalı.");
+state.cat.mood="idle";state.cat.moving=true;state.weather="sunny";calls.length=0;cat();
+assert.equal(calls[0],"cat_walk","Hareket ederken yürüme döngüsü kullanılmalı.");
+console.log("Sekiz kaynak sheet, kedi animasyon durumları ve kulübe pozu doğru bağlandı.");
