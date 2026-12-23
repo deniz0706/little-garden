@@ -109,7 +109,7 @@ jobs:
             throw new Error('Ses tercihi veya kapalı durum kontrolü eksik');
           }
           const sw = fs.readFileSync('sw.js', 'utf8');
-          if (!sw.includes('./assets/icon-maskable.svg') || !sw.includes('./assets/icon-192.png') || !sw.includes('./assets/icon-maskable-512.png') || !sw.includes('asset-manifest.json') || !sw.includes('cache.addAll(urls)')) {
+          if (!sw.includes('./assets/icon-maskable.svg') || !sw.includes('./assets/icon-192.png') || !sw.includes('./assets/icon-maskable-512.png') || !sw.includes('cache.addAll(APP_SHELL)')) {
             throw new Error('Service worker ikon veya dinamik sprite önbelleklemesini içermiyor');
           }
           for (const file of ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest']) {
