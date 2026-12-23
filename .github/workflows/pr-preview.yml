@@ -32,6 +32,15 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           path: preview-source
+      - name: Görsel paketlerini iki sürüm için de aç
+        run: |
+          set -euo pipefail
+          for source in main-source preview-source; do
+            bundle="$source/Little_Garden_WebP_Import_Bundle_v3.zip"
+            if [ -f "$bundle" ]; then
+              unzip -oq "$bundle" -d "$source"
+            fi
+          done
       - name: Python ortamını hazırla
         uses: actions/setup-python@v5
         with:
