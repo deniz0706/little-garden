@@ -29,7 +29,7 @@ let awarded = awardCollectionMilestones();
 assert.deepEqual(Array.from(awarded, item => item.id), ["first-bloom"]);
 assert.equal(state.leaves, 6, "First unique discovery grants +2 leaves on top of harvest reward.");
 assert.deepEqual(Array.from(state.claimedMilestones), ["first-bloom"]);
-assert.deepEqual(awardCollectionMilestones(), [], "Calling the reward function twice must not pay twice.");
+assert.deepEqual(Array.from(awardCollectionMilestones()), [], "Calling the reward function twice must not pay twice.");
 assert.equal(state.leaves, 6);
 
 state.discoveredFlowers = [0, 2, 1];
@@ -37,7 +37,7 @@ awarded = awardCollectionMilestones();
 assert.deepEqual(Array.from(awarded, item => item.id), ["colorful-garden"]);
 assert.equal(state.leaves, 14, "Third unique species grants +8 leaves.");
 state.discoveredFlowers = [0, 0, 2, 1, 2];
-assert.deepEqual(awardCollectionMilestones(), [], "Duplicate flower IDs must not unlock another milestone.");
+assert.deepEqual(Array.from(awardCollectionMilestones()), [], "Duplicate flower IDs must not unlock another milestone.");
 assert.equal(state.leaves, 14);
 state.discoveredFlowers = [0, 1, 2, 3, 4, 5];
 awarded = awardCollectionMilestones();
