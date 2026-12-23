@@ -49,7 +49,7 @@ assert.deepEqual(Array.from(awarded, item => item.id), ["spring-keeper"]);
 assert.equal(state.leaves, 30, "Sixth unique species grants +16 leaves.");
 assert.deepEqual(Array.from(state.claimedMilestones), ["first-bloom", "colorful-garden", "spring-keeper"]);
 
-const FLOWERS = Array.from({ length: 6 }, () => ({}));
+const FLOWERS = Array.from({ length: 7 }, () => ({}));
 const DECORATIONS = Array.from({ length: 6 }, () => ({}));
 const sanitizeBackupCat = cat => ({ ...cat });
 const validateBackup = vm.runInNewContext(
