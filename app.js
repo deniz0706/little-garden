@@ -406,8 +406,8 @@
     return fallbackTime>indexedTime?fallbackSave:indexedSave;
   }
   function applySave(s){
-    if(!s||typeof s!=="object"||Array.isArray(s)||s.schemaVersion>1)return false;
-    const hasKnownField=["plots","leaves","cat","catName","letterOpened"].some(k=>Object.prototype.hasOwnProperty.call(s,k));
+    if(!s||typeof s!=="object"||Array.isArray(s)||(s.schemaVersion!==undefined&&(!Number.isInteger(s.schemaVersion)||s.schemaVersion<0||s.schemaVersion>2)))return false;
+    const hasKnownField=["plots","leaves","cat","catName","letterOpened","worldDiscoveries"].some(k=>Object.prototype.hasOwnProperty.call(s,k));
     if(!hasKnownField)return false;
     state.plots=sanitizeSavePlots(s.plots);
     state.leaves=Number.isFinite(s.leaves)?Math.max(0,Math.min(1000000,Math.floor(s.leaves))):0;
