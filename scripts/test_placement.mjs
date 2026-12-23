@@ -10,7 +10,7 @@ assert.notEqual(end, -1, "Ayrılmış alan listesinin sonu bulunamadı.");
 const MEADOW_PLOT_TILES=vm.runInNewContext("("+source.slice(source.indexOf("  const MEADOW_PLOT_TILES=")+ "  const MEADOW_PLOT_TILES=".length,source.indexOf(";\n  const RESERVED_DECOR_AREAS="))+")");
 const state={discoveredFlowers:[]};
 const isMeadowUnlocked=vm.runInNewContext("("+source.slice(source.indexOf("  function isMeadowUnlocked("),source.indexOf("\n  function isHomeGardenPlotTile(")).trim()+")",{state});
-const isMeadowPlotTile=vm.runInNewContext("("+source.slice(source.indexOf("  function isMeadowPlotTile("),source.indexOf("\n  function isReservedDecorTile(")).trim()+")",{MEADOW_PLOT_TILES});
+const isMeadowPlotTile=vm.runInNewContext("("+source.slice(source.indexOf("  function isMeadowPlotTile("),source.indexOf("\n  function isPlantablePlotTile(")).trim()+")",{MEADOW_PLOT_TILES});
 const areas = vm.runInNewContext(
   `(${source.slice(start + "  const RESERVED_DECOR_AREAS=".length, end)})`
 );
