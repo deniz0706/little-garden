@@ -24,6 +24,9 @@ const isMeadowPlotTile=vm.runInNewContext("("+source.slice(source.indexOf("  fun
 const isPlantablePlotTile=vm.runInNewContext("("+source.slice(source.indexOf("  function isPlantablePlotTile("),source.indexOf("\n  function isReservedDecorTile(")).trim()+")",{isHomeGardenPlotTile,isMeadowPlotTile,isMeadowUnlocked});
 const sandbox={state,FLOWERS,COLLECTION_MILESTONES,awardCollectionMilestones,DECORATIONS:[{name:"Saksı"},{name:"Bank"},{name:"Fener"},{name:"Taş"}],RESERVED_DECOR_AREAS:[],HOME_GARDEN_PLOT_TILES,MEADOW_PLOT_TILES,isMeadowUnlocked,isMeadowPlotTile,isPlantablePlotTile,key,waterPlant,getGrowth:()=>({ready}),notify:message=>notices.push(message),openDecorShop(){},openSeedShop(){},renderSeedShop(){},isReservedDecorTile:()=>false,updateCounts:()=>{countUpdates++},playSound:()=>{sounds++},renderCollection:()=>{collectionRenders++},draw(){},save:()=>{saves++},Date:TestDate};
 const interact=vm.runInNewContext("("+source.slice(start,end).trim()+")",sandbox);
+interact(6,3);
+assert.equal(state.plots["6,3"],undefined,"Locked meadow beds must reject hoeing.");
+assert.match(notices.at(-1),/Çayır kapısı/,"Locked meadow interaction must explain the unlock requirement.");
 interact(2,3);
 assert.equal(state.plots["2,3"],undefined,"Çapa, belirlenmiş ekim yatağı dışındaki boş kareyi hazırlamamalı.");
 assert.match(notices.at(-1),/ekim yatağı yok/,"Geçersiz çapa hedefi açıklanmalı.");
@@ -66,4 +69,12 @@ assert.ok(notices.some(message=>message.includes("Önce buraya bir tohum")),"Bo�
 assert.ok(sounds>=5,"Başarılı etkileşimler ses geri bildirimi üretmeli.");
 assert.ok(saves>=5,"Durum değiştiren etkileşimler kaydedilmeli.");
 assert.ok(countUpdates>=2,"Tohum ve hasat sayaçları yenilemeli.");
+state.plots["2,3"]={planted:true,type:1,plantedAt:now-1};
+state.tool="water";interact(2,3);
+assert.equal(state.plots["2,3"].wateredAt,now,"An existing legacy flower outside the new beds remains waterable.");
+state.tool="select";ready=true;interact(2,3);
+assert.equal(state.plots["2,3"],undefined,"An existing legacy flower remains harvestable.");
+state.tool="hoe";interact(2,3);
+assert.equal(state.plots["2,3"],undefined,"A harvested legacy cell cannot be hoed again.");
+assert.match(notices.at(-1),/ekim yatağı yok/,"A harvested legacy cell is no longer a planting bed.");
 console.log("Çapa → ekim → sulama → büyüme → hasat etkileşim testleri başarılı.");
