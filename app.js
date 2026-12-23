@@ -382,8 +382,8 @@
   }
   function isValidSaveSnapshot(s){
     if(!s||typeof s!=="object"||Array.isArray(s))return false;
-    if(s.schemaVersion!==undefined&&(!Number.isInteger(s.schemaVersion)||s.schemaVersion<0||s.schemaVersion>1))return false;
-    const known=["plots","leaves","cat","catName","letterOpened","seedInventory","selectedSeed","discoveredFlowers","claimedMilestones","decorInventory","decorations"];
+    if(s.schemaVersion!==undefined&&(!Number.isInteger(s.schemaVersion)||s.schemaVersion<0||s.schemaVersion>2))return false;
+    const known=["plots","leaves","cat","catName","letterOpened","seedInventory","selectedSeed","discoveredFlowers","claimedMilestones","decorInventory","decorations","worldDiscoveries"];
     if(!known.some(k=>Object.prototype.hasOwnProperty.call(s,k)))return false;
     if(s.savedAt!==undefined&&(!Number.isFinite(s.savedAt)||s.savedAt<=0))return false;
     if(s.plots!==undefined&&(!s.plots||typeof s.plots!=="object"||Array.isArray(s.plots)))return false;
@@ -391,7 +391,7 @@
     if(s.cat!==undefined&&(!s.cat||typeof s.cat!=="object"||Array.isArray(s.cat)))return false;
     if(s.catName!==undefined&&typeof s.catName!=="string")return false;
     if(s.letterOpened!==undefined&&typeof s.letterOpened!=="boolean")return false;
-    for(const key of ["seedInventory","discoveredFlowers","claimedMilestones","decorInventory","decorations"]){
+    for(const key of ["seedInventory","discoveredFlowers","claimedMilestones","decorInventory","decorations","worldDiscoveries"]){
       if(s[key]!==undefined&&!Array.isArray(s[key]))return false;
     }
     if(s.selectedSeed!==undefined&&!Number.isInteger(s.selectedSeed))return false;
@@ -418,6 +418,7 @@
     state.selectedSeed=Number.isInteger(s.selectedSeed)&&s.selectedSeed>=0&&s.selectedSeed<FLOWERS.length?s.selectedSeed:0;
     state.discoveredFlowers=Array.isArray(s.discoveredFlowers)?[...new Set(s.discoveredFlowers.filter(n=>Number.isInteger(n)&&n>=0&&n<FLOWERS.length))]:[];
     state.claimedMilestones=reconcileClaimedMilestones(state.discoveredFlowers,s.claimedMilestones);
+    state.worldDiscoveries=Array.isArray(s.worldDiscoveries)?[...new Set(s.worldDiscoveries.filter(id=>WORLD_DISCOVERIES.some(item=>item.id===id)))]:[];
     if(Array.isArray(s.decorInventory))state.decorInventory=DECORATIONS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(s.decorInventory[i])||0))));
     if(Array.isArray(s.decorations))state.decorations=s.decorations.filter(d=>d&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<MAP_W&&d.y>=0&&d.y<MAP_H&&Number.isInteger(d.type)&&d.type>=0&&d.type<DECORATIONS.length).map(d=>({x:d.x,y:d.y,type:d.type}));
     return true;
@@ -650,7 +651,7 @@
     };
   }
   function validateBackup(raw){
-    if(!raw||typeof raw!=="object"||Array.isArray(raw)||raw.schemaVersion!==1)throw new Error("Yedek dosyasının sürümü desteklenmiyor.");
+    if(!raw||typeof raw!=="object"||Array.isArray(raw)||![1,2].includes(raw.schemaVersion))throw new Error("Yedek dosyasının sürümü desteklenmiyor.");
     if(!raw.plots||typeof raw.plots!=="object"||Array.isArray(raw.plots))throw new Error("Bahçe verisi geçersiz.");
     const plots={};
     for(const [k,v] of Object.entries(raw.plots)){
@@ -662,6 +663,7 @@
       if(v.planted){plots[k].type=v.type;plots[k].plantedAt=v.plantedAt;plots[k].wateredAt=Number.isFinite(v.wateredAt)?v.wateredAt:null}
     }
     if(raw.claimedMilestones!==undefined&&!Array.isArray(raw.claimedMilestones))throw new Error("Koleksiyon ödül kaydı geçersiz.");
+    if(raw.worldDiscoveries!==undefined&&!Array.isArray(raw.worldDiscoveries))throw new Error("Dünya keşif kaydı geçersiz.");
     if(!Number.isFinite(raw.leaves)||raw.leaves<0||raw.leaves>1000000)throw new Error("Yaprak miktarı geçersiz.");
     if(!Array.isArray(raw.seedInventory)||raw.seedInventory.length!==FLOWERS.length||raw.seedInventory.some(n=>!Number.isInteger(n)||n<0||n>9999))throw new Error("Tohum stoğu geçersiz.");
     if(!Number.isInteger(raw.selectedSeed)||raw.selectedSeed<0||raw.selectedSeed>=FLOWERS.length)throw new Error("Seçili tohum geçersiz.");
@@ -669,7 +671,7 @@
     if(!cat||!Number.isFinite(cat.x)||!Number.isFinite(cat.y))throw new Error("Kedi konumu geçersiz.");
     const discoveredFlowers=Array.isArray(raw.discoveredFlowers)?[...new Set(raw.discoveredFlowers.filter(n=>Number.isInteger(n)&&n>=0&&n<FLOWERS.length))]:[];
     const claimedMilestones=reconcileClaimedMilestones(discoveredFlowers,raw.claimedMilestones);
-    return {schemaVersion:1,plots,leaves:Math.floor(raw.leaves),discoveredFlowers,claimedMilestones,decorInventory:Array.isArray(raw.decorInventory)?DECORATIONS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(raw.decorInventory[i])||0)))):DECORATIONS.map((_,i)=>i===0?1:0),decorations:Array.isArray(raw.decorations)?raw.decorations.filter(d=>d&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<MAP_W&&d.y>=0&&d.y<MAP_H&&Number.isInteger(d.type)&&d.type>=0&&d.type<DECORATIONS.length).map(d=>({x:d.x,y:d.y,type:d.type})):[],cat:sanitizeBackupCat(cat),catName:typeof raw.catName==="string"?raw.catName.slice(0,18):"",letterOpened:!!raw.letterOpened,seedInventory:raw.seedInventory.slice(),selectedSeed:raw.selectedSeed};
+    return {schemaVersion:2,plots,leaves:Math.floor(raw.leaves),discoveredFlowers,claimedMilestones,worldDiscoveries:Array.isArray(raw.worldDiscoveries)?[...new Set(raw.worldDiscoveries.filter(id=>WORLD_DISCOVERIES.some(item=>item.id===id)))]:[],decorInventory:Array.isArray(raw.decorInventory)?DECORATIONS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(raw.decorInventory[i])||0)))):DECORATIONS.map((_,i)=>i===0?1:0),decorations:Array.isArray(raw.decorations)?raw.decorations.filter(d=>d&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<MAP_W&&d.y>=0&&d.y<MAP_H&&Number.isInteger(d.type)&&d.type>=0&&d.type<DECORATIONS.length).map(d=>({x:d.x,y:d.y,type:d.type})):[],cat:sanitizeBackupCat(cat),catName:typeof raw.catName==="string"?raw.catName.slice(0,18):"",letterOpened:!!raw.letterOpened,seedInventory:raw.seedInventory.slice(),selectedSeed:raw.selectedSeed};
   }
   async function exportBackup(){
     await saveQueue;
