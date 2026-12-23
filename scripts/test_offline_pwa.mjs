@@ -17,13 +17,13 @@ try {
   const origin = "http://127.0.0.1:4173/";
   await onlinePage.goto(origin, { waitUntil: "networkidle" });
   await onlinePage.waitForSelector("#garden");
-  await onlinePage.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-    return true;
-  });
-  await onlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, { timeout: 10000 });
+  await onlinePage.waitForFunction(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    return Boolean(registration?.active);
+  }, undefined, { timeout: 15000 });
+  await onlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 10000 });
   await onlinePage.reload({ waitUntil: "networkidle" });
-  await onlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, { timeout: 10000 });
+  await onlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 10000 });
 
   const cacheAudit = await onlinePage.evaluate(async () => {
     const names = await caches.keys();
@@ -51,7 +51,7 @@ try {
   offlinePage.on("pageerror", error => errors.push(error.message));
   await offlinePage.goto(origin, { waitUntil: "domcontentloaded", timeout: 15000 });
   await offlinePage.waitForSelector("#garden", { timeout: 10000 });
-  await offlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, { timeout: 10000 });
+  await offlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 10000 });
   assert.equal(await offlinePage.evaluate(() => navigator.onLine), false, "The cold launch must happen while the browser is offline.");
   assert.ok(await offlinePage.locator("#leaf-count").isVisible(), "The game HUD must render offline.");
   assert.ok(await offlinePage.locator("#install-toggle").isVisible(), "The PWA shell must remain interactive offline.");
