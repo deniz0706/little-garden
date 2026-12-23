@@ -121,6 +121,7 @@ def main():
         for name in animation_names
     }
 
+    save(normalized_pose[0], CAT_OUT / "cat_pose_leap.png")
     save(normalized_pose[1], CAT_OUT / "cat_idle.png")
     save(normalized_pose[2], CAT_OUT / "cat_pose_sit.png")
     for index, frame in enumerate(normalized_variants, start=1):
