@@ -33,15 +33,15 @@ assert.deepEqual(sorted.map(item => item.id), [
 const isoMatch = source.match(/const iso=(\([^;]+);/);
 assert.ok(isoMatch, "Missing isometric projection formula.");
 const iso = vm.runInNewContext(isoMatch[1], { TILE_W: 76, TILE_H: 38 });
-const worldToScreen = vm.runInNewContext(`(${extract("worldToScreen", "screenToWorld")})`, {
-  iso, canvas: { clientWidth: 390, clientHeight: 844 },
-  state: { camera: { x: 23, y: -41, zoom: 1.35 } },
-});
-const screenToWorld = vm.runInNewContext(`(${extract("screenToWorld", "cameraForPinch")})`, {
-  TILE_W: 76, TILE_H: 38,
-  canvas: { clientWidth: 390, clientHeight: 844 },
-  state: { camera: { x: 23, y: -41, zoom: 1.35 } },
-});
+const viewport = { clientWidth: 390, clientHeight: 844 };
+const cameraState = { camera: { x: 23, y: -41, zoom: 1.35 } };
+const projectionContext = {
+  TILE_W: 76, TILE_H: 38, MAP_W: 15, MAP_H: 15,
+  iso, canvas: viewport, state: cameraState,
+};
+const worldToScreen = vm.runInNewContext(`(${extract("worldToScreen", "screenToWorld")})`, projectionContext);
+const screenToWorld = vm.runInNewContext(`(${extract("screenToWorld", "cameraForPinch")})`, projectionContext);
+const nearestTile = vm.runInNewContext(`(${extract("nearestTile", "isMeadowUnlocked")})`, projectionContext);
 for (const [x, y] of [[0, 0], [8.1, 5.3], [6, 10], [14, 14], [2.25, 9.2]]) {
   const screen = worldToScreen(x, y);
   const world = screenToWorld(screen.x, screen.y);
@@ -49,4 +49,23 @@ for (const [x, y] of [[0, 0], [8.1, 5.3], [6, 10], [14, 14], [2.25, 9.2]]) {
   assert.ok(Math.abs(world.y - y) < 1e-9, `World Y round-trip failed at ${x},${y}.`);
 }
 
-console.log("Isometric depth ordering, ground anchors and camera coordinate round-trips passed.");
+
+// A viewport resize must preserve the same world/screen inverse mapping.
+viewport.clientWidth = 768;
+viewport.clientHeight = 1024;
+for (const [x, y] of [[1, 13], [6, 10], [8.1, 5.3], [13, 2]]) {
+  const screen = worldToScreen(x, y);
+  const world = screenToWorld(screen.x, screen.y);
+  assert.ok(Math.abs(world.x - x) < 1e-9, `Resized viewport world X failed at ${x},${y}.`);
+  assert.ok(Math.abs(world.y - y) < 1e-9, `Resized viewport world Y failed at ${x},${y}.`);
+}
+
+// Hit-testing must choose the closest ground tile and resolve exact overlap ties consistently.
+const target = worldToScreen(6, 10);
+assert.deepEqual(nearestTile(target.x, target.y), { x: 6, y: 10 }, "A tile's ground anchor must hit that exact tile.");
+const neighbor = worldToScreen(7, 10);
+const midpoint = { x: (target.x + neighbor.x) / 2, y: (target.y + neighbor.y) / 2 };
+assert.deepEqual(nearestTile(midpoint.x, midpoint.y), { x: 6, y: 10 },
+  "An exact overlap tie must resolve deterministically to the first tile in map scan order.");
+
+console.log("Isometric depth ordering, ground anchors, resized camera transforms and tile hit-testing passed.");
