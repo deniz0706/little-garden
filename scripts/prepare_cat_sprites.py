@@ -65,15 +65,16 @@ def save(image, path):
 
 def main():
     loaded = {key: source_image(*value) for key, value in SHEETS.items()}
-    save(normalize_frame(loaded["pose"].crop((CELL_W, 0, 2 * CELL_W, 223))), CAT_OUT / "cat_idle.png")
-    save(normalize_sheet(loaded["variants"], allow_empty=True), CAT_OUT / "cat_pose_variants.png")
+    save(normalize_frame(loaded["idle"].crop((0, 0, CELL_W, CELL_H))), CAT_OUT / "cat_idle.png")
+    save(loaded["pose"].crop((0, 0, 396, 222)), CAT_OUT / "cat_pose_sheet.png")
+    save(loaded["variants"].crop((0, 0, 396, 222)), CAT_OUT / "cat_pose_variants.png")
     save(normalize_sheet(loaded["walk"]), CAT_OUT / "cat_walk.png")
     save(normalize_sheet(loaded["idle"]), CAT_OUT / "cat_sit.png")
     save(normalize_sheet(loaded["sleep"]), CAT_OUT / "cat_sleep.png")
     save(normalize_sheet(loaded["meow"]), CAT_OUT / "cat_meow.png")
     save(normalize_sheet(loaded["stretch"]), CAT_OUT / "cat_stretch.png")
     save(normalize_sheet(loaded["leap"]), CAT_OUT / "cat_leap.png")
-    pose_sit = loaded["pose"].crop((2 * CELL_W, 0, 3 * CELL_W, 223))
+    pose_sit = loaded["meow"].crop((0, 0, CELL_W, CELL_H))
     save(normalize_frame(pose_sit), CAT_OUT / "cat_pose_sit.png")
 
     cottage_path = ROOT / "assets" / "Create_isometric_cottage_game_asset_bcf8c9af.png"
