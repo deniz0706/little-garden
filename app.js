@@ -552,7 +552,7 @@
         const marker=document.createElement("span");marker.className="milestone-marker";marker.textContent=item.unlocked?"✓":"✦";
         const info=document.createElement("div");info.className="milestone-info";
         const title=document.createElement("strong");title.textContent=item.title;
-        const detail=document.createElement("small");detail.textContent=item.claimed?"Ödül alındı · +"+item.reward+" yaprak":item.progress+" / "+item.required+" tür · +"+item.reward+" yaprak";
+        const detail=document.createElement("small");detail.textContent=item.claimed?"Tamamlandı":item.progress+" / "+item.required+" tür · ödül +"+item.reward+" yaprak";
         info.append(title,detail);row.append(marker,info);milestoneList.append(row);
       });
     }
