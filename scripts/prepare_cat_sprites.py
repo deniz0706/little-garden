@@ -55,16 +55,23 @@ def normalize_frame(frame):
     canvas.alpha_composite(crop, (x, y))
     return canvas
 
-def normalize_grid(image, columns=3, rows=2):
-    output = Image.new("RGBA", (CELL_W * columns, CELL_H * rows), (0, 0, 0, 0))
+def split_grid(image, columns, rows):
+    frames = []
     for row in range(rows):
         for col in range(columns):
             x0 = round(col * image.width / columns)
             x1 = round((col + 1) * image.width / columns)
             y0 = round(row * image.height / rows)
             y1 = round((row + 1) * image.height / rows)
-            frame = image.crop((x0, y0, x1, y1))
-            output.alpha_composite(normalize_frame(frame), (col * CELL_W, row * CELL_H))
+            frames.append(image.crop((x0, y0, x1, y1)))
+    return frames
+
+def normalize_grid(image, columns=3, rows=2):
+    frames = split_grid(image, columns, rows)
+    output = Image.new("RGBA", (CELL_W * columns, CELL_H * rows), (0, 0, 0, 0))
+    for index, frame in enumerate(frames):
+        col, row = index % columns, index // columns
+        output.alpha_composite(normalize_frame(frame), (col * CELL_W, row * CELL_H))
     return output
 
 def save(image, path):
@@ -75,14 +82,17 @@ def save(image, path):
 def main():
     loaded = {key: source_image(*value) for key, value in SHEETS.items()}
 
-    # The original pose sheet provides the static idle and rainy-shelter poses.
-    pose_columns = []
-    for col in range(3):
-        x0 = round(col * loaded["pose"].width / 3)
-        x1 = round((col + 1) * loaded["pose"].width / 3)
-        pose_columns.append(normalize_frame(loaded["pose"].crop((x0, 0, x1, loaded["pose"].height))))
-    save(pose_columns[1], CAT_OUT / "cat_idle.png")
-    save(pose_columns[2], CAT_OUT / "cat_pose_sit.png")
+    # The pose sheet is three full-height columns, NOT a 3x2 grid.
+    # Its artwork crosses the half-height line, so splitting it into two rows
+    # clips the cats' lower bodies.
+    pose_columns = split_grid(loaded["pose"], columns=3, rows=1)
+    save(normalize_frame(pose_columns[1]), CAT_OUT / "cat_idle.png")
+    save(normalize_frame(pose_columns[2]), CAT_OUT / "cat_pose_sit.png")
+
+    # The variants sheet is a genuine 3x2 grid of six independent poses.
+    # Export every pose as its own transparent sprite instead of ignoring it.
+    for index, frame in enumerate(split_grid(loaded["variants"], columns=3, rows=2), start=1):
+        save(normalize_frame(frame), CAT_OUT / f"cat_variant_{index:02d}.png")
     save(normalize_grid(loaded["walk"]), CAT_OUT / "cat_walk.png")
     save(normalize_grid(loaded["idle"]), CAT_OUT / "cat_sit.png")
     save(normalize_grid(loaded["sleep"]), CAT_OUT / "cat_sleep.png")
