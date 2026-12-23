@@ -92,6 +92,8 @@ jobs:
           exit 1
       - name: Mobil tarayıcıda dokunmatik oynanış ve kayıt akışını test et
         run: node scripts/test_browser_gameplay.mjs
+      - name: İlk tohumdan altı çiçek ve çayır açılımına ekonomi akışını test et
+        run: node scripts/test_economy_progression.mjs
       - name: PWA çevrimdışı soğuk açılış ve yeniden yüklemeyi test et
         run: node scripts/test_offline_pwa.mjs
       - name: Manifest JSON kontrolü
