@@ -23,6 +23,9 @@ assert.equal(state.plots["2,3"].planted,true,"Tohum hazırlanmış toprağa ekil
 assert.equal(state.plots["2,3"].type,0,"Seçili tohum türü korunmalı.");
 assert.equal(state.plots["2,3"].plantedAt,now,"Ekim zamanı kaydedilmeli.");
 assert.equal(state.seedInventory[0],1,"Ekimde stoktan tam bir tohum düşmeli.");
+interact(2,3);
+assert.equal(state.seedInventory[0],1,"Rapid repeated planting taps must not consume another seed.");
+assert.equal(state.plots["2,3"].plantedAt,now,"Repeated planting taps must not reset the growth timer.");
 state.tool="water";interact(2,3);
 assert.equal(state.plots["2,3"].wateredAt,now,"Sulama zamanı kaydedilmeli.");
 interact(2,3);assert.match(notices.at(-1),/zaten aktif/,"İkinci sulama yeni bonus vermemeli.");
@@ -31,6 +34,11 @@ assert.equal(state.plots["2,3"].planted,true,"Olgunlaşmamış çiçek hasat edi
 ready=true;interact(2,3);
 assert.equal(state.plots["2,3"],undefined,"Olgun çiçek hasatta kaldırılmalı.");
 assert.equal(state.leaves,4,"İlk keşif hasadı dört yaprak vermeli.");
+const leavesAfterFirstHarvest=state.leaves;
+interact(2,3);
+interact(2,3);
+assert.equal(state.leaves,leavesAfterFirstHarvest,"Rapid repeated harvest taps must not duplicate rewards.");
+assert.deepEqual(Array.from(state.discoveredFlowers),[0],"Repeated harvest taps must not duplicate collection discoveries.");
 assert.deepEqual(Array.from(state.discoveredFlowers),[0],"İlk hasat türü koleksiyona eklemeli.");
 assert.equal(collectionRenders,1,"İlk keşif koleksiyon görünümünü yenilemeli.");
 state.tool="hoe";interact(4,4);state.tool="seed";interact(4,4);

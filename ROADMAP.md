@@ -53,7 +53,7 @@ A merged PR or green CI run is not proof of touch-device acceptance. Keep implem
 5. [x] Plants do not die; no punitive plant-failure state exists. Cosmetic droop/recovery animation is deferred with final art.
 6. [x] Harvest rewards Yaprak and records first-time flower discoveries.
 7. [x] Seed inventory, seed shop and basic decoration shop are implemented.
-8. [~] Placement and removal are implemented; moving an already placed decoration is not yet supported.
+8. [x] Placement, removal and moving an already placed decoration are implemented and save the resulting position.
 **Acceptance:** every action works by touch, has clear feedback, persists after reload and cannot duplicate rewards through repeated taps/reloads.
 
 ### P0-C: Cat and ambient life
