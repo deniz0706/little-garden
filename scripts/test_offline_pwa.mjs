@@ -21,7 +21,6 @@ try {
     const registration = await navigator.serviceWorker.getRegistration();
     return Boolean(registration?.active);
   }, undefined, { timeout: 15000 });
-  await onlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 10000 });
   await onlinePage.reload({ waitUntil: "networkidle" });
   await onlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 10000 });
 
