@@ -67,6 +67,8 @@ jobs:
         run: node scripts/test_backup_cat.mjs
       - name: Geri yüklenen kayıtları temizle ve uyumluluğu doğrula
         run: node scripts/test_save_sanitization.mjs
+      - name: En yeni geçerli kayıt deposunu seçmeyi test et
+        run: node scripts/test_save_sanitization.mjs
       - name: Azaltılmış hareket yenilemesini test et
         run: node scripts/test_reduced_motion.mjs
       - name: Sprite atlas kırpmalarını test et
