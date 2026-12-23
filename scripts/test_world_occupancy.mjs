@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const start = source.indexOf("  function classifyWorldTile(");
+const end = source.indexOf("\n  function updatePlotStatus(", start);
+assert.notEqual(start, -1, "Shared world occupancy helpers must exist.");
+assert.notEqual(end, -1, "Shared world occupancy helper block must be complete.");
+
+const state = {
+  plots: {"5,10": {planted:false,tilled:true}, "7,10": {planted:true,type:0}},
+  decorations: [{x:13,y:12,type:4}, {x:12,y:12,type:1}]
+};
+const HOME_GARDEN_PLOT_TILES = [[5,10],[6,10],[7,10],[8,10],[5,11],[6,11],[7,11],[8,11],[5,12],[6,12],[7,12],[8,12]];
+const MEADOW_PLOT_TILES = [[6,3],[7,3],[8,3]];
+const RESERVED_DECOR_AREAS = [[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
+const DECORATIONS = [{catAction:null},{catAction:null},{catAction:null},{catAction:null},{catAction:"sleep"}];
+const key = (x,y) => x+","+y;
+const isMeadowUnlocked = () => true;
+const isMeadowPlotTile = (x,y) => MEADOW_PLOT_TILES.some(([px,py]) => px===x && py===y);
+const isPlantablePlotTile = (x,y) => HOME_GARDEN_PLOT_TILES.some(([px,py]) => px===x && py===y) || isMeadowPlotTile(x,y);
+const helpers = vm.runInNewContext(
+  "(()=>{" + source.slice(start,end) + ";return {classifyWorldTile,canPlaceDecorationAt,isCatWalkableAt}})()",
+  {state, MAP_W:15, MAP_H:15, key, isPlantablePlotTile, isMeadowPlotTile, isMeadowUnlocked, RESERVED_DECOR_AREAS, DECORATIONS}
+);
+const {classifyWorldTile,canPlaceDecorationAt,isCatWalkableAt} = helpers;
+
+assert.equal(classifyWorldTile(-1,4), "out-of-bounds");
+assert.equal(classifyWorldTile(3,7), "water");
+assert.equal(classifyWorldTile(8,5), "structure");
+assert.equal(classifyWorldTile(7,9), "path");
+assert.equal(classifyWorldTile(5,10), "plantable-bed");
+assert.equal(classifyWorldTile(13,12), "decoration");
+assert.equal(classifyWorldTile(12,12), "structure");
+assert.equal(classifyWorldTile(14,14), "open");
+assert.equal(canPlaceDecorationAt(14,14), true);
+assert.equal(canPlaceDecorationAt(7,9), false);
+assert.equal(canPlaceDecorationAt(3,7), false);
+assert.equal(canPlaceDecorationAt(8,5), false);
+assert.equal(canPlaceDecorationAt(5,10), false);
+assert.equal(canPlaceDecorationAt(13,12), false);
+assert.equal(isCatWalkableAt(7,9), true);
+assert.equal(isCatWalkableAt(3,7), false);
+assert.equal(isCatWalkableAt(8,5), false);
+assert.equal(isCatWalkableAt(-1,4), false);
+assert.equal(isCatWalkableAt(5,10), true);
+assert.equal(isCatWalkableAt(13,12,13.25,12.25), true);
+assert.equal(isCatWalkableAt(12,12,12.25,12.25), false);
+assert.match(source, /if\(isCatWalkableAt\(nx,ny,c\.targetX,c\.targetY\)\)/);
+assert.match(source, /const xOnly=isCatWalkableAt\(nx,c\.y,c\.targetX,c\.targetY\),yOnly=isCatWalkableAt\(c\.x,ny,c\.targetX,c\.targetY\)/);
+console.log("Ortak dünya doluluk, dekorasyon yerleşimi ve kedi hareket testleri başarılı.");
