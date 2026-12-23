@@ -24,9 +24,13 @@ const sanitizeSavePlots=vm.runInNewContext(
   `(${extract("  function sanitizeSavePlots(","  function isValidSaveSnapshot(")})`,
   {MAP_W:15,MAP_H:15,FLOWERS}
 );
+const reconcileClaimedMilestones=vm.runInNewContext(
+  `(${extract("  function reconcileClaimedMilestones(","  function awardCollectionMilestones(")})`,
+  {COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}]}
+);
 const applySave=vm.runInNewContext(
   `(${extract("  function applySave(","  function writeSave(")})`,
-  {state,FLOWERS,DECORATIONS,COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots}
+  {state,FLOWERS,DECORATIONS,COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots,reconcileClaimedMilestones}
 );
 
 const valid={
