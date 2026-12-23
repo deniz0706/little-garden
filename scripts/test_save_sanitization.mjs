@@ -86,3 +86,23 @@ assert.equal(applySave({schemaVersion:2,plots:{},leaves:0}),false,
   "Desteklenmeyen yeni kayıt şeması reddedilmeli.");
 
 console.log("Kayıt temizleme, sınır doğrulama ve eski kayıt uyumluluğu testleri başarılı.");
+
+const isValidSaveSnapshot=vm.runInNewContext(
+  `(${extract("  function isValidSaveSnapshot(", "  function chooseNewestSave(")})`,
+  {}
+);
+const chooseNewestSave=vm.runInNewContext(
+  `(${extract("  function chooseNewestSave(", "  function applySave(")})`,
+  {isValidSaveSnapshot}
+);
+const oldIndexed={schemaVersion:1,savedAt:100,plots:{},leaves:10};
+const newerFallback={schemaVersion:1,savedAt:200,plots:{},leaves:25};
+assert.equal(chooseNewestSave(oldIndexed,newerFallback),newerFallback,"Yeni localStorage kaydı eski IndexedDB kaydını geçmeli.");
+assert.equal(chooseNewestSave(newerFallback,oldIndexed),newerFallback,"Yeni IndexedDB kaydı korunmalı.");
+const corruptNewer={schemaVersion:2,savedAt:999,plots:{},leaves:999};
+assert.equal(chooseNewestSave(oldIndexed,corruptNewer),oldIndexed,"Desteklenmeyen şema reddedilmeli.");
+assert.equal(chooseNewestSave({schemaVersion:1,savedAt:NaN,plots:{}},newerFallback),newerFallback,"Geçersiz zaman damgası reddedilmeli.");
+assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,plots:{},leaves:30}),oldIndexed,"Zaman damgasız eski kayıt yeni kayıt yerine seçilmemeli.");
+assert.equal(chooseNewestSave(null,newerFallback),newerFallback,"Tek geçerli yerel yedek kullanılmalı.");
+assert.equal(chooseNewestSave(null,corruptNewer),null,"Geçersiz kayıt seçilmemeli.");
+console.log("İki depo arasında en yeni geçerli kayıt seçimi testleri başarılı.");
