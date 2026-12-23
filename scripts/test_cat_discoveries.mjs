@@ -17,7 +17,7 @@ const notices = [];
 const recordWorldDiscovery = vm.runInNewContext(
   "(" + source.slice(
     source.indexOf("  function recordWorldDiscovery("),
-    source.indexOf("\n  function renderCollection()", source.indexOf("  function recordWorldDiscovery("))
+    source.indexOf("\n  function interact(", source.indexOf("  function recordWorldDiscovery("))
   ).trim() + ")",
   {
     state,
