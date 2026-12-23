@@ -63,6 +63,15 @@ for(const [mood,moving,expected] of fallbackCases){
   fallbackCat();
   assert.equal(calls[1],expected,` ${mood} durumunda doğru statik yedek kullanılmalı.`);
 }
+state.cat.mood="sit";state.cat.moving=false;state.cat.x=8.1;state.cat.y=6.25;state.weather="rainy";calls.length=0;
+const rainyFallbackCat=vm.runInNewContext("("+app.slice(start,end).trim()+")",{
+  state,
+  drawWorldSprite:(id)=>{calls.push(id);return id==="cat_pose_sit";},
+  drawProceduralCat:()=>{throw new Error("Yağmur sığınağı pozunun statik yedeği bulunmalı.");},
+  Math
+});
+rainyFallbackCat();
+assert.equal(calls[1],"cat_pose_sit","Yağmur sığınağındaki oturma pozu statik yedekte de korunmalı.");
 assert.ok(sources.includes('split_grid(loaded["pose"], columns=3, rows=1)'),"Pose sheet üç tam yükseklikte sütun olarak kesilmeli.");
 assert.ok(sources.includes('save(normalized_pose[0], CAT_OUT / "cat_pose_leap.png")'),"Kelebekli sıçrama pozu ayrı sprite olarak üretilmeli.");
 assert.ok(sources.includes('split_grid(loaded["variants"], columns=3, rows=2)'),"Altı varyantın tamamı 3x2 kaynaktan çıkarılmalı.");
