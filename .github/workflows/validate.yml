@@ -41,6 +41,8 @@ jobs:
         run: node scripts/test_gameplay_interactions.mjs
       - name: Posta kutusu mektubunu test et
         run: node scripts/test_mailbox_letter.mjs
+      - name: Kedi sevgi tepkilerini test et
+        run: node scripts/test_cat_affection.mjs
       - name: İzometrik kamera projeksiyonunu test et
         run: node scripts/test_projection.mjs
       - name: Bahçe dekorasyon yerleşimini test et
