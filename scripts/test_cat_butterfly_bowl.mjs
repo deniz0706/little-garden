@@ -50,9 +50,16 @@ function createCat(itemType, weather = "cloudy", discoveries = [], itemX = 9, it
     static now() { return 1000; }
     getHours() { return 14; }
   }
+  const catHasButterflyVisitor = vm.runInNewContext(
+    "(" + source.slice(source.indexOf("  function hasButterflyVisitor("), source.indexOf("\n  function butterflyPosition(")).trim() + ")",
+    { state }
+  );
+  const catButterflyPosition = vm.runInNewContext(
+    "(" + source.slice(source.indexOf("  function butterflyPosition("), source.indexOf("\n  function drawButterfly(")).trim() + ")"
+  );
   const moveCat = vm.runInNewContext(
     "(" + source.slice(moveStart, moveEnd).trim() + ")",
-    { state, DECORATIONS, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate }
+    { state, DECORATIONS, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor: catHasButterflyVisitor, butterflyPosition: catButterflyPosition }
   );
   return { state, moveCat };
 }
