@@ -21,6 +21,7 @@ Implemented in `main`:
 - Four daily weather states, daily rain watering and local-time status/ambience.
 - Decoration inventory/shop, placement/removal and persistence.
 - Named roaming cat with procedural idle/sit/sleep drawing; petting feedback, flower visits, rainy-day shelter, sunny resting, purchasable bed/yarn-toy/water-bowl interactions and a butterfly visitor unlocked after three flower discoveries. All remain procedural/icon-based.
+- Six unique flower discoveries now open the existing garden gate and reveal three extra planting beds in a small meadow corner; unlock is derived from the existing collection and adds no save field or currency cost.
 - Mailbox letter reveal and reread flow, with cat-name personalization.
 - Runtime sprite loading and imported artwork are removed from the active gameplay build. The source art bundle is archived for the final visual phase; PWA install icons remain.
 - Automated regression tests for gameplay, growth, save sanitization, cat behavior, projection, touch gestures, procedural rendering and PWA validation.
@@ -73,14 +74,14 @@ A merged PR or green CI run is not proof of touch-device acceptance. Keep implem
 4. [x] Weather is selected once per local day from sunny, cloudy, rainy and foggy.
 5. [~] Local time is read for status/ambience; full day/night lighting acceptance remains.
 6. [~] Local time labels/ambience exist; complete day/night visual review remains.
-7. [~] A decorative gate hints at a future area; discovery unlock logic is not implemented.
+7. [x] The gate opens after six unique flower discoveries and reveals three additional planting beds in a small meadow corner.
 **Acceptance:** clock/weather survive app suspension and return without requiring a background process.
 
 ### P0-E: Collection, economy and progression
 1. [x] One currency: Yaprak.
 2. [~] First-time flower discoveries and harvests award Yaprak; three collection milestones award one-time Yaprak bonuses of 2/8/16; cat/world rewards remain.
 3. [x] Seeds and selected garden decorations, including cat bed, yarn toy and water bowl, are purchasable.
-4. Future-area discovery unlocks remain unimplemented; no pay-to-unlock economy is present.
+4. [x] A small meadow corner unlocks through six unique flower discoveries; no pay-to-unlock economy is present.
 5. [x] No daily login streaks, energy timers, paid currency or grind loops.
 6. [~] Flower species discovery is recorded and revisitable; cat/world discoveries and broader progression remain.
 **Acceptance:** reward sources and costs are visible, balanced for a short cozy experience and saved atomically with the action that earns/spends them.
