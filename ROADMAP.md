@@ -20,7 +20,7 @@ Implemented in `main`:
 - Six flower species with five procedural growth stages each; seed inventory/shop, timed growth, watering, harvest rewards and flower-discovery collection.
 - Four daily weather states, daily rain watering and local-time status/ambience.
 - Decoration inventory/shop, placement/removal and persistence.
-- Named roaming cat with procedural idle/sit/sleep drawing; petting feedback, flower visits, rainy-day shelter and sunny resting. Cat bed/yarn-toy interactions are being added without new art assets.
+- Named roaming cat with procedural idle/sit/sleep drawing; petting feedback, flower visits, rainy-day shelter, sunny resting, purchasable bed and yarn-toy interactions. All remain procedural/icon-based.
 - Mailbox letter reveal and reread flow, with cat-name personalization.
 - Runtime sprite loading and imported artwork are removed from the active gameplay build. The source art bundle is archived for the final visual phase; PWA install icons remain.
 - Automated regression tests for gameplay, growth, save sanitization, cat behavior, projection, touch gestures, procedural rendering and PWA validation.
