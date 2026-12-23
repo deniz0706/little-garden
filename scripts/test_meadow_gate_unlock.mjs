@@ -35,7 +35,7 @@ const isHomeGardenPlotTile = (x,y) => HOME_GARDEN_PLOT_TILES.some(([px,py])=>px=
 const isMeadowPlotTile = (x,y) => MEADOW_PLOT_TILES.some(([px,py])=>px===x&&py===y);
 const isPlantablePlotTile = (x,y) => isHomeGardenPlotTile(x,y)||(isMeadowPlotTile(x,y)&&isMeadowUnlocked());
 const isReservedDecorTile = vm.runInNewContext(
-  "(" + source.slice(source.indexOf("  function isReservedDecorTile("), source.indexOf("\n  function interact(")).trim() + ")",
+  "(" + source.slice(source.indexOf("  function isReservedDecorTile("), source.indexOf("\n  let selectedPlotTile=")).trim() + ")",
   { state, MEADOW_PLOT_TILES, RESERVED_DECOR_AREAS, isMeadowUnlocked, isMeadowPlotTile }
 );
 
