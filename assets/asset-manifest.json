@@ -1,4 +1,719 @@
 {
   "schemaVersion": 1,
-  "assets": []
+  "assets": [
+    {
+      "id": "flower_tulip_stage_0",
+      "src": "assets/flowers/flower_tulip_04.webp",
+      "frame": {
+        "width": 465,
+        "height": 260,
+        "count": 1
+      },
+      "size": [
+        76,
+        42.49
+      ],
+      "anchor": [
+        38,
+        42.49
+      ]
+    },
+    {
+      "id": "flower_tulip_stage_1",
+      "src": "assets/flowers/flower_tulip_05.webp",
+      "frame": {
+        "width": 469,
+        "height": 316,
+        "count": 1
+      },
+      "size": [
+        76,
+        51.21
+      ],
+      "anchor": [
+        38,
+        51.21
+      ]
+    },
+    {
+      "id": "flower_tulip_stage_2",
+      "src": "assets/flowers/flower_tulip_02.webp",
+      "frame": {
+        "width": 480,
+        "height": 465,
+        "count": 1
+      },
+      "size": [
+        76,
+        73.63
+      ],
+      "anchor": [
+        38,
+        73.63
+      ]
+    },
+    {
+      "id": "flower_tulip_stage_3",
+      "src": "assets/flowers/flower_tulip_03.webp",
+      "frame": {
+        "width": 471,
+        "height": 584,
+        "count": 1
+      },
+      "size": [
+        74.2,
+        92
+      ],
+      "anchor": [
+        37.1,
+        92
+      ]
+    },
+    {
+      "id": "flower_tulip_stage_4",
+      "src": "assets/flowers/flower_tulip_01.webp",
+      "frame": {
+        "width": 466,
+        "height": 627,
+        "count": 1
+      },
+      "size": [
+        68.38,
+        92
+      ],
+      "anchor": [
+        34.19,
+        92
+      ]
+    },
+    {
+      "id": "flower_daisy_stage_0",
+      "src": "assets/flowers/flower_daisy_04.webp",
+      "frame": {
+        "width": 487,
+        "height": 276,
+        "count": 1
+      },
+      "size": [
+        76,
+        43.07
+      ],
+      "anchor": [
+        38,
+        43.07
+      ]
+    },
+    {
+      "id": "flower_daisy_stage_1",
+      "src": "assets/flowers/flower_daisy_05.webp",
+      "frame": {
+        "width": 493,
+        "height": 271,
+        "count": 1
+      },
+      "size": [
+        76,
+        41.78
+      ],
+      "anchor": [
+        38,
+        41.78
+      ]
+    },
+    {
+      "id": "flower_daisy_stage_2",
+      "src": "assets/flowers/flower_daisy_02.webp",
+      "frame": {
+        "width": 486,
+        "height": 388,
+        "count": 1
+      },
+      "size": [
+        76,
+        60.67
+      ],
+      "anchor": [
+        38,
+        60.67
+      ]
+    },
+    {
+      "id": "flower_daisy_stage_3",
+      "src": "assets/flowers/flower_daisy_03.webp",
+      "frame": {
+        "width": 504,
+        "height": 558,
+        "count": 1
+      },
+      "size": [
+        76,
+        84.14
+      ],
+      "anchor": [
+        38,
+        84.14
+      ]
+    },
+    {
+      "id": "flower_daisy_stage_4",
+      "src": "assets/flowers/flower_daisy_01.webp",
+      "frame": {
+        "width": 501,
+        "height": 633,
+        "count": 1
+      },
+      "size": [
+        72.82,
+        92
+      ],
+      "anchor": [
+        36.41,
+        92
+      ]
+    },
+    {
+      "id": "flower_lavender_stage_0",
+      "src": "assets/flowers/flower_lavender_04.webp",
+      "frame": {
+        "width": 467,
+        "height": 259,
+        "count": 1
+      },
+      "size": [
+        76,
+        42.15
+      ],
+      "anchor": [
+        38,
+        42.15
+      ]
+    },
+    {
+      "id": "flower_lavender_stage_1",
+      "src": "assets/flowers/flower_lavender_05.webp",
+      "frame": {
+        "width": 480,
+        "height": 323,
+        "count": 1
+      },
+      "size": [
+        76,
+        51.14
+      ],
+      "anchor": [
+        38,
+        51.14
+      ]
+    },
+    {
+      "id": "flower_lavender_stage_2",
+      "src": "assets/flowers/flower_lavender_02.webp",
+      "frame": {
+        "width": 483,
+        "height": 452,
+        "count": 1
+      },
+      "size": [
+        76,
+        71.12
+      ],
+      "anchor": [
+        38,
+        71.12
+      ]
+    },
+    {
+      "id": "flower_lavender_stage_3",
+      "src": "assets/flowers/flower_lavender_03.webp",
+      "frame": {
+        "width": 486,
+        "height": 599,
+        "count": 1
+      },
+      "size": [
+        74.64,
+        92
+      ],
+      "anchor": [
+        37.32,
+        92
+      ]
+    },
+    {
+      "id": "flower_lavender_stage_4",
+      "src": "assets/flowers/flower_lavender_01.webp",
+      "frame": {
+        "width": 482,
+        "height": 634,
+        "count": 1
+      },
+      "size": [
+        69.94,
+        92
+      ],
+      "anchor": [
+        34.97,
+        92
+      ]
+    },
+    {
+      "id": "flower_rose_stage_0",
+      "src": "assets/flowers/flower_rose_04.webp",
+      "frame": {
+        "width": 500,
+        "height": 285,
+        "count": 1
+      },
+      "size": [
+        76,
+        43.32
+      ],
+      "anchor": [
+        38,
+        43.32
+      ]
+    },
+    {
+      "id": "flower_rose_stage_1",
+      "src": "assets/flowers/flower_rose_05.webp",
+      "frame": {
+        "width": 494,
+        "height": 328,
+        "count": 1
+      },
+      "size": [
+        76,
+        50.46
+      ],
+      "anchor": [
+        38,
+        50.46
+      ]
+    },
+    {
+      "id": "flower_rose_stage_2",
+      "src": "assets/flowers/flower_rose_02.webp",
+      "frame": {
+        "width": 486,
+        "height": 470,
+        "count": 1
+      },
+      "size": [
+        76,
+        73.5
+      ],
+      "anchor": [
+        38,
+        73.5
+      ]
+    },
+    {
+      "id": "flower_rose_stage_3",
+      "src": "assets/flowers/flower_rose_03.webp",
+      "frame": {
+        "width": 504,
+        "height": 595,
+        "count": 1
+      },
+      "size": [
+        76,
+        89.72
+      ],
+      "anchor": [
+        38,
+        89.72
+      ]
+    },
+    {
+      "id": "flower_rose_stage_4",
+      "src": "assets/flowers/flower_rose_01.webp",
+      "frame": {
+        "width": 517,
+        "height": 652,
+        "count": 1
+      },
+      "size": [
+        72.95,
+        92
+      ],
+      "anchor": [
+        36.48,
+        92
+      ]
+    },
+    {
+      "id": "flower_peony_stage_0",
+      "src": "assets/flowers/flower_peony_04.webp",
+      "frame": {
+        "width": 503,
+        "height": 279,
+        "count": 1
+      },
+      "size": [
+        76,
+        42.16
+      ],
+      "anchor": [
+        38,
+        42.16
+      ]
+    },
+    {
+      "id": "flower_peony_stage_1",
+      "src": "assets/flowers/flower_peony_05.webp",
+      "frame": {
+        "width": 489,
+        "height": 344,
+        "count": 1
+      },
+      "size": [
+        76,
+        53.46
+      ],
+      "anchor": [
+        38,
+        53.46
+      ]
+    },
+    {
+      "id": "flower_peony_stage_2",
+      "src": "assets/flowers/flower_peony_02.webp",
+      "frame": {
+        "width": 490,
+        "height": 497,
+        "count": 1
+      },
+      "size": [
+        76,
+        77.09
+      ],
+      "anchor": [
+        38,
+        77.09
+      ]
+    },
+    {
+      "id": "flower_peony_stage_3",
+      "src": "assets/flowers/flower_peony_03.webp",
+      "frame": {
+        "width": 490,
+        "height": 608,
+        "count": 1
+      },
+      "size": [
+        74.14,
+        92
+      ],
+      "anchor": [
+        37.07,
+        92
+      ]
+    },
+    {
+      "id": "flower_peony_stage_4",
+      "src": "assets/flowers/flower_peony_01.webp",
+      "frame": {
+        "width": 508,
+        "height": 668,
+        "count": 1
+      },
+      "size": [
+        69.96,
+        92
+      ],
+      "anchor": [
+        34.98,
+        92
+      ]
+    },
+    {
+      "id": "flower_hydrangea_stage_0",
+      "src": "assets/flowers/flower_hydrangea_04.webp",
+      "frame": {
+        "width": 485,
+        "height": 254,
+        "count": 1
+      },
+      "size": [
+        76,
+        39.8
+      ],
+      "anchor": [
+        38,
+        39.8
+      ]
+    },
+    {
+      "id": "flower_hydrangea_stage_1",
+      "src": "assets/flowers/flower_hydrangea_05.webp",
+      "frame": {
+        "width": 488,
+        "height": 280,
+        "count": 1
+      },
+      "size": [
+        76,
+        43.61
+      ],
+      "anchor": [
+        38,
+        43.61
+      ]
+    },
+    {
+      "id": "flower_hydrangea_stage_2",
+      "src": "assets/flowers/flower_hydrangea_01.webp",
+      "frame": {
+        "width": 470,
+        "height": 473,
+        "count": 1
+      },
+      "size": [
+        76,
+        76.49
+      ],
+      "anchor": [
+        38,
+        76.49
+      ]
+    },
+    {
+      "id": "flower_hydrangea_stage_3",
+      "src": "assets/flowers/flower_hydrangea_02.webp",
+      "frame": {
+        "width": 478,
+        "height": 556,
+        "count": 1
+      },
+      "size": [
+        76,
+        88.4
+      ],
+      "anchor": [
+        38,
+        88.4
+      ]
+    },
+    {
+      "id": "flower_hydrangea_stage_4",
+      "src": "assets/flowers/flower_hydrangea_03.webp",
+      "frame": {
+        "width": 508,
+        "height": 596,
+        "count": 1
+      },
+      "size": [
+        76,
+        89.17
+      ],
+      "anchor": [
+        38,
+        89.17
+      ]
+    },
+    {
+      "id": "cat_idle",
+      "src": "assets/cat/cat_pose_01.webp",
+      "frame": {
+        "width": 761,
+        "height": 629,
+        "count": 1
+      },
+      "size": [
+        88,
+        74
+      ],
+      "anchor": [
+        44,
+        70
+      ]
+    },
+    {
+      "id": "cat_walk",
+      "src": "assets/cat/cat_pose_02.webp",
+      "frame": {
+        "width": 757,
+        "height": 651,
+        "count": 1
+      },
+      "size": [
+        88,
+        76
+      ],
+      "anchor": [
+        44,
+        72
+      ]
+    },
+    {
+      "id": "cat_sit",
+      "src": "assets/cat/cat_pose_03.webp",
+      "frame": {
+        "width": 758,
+        "height": 615,
+        "count": 1
+      },
+      "size": [
+        88,
+        72
+      ],
+      "anchor": [
+        44,
+        69
+      ]
+    },
+    {
+      "id": "cat_sleep",
+      "src": "assets/cat/cat_pose_06.webp",
+      "frame": {
+        "width": 762,
+        "height": 435,
+        "count": 1
+      },
+      "size": [
+        88,
+        52
+      ],
+      "anchor": [
+        44,
+        49
+      ]
+    },
+    {
+      "id": "tree_oak",
+      "src": "assets/environment/environment_01.webp",
+      "frame": {
+        "width": 753,
+        "height": 792,
+        "count": 1
+      },
+      "size": [
+        112,
+        118
+      ],
+      "anchor": [
+        56,
+        114
+      ]
+    },
+    {
+      "id": "tree_blossom",
+      "src": "assets/environment/environment_02.webp",
+      "frame": {
+        "width": 765,
+        "height": 748,
+        "count": 1
+      },
+      "size": [
+        112,
+        112
+      ],
+      "anchor": [
+        56,
+        108
+      ]
+    },
+    {
+      "id": "pond",
+      "src": "assets/environment/environment_05.webp",
+      "frame": {
+        "width": 786,
+        "height": 449,
+        "count": 1
+      },
+      "size": [
+        120,
+        70
+      ],
+      "anchor": [
+        60,
+        66
+      ]
+    },
+    {
+      "id": "mailbox",
+      "src": "assets/structures/structure_04.webp",
+      "frame": {
+        "width": 315,
+        "height": 529,
+        "count": 1
+      },
+      "size": [
+        44,
+        76
+      ],
+      "anchor": [
+        22,
+        73
+      ]
+    },
+    {
+      "id": "decor_bench",
+      "src": "assets/decor/decor_01.webp",
+      "frame": {
+        "width": 635,
+        "height": 556,
+        "count": 1
+      },
+      "size": [
+        72,
+        64
+      ],
+      "anchor": [
+        36,
+        61
+      ]
+    },
+    {
+      "id": "decor_lantern",
+      "src": "assets/decor/decor_02.webp",
+      "frame": {
+        "width": 361,
+        "height": 613,
+        "count": 1
+      },
+      "size": [
+        44,
+        76
+      ],
+      "anchor": [
+        22,
+        73
+      ]
+    },
+    {
+      "id": "decor_pot",
+      "src": "assets/decor/decor_pots.webp",
+      "frame": {
+        "width": 564,
+        "height": 675,
+        "count": 1
+      },
+      "size": [
+        62,
+        74
+      ],
+      "anchor": [
+        31,
+        70
+      ]
+    },
+    {
+      "id": "ground_path",
+      "src": "assets/ground/ground_04.webp",
+      "frame": {
+        "width": 754,
+        "height": 391,
+        "count": 1
+      },
+      "size": [
+        90,
+        48
+      ],
+      "anchor": [
+        45,
+        24
+      ]
+    }
+  ]
 }
