@@ -101,13 +101,27 @@ async function waitForToast(text) {
     { timeout: 5000 }
   );
 }
+let cameraOffsetY = 0;
+async function panGardenUp() {
+  const canvas = page.locator("#garden");
+  const box = await canvas.boundingBox();
+  assert.ok(box, "Garden canvas must be visible before camera pan.");
+  const startX = box.x + box.width / 2;
+  const startY = box.y + box.height * 0.72;
+  const deltaY = -Math.min(170, box.height * 0.35);
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX, startY + deltaY, { steps: 6 });
+  await page.mouse.up();
+  cameraOffsetY = deltaY;
+}
 async function tapTile(x, y) {
   const canvas = page.locator("#garden");
   const box = await canvas.boundingBox();
   assert.ok(box, "Garden canvas must be visible.");
   const position = {
     x: box.width / 2 + (x - y) * 38,
-    y: box.height * 0.43 + (x + y) * 19
+    y: box.height * 0.43 + (x + y) * 19 + cameraOffsetY
   };
   assert.ok(position.x > 0 && position.x < box.width, `Tile ${x},${y} must be inside the canvas.`);
   assert.ok(position.y > 0 && position.y < box.height, `Tile ${x},${y} must be inside the canvas.`);
@@ -169,6 +183,7 @@ try {
   });
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   await page.waitForSelector("#garden");
+  await panGardenUp();
 
   const beds = [[6,10],[7,10],[8,10],[6,11],[7,11],[8,11]];
   for (let type = 0; type < FLOWERS.length; type++) {
@@ -187,6 +202,7 @@ try {
 
     await setPlantReady(x, y, FLOWERS[type].hours);
     await page.reload({ waitUntil: "networkidle" });
+    await panGardenUp();
     await page.locator('.tool[data-tool="select"]').tap();
     await tapTile(x, y);
     await waitForToast("keşfedildi");
@@ -200,6 +216,7 @@ try {
     if (type >= 2) assert.ok(save.claimedMilestones.includes("colorful-garden"));
     if (type === 5) assert.ok(save.claimedMilestones.includes("spring-keeper"));
     await page.reload({ waitUntil: "networkidle" });
+    await panGardenUp();
     await page.waitForFunction(expected => document.querySelector("#leaf-count")?.textContent.includes(expected + " yaprak"), expectedLeaves);
   }
 
