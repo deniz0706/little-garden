@@ -21,6 +21,8 @@ const RESERVED_DECOR_AREAS = vm.runInNewContext(
   "(" + expression("  const RESERVED_DECOR_AREAS=", ";\n  // Artwork") + ")"
 );
 assert.equal(HOME_GARDEN_PLOT_TILES.length, 12, "The home garden should have twelve explicitly designated planting beds.");
+assert.ok(source.includes("function isHomeGardenPlotTile(x,y){return HOME_GARDEN_PLOT_TILES.some"), "Home-bed membership must be implemented from the explicit tile list.");
+assert.ok(source.includes("function isPlantablePlotTile(x,y){return isHomeGardenPlotTile(x,y)||(isMeadowPlotTile(x,y)&&isMeadowUnlocked())}"), "Planting eligibility must combine home beds and unlocked meadow beds only.");
 assert.equal(MEADOW_PLOT_TILES.length, 3, "The small meadow corner should add exactly three planting beds.");
 assert.deepEqual(Array.from(MEADOW_PLOT_TILES, tile => Array.from(tile)), [[6, 3], [7, 3], [8, 3]]);
 
