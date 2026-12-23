@@ -28,11 +28,11 @@ const localStorage = {
 const state = { catName: "Pofuduk" };
 const getLetterText = vm.runInNewContext(
   "(" + extract("  function getLetterText(", "\n  function savePrivateLetter(") + ")",
-  { localStorage, state, PRIVATE_LETTER_KEY, DEFAULT_LETTER_TEXT, getLetterText }
+  { localStorage, state, PRIVATE_LETTER_KEY, DEFAULT_LETTER_TEXT }
 );
 const savePrivateLetter = vm.runInNewContext(
   "(" + extract("  function savePrivateLetter(", "\n  function openLetterEditor(") + ")",
-  { localStorage, state, PRIVATE_LETTER_KEY, DEFAULT_LETTER_TEXT }
+  { localStorage, state, PRIVATE_LETTER_KEY, DEFAULT_LETTER_TEXT, getLetterText }
 );
 
 const defaultText = getLetterText();
