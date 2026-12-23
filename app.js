@@ -290,6 +290,21 @@
     }
     return clean;
   }
+  function isValidSaveSnapshot(s){
+    if(!s||typeof s!=="object"||Array.isArray(s)||s.schemaVersion>1)return false;
+    const hasKnownField=["plots","leaves","cat","catName","letterOpened"].some(k=>Object.prototype.hasOwnProperty.call(s,k));
+    if(!hasKnownField)return false;
+    if(s.savedAt!==undefined&&(!Number.isFinite(s.savedAt)||s.savedAt<=0))return false;
+    return true;
+  }
+  function chooseNewestSave(indexedSave,fallbackSave){
+    const indexedValid=isValidSaveSnapshot(indexedSave),fallbackValid=isValidSaveSnapshot(fallbackSave);
+    if(!indexedValid)return fallbackValid?fallbackSave:null;
+    if(!fallbackValid)return indexedSave;
+    const indexedTime=Number.isFinite(indexedSave.savedAt)?indexedSave.savedAt:0;
+    const fallbackTime=Number.isFinite(fallbackSave.savedAt)?fallbackSave.savedAt:0;
+    return fallbackTime>indexedTime?fallbackSave:indexedSave;
+  }
   function applySave(s){
     if(!s||typeof s!=="object"||Array.isArray(s)||s.schemaVersion>1)return false;
     const hasKnownField=["plots","leaves","cat","catName","letterOpened"].some(k=>Object.prototype.hasOwnProperty.call(s,k));
@@ -325,7 +340,7 @@
     return saveQueue;
   }
   async function load(){
-    let indexedSave=null;
+    let indexedSave=null,fallbackSave=null;
     try{
       const db=await openSaveDB();
       if(db)indexedSave=await new Promise((resolve,reject)=>{
@@ -333,17 +348,18 @@
         request.onsuccess=()=>resolve(request.result||null);
         request.onerror=()=>reject(request.error||new Error("Kayıt okunamadı"));
       });
-    }catch(error){console.warn("IndexedDB okunamadı; eski kayıt deneniyor.",error)}
-    if(indexedSave&&applySave(indexedSave))return;
+    }catch(error){console.warn("IndexedDB okunamadı; yerel yedek deneniyor.",error)}
+    try{fallbackSave=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}
+    catch(error){console.warn("Yerel yedek okunamadı.",error)}
+    const selectedSave=chooseNewestSave(indexedSave,fallbackSave);
+    if(!selectedSave||!applySave(selectedSave))return;
+    const recoveredSnapshot=saveSnapshot();
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(recoveredSnapshot))}
+    catch(error){console.warn("Yerel yedek güncellenemedi; mevcut kopya korunuyor.",error)}
     try{
-      const legacy=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
-      if(legacy&&applySave(legacy)){
-        try{
-          const db=await openSaveDB();
-          if(db)await writeSave(db,saveSnapshot());
-        }catch(error){console.warn("Kayıt taşınamadı; localStorage kaydı korunuyor.",error)}
-      }
-    }catch(error){console.warn("Kayıt verisi okunamadı.",error)}
+      const db=await openSaveDB();
+      if(db)await writeSave(db,recoveredSnapshot);
+    }catch(error){console.warn("Kayıt eşitlenemedi; seçilen yerel kopya korunuyor.",error)}
   }
   let pointer=null;
   canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};$("hint").classList.add("hide")});
