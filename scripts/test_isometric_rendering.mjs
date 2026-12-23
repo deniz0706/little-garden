@@ -30,7 +30,7 @@ assert.deepEqual(sorted.map(item => item.id), [
   "left", "same-cell-early", "same-cell-late", "right", "cat"
 ], "Render order must be deterministic: depth, then X, then explicit tie-break order.");
 
-const iso = vm.runInNewContext(`(${extract("iso", "worldToScreen")})`, { TILE_W: 76, TILE_H: 38 });
+const isoMatch = source.match(/const iso=(\\([^;]+);/);\nassert.ok(isoMatch, "Missing isometric projection formula.");\nconst iso = vm.runInNewContext(isoMatch[1], { TILE_W: 76, TILE_H: 38 });
 const worldToScreen = vm.runInNewContext(`(${extract("worldToScreen", "screenToWorld")})`, {
   iso, canvas: { clientWidth: 390, clientHeight: 844 },
   state: { camera: { x: 23, y: -41, zoom: 1.35 } },
