@@ -8,6 +8,8 @@ const ids=new Set(manifest.assets.map(asset=>asset.id));
 for(const id of ["cat_idle","cat_walk","cat_sit","cat_sleep","cat_meow","cat_stretch","cat_leap","cat_pose_sit","cat_pose_sheet","cat_pose_variants","cottage"]){
   assert.ok(ids.has(id),`Manifestte ${id} sprite'ı bulunmalı.`);
 }
+assert.ok(app.includes('function house(x,y){if(drawWorldSprite("cottage",x,y,1,false))return;'),
+  "Ev çizimi yeni cottage sprite'ını kullanmalı.");
 const sources=readFileSync(new URL("./prepare_cat_sprites.py",import.meta.url),"utf8");
 for(const suffix of ["eaed85c1.png","475383de.png","a754406d.png","1dc5695d.png","2448133d.png","8566cb89.png","b9cba12d.png","8170fc2b.png"]){
   assert.ok(sources.includes(suffix),`Kaynak sheet ${suffix} üretim betiğinde kullanılmalı.`);
