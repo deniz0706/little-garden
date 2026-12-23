@@ -637,6 +637,23 @@
       "fps": 8
     },
     {
+      "id": "cat_pose_leap",
+      "src": "assets/cat/cat_pose_leap.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 1
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ]
+    },
+    {
       "id": "cat_pose_sit",
       "src": "assets/cat/cat_pose_sit.png",
       "frame": {
