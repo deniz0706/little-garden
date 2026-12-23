@@ -65,7 +65,7 @@ assert.ok(source.includes("open=isMeadowUnlocked()"), "The gate drawing must swi
 assert.ok(source.includes("if(isMeadowUnlocked())for(const [x,y] of MEADOW_PLOT_TILES)"), "Three new beds must be rendered after unlock.");
 assert.ok(source.includes("Çayır kapısı açıldı! Üç yeni ekim alanı seni bekliyor."), "The sixth discovery should provide clear unlock feedback.");
 assert.ok(source.includes("if(isMeadowPlotTile(x,y)&&!isMeadowUnlocked()&&!state.plots[k]&&!state.decorations.some"), "Locked tiles must be blocked while preserving legacy items already placed there.");
-assert.equal(source.split("||isPlantablePlotTile(x,y)").length - 1, 2, "Both initial placement and move destinations must reject all planting beds.");
+assert.equal((source.match(/!canPlaceDecorationAt\(x,y(?:,item)?\)/g)||[]).length, 2, "Both initial placement and move destinations must use the same shared placement validator.");
 assert.ok(!source.includes("meadowUnlocked:"), "Unlock state should be derived from discoveredFlowers, not duplicated in saves.");
 
 console.log("Altı tür keşfinde çayır kapısı, üç ekim yatağı ve eski kayıt uyumluluğu başarılı.");
