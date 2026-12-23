@@ -20,7 +20,7 @@ Implemented in `main`:
 - Six flower species with five procedural growth stages each; seed inventory/shop, timed growth, watering, harvest rewards and flower-discovery collection.
 - Four daily weather states, daily rain watering and local-time status/ambience.
 - Decoration inventory/shop, placement/removal and persistence.
-- Named roaming cat with procedural idle/sit/sleep drawing; petting feedback, flower visits and rainy-day shelter behavior.
+- Named roaming cat with procedural idle/sit/sleep drawing; petting feedback, flower visits, rainy-day shelter and sunny resting. Cat bed/yarn-toy interactions are being added without new art assets.
 - Mailbox letter reveal and reread flow, with cat-name personalization.
 - Runtime sprite loading and imported artwork are removed from the active gameplay build. The source art bundle is archived for the final visual phase; PWA install icons remain.
 - Automated regression tests for gameplay, growth, save sanitization, cat behavior, projection, touch gestures, procedural rendering and PWA validation.
@@ -60,7 +60,7 @@ A merged PR or green CI run is not proof of touch-device acceptance. Keep implem
 1. [x] First-run naming prompt; the player chooses the cat's name.
 2. [x] Cat is an autonomous world character, not an avatar or static decoration.
 3. [x] Roaming, sit/sleep and tap reactions are implemented with procedural rendering; decorative idle breathing/tail-motion polish is deferred.
-4. [~] Cat can approach a tapped location and visit planted flowers; butterfly, toy, bed and bowl interactions remain.
+4. [~] Cat can approach a tapped location, visit planted flowers and use a placed bed or yarn toy; butterfly and bowl interactions remain.
 5. [x] On sunny daylight the cat occasionally seeks a warm resting spot beside the cottage; rain shelter remains higher priority.
 6. [x] Persist location/behavior safely; restore to a valid garden position after reload.
 7. [x] No hunger, illness, death or punishment for not attending to the cat.

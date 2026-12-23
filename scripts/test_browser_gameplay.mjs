@@ -140,15 +140,54 @@ try {
 
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("4 yaprak"));
+
+  await page.evaluate(() => {
+    const key = "little-garden-save-v1";
+    const snapshot = JSON.parse(localStorage.getItem(key));
+    snapshot.leaves = 30;
+    snapshot.savedAt = Date.now() + 10000;
+    localStorage.setItem(key, JSON.stringify(snapshot));
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("30 yaprak"));
+
+  await page.locator("#decor-open").tap();
+  let bedRow = page.locator("#decor-list .seed-row").filter({ hasText: "Kedi yatağı" });
+  assert.match(await bedRow.textContent(), /12 🍃/, "Cat bed must cost 12 leaves.");
+  await bedRow.locator("button").nth(1).tap();
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("18 yaprak"));
+  bedRow = page.locator("#decor-list .seed-row").filter({ hasText: "Kedi yatağı" });
+  assert.match(await bedRow.textContent(), /1 adet/, "Buying the cat bed must add exactly one to inventory.");
+  await bedRow.locator("button").nth(0).tap();
+  await tapTile(8, 7);
+  await waitForToast("yerleştirildi");
+
+  await page.locator("#decor-open").tap();
+  let toyRow = page.locator("#decor-list .seed-row").filter({ hasText: "Yün top" });
+  assert.match(await toyRow.textContent(), /10 🍃/, "Yarn toy must cost 10 leaves.");
+  await toyRow.locator("button").nth(1).tap();
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("8 yaprak"));
+  toyRow = page.locator("#decor-list .seed-row").filter({ hasText: "Yün top" });
+  assert.match(await toyRow.textContent(), /1 adet/, "Buying the yarn toy must add exactly one to inventory.");
+  await toyRow.locator("button").nth(0).tap();
+  await tapTile(9, 7);
+  await waitForToast("yerleştirildi");
+
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("8 yaprak"));
   const saved = await readSavedState();
-  assert.equal(saved.leaves, 4, "First discovery reward must persist exactly.");
+  assert.equal(saved.leaves, 8, "Purchasing cat items must deduct exactly 22 leaves and persist.");
+
   assert.equal(saved.seedInventory[0], 1, "Seed balance must survive reload.");
-  assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }], "Moved decoration position must survive reload.");
+  assert.ok(saved.decorations.some(item => item.x === 4 && item.y === 3 && item.type === 0), "Moved decoration position must survive reload.");
   assert.equal(saved.decorInventory[0], 0, "Moving must not change decoration inventory.");
+  assert.equal(saved.decorInventory[4], 0, "Placed cat bed must leave no extra inventory item.");
+  assert.equal(saved.decorInventory[5], 0, "Placed yarn toy must leave no extra inventory item.");
+  assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 8, y: 7, type: 4 }, { x: 9, y: 7, type: 5 }], "Cat objects and moved decoration must persist after reload.");
   assert.equal(Object.keys(saved.plots).length, 0, "Harvested plot must remain empty after reload.");
   assert.deepEqual(pageErrors, [], "The browser must not emit uncaught page errors.");
 
-  console.log("Mobile browser touch, planting, watering, reload, elapsed growth, harvest, duplicate-tap protection and decoration move/restore passed.");
+  console.log("Mobile browser touch, planting, watering, reload, elapsed growth, harvest, duplicate-tap protection, decoration movement, cat-item purchases and placement/restore passed.");
 } finally {
   await context.close();
   await browser.close();

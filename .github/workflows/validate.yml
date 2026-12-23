@@ -44,6 +44,8 @@ jobs:
         run: node scripts/test_cat_rain_shelter.mjs
       - name: Kedinin güneşli dinlenme alanı tercihini test et
         run: node scripts/test_cat_sunny_preference.mjs
+      - name: Kedi yatağı ve yün top etkileşimlerini test et
+        run: node scripts/test_cat_companions.mjs
       - name: Prosedürel çizim ve görsel dosyasız oyun testini çalıştır
         run: node scripts/test_procedural_art.mjs
       - name: İzometrik kamera projeksiyonunu test et
