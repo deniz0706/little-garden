@@ -32,10 +32,12 @@ def source_image(zip_name, suffix):
             raise ValueError(f"{zip_name} içinde {suffix} eşleşmesi {len(matches)} adet.")
         return Image.open(io.BytesIO(archive.read(matches[0]))).convert("RGBA")
 
-def normalize_frame(frame):
+def normalize_frame(frame, allow_empty=False):
     alpha = frame.getchannel("A")
     bounds = alpha.getbbox()
     if not bounds:
+        if allow_empty:
+            return Image.new("RGBA", (CELL_W, CELL_H), (0, 0, 0, 0))
         raise ValueError("Boş sprite karesi bulundu.")
     sprite = frame.crop(bounds)
     if sprite.width > CELL_W or sprite.height > CELL_H:
@@ -46,14 +48,14 @@ def normalize_frame(frame):
     canvas.alpha_composite(sprite, (x, y))
     return canvas
 
-def normalize_sheet(image):
+def normalize_sheet(image, allow_empty=False):
     if image.size != (396, 223):
         raise ValueError(f"Beklenen 396x223 sprite sheet, gelen: {image.size}")
     output = Image.new("RGBA", (CELL_W * 3, CELL_H * 2), (0, 0, 0, 0))
     for row in range(2):
         for col in range(3):
             frame = image.crop((col * CELL_W, row * CELL_H, (col + 1) * CELL_W, (row + 1) * CELL_H))
-            output.alpha_composite(normalize_frame(frame), (col * CELL_W, row * CELL_H))
+            output.alpha_composite(normalize_frame(frame, allow_empty=allow_empty), (col * CELL_W, row * CELL_H))
     return output
 
 def save(image, path):
@@ -64,7 +66,7 @@ def save(image, path):
 def main():
     loaded = {key: source_image(*value) for key, value in SHEETS.items()}
     save(normalize_frame(loaded["pose"].crop((CELL_W, 0, 2 * CELL_W, 223))), CAT_OUT / "cat_idle.png")
-    save(normalize_sheet(loaded["variants"]), CAT_OUT / "cat_pose_variants.png")
+    save(normalize_sheet(loaded["variants"], allow_empty=True), CAT_OUT / "cat_pose_variants.png")
     save(normalize_sheet(loaded["walk"]), CAT_OUT / "cat_walk.png")
     save(normalize_sheet(loaded["idle"]), CAT_OUT / "cat_sit.png")
     save(normalize_sheet(loaded["sleep"]), CAT_OUT / "cat_sleep.png")
