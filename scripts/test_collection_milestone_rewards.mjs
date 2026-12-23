@@ -50,7 +50,7 @@ assert.equal(state.leaves, 30, "Sixth unique species grants +16 leaves.");
 assert.deepEqual(Array.from(state.claimedMilestones), ["first-bloom", "colorful-garden", "spring-keeper"]);
 
 const reconcileClaimedMilestones = vm.runInNewContext(
-  "(" + extract("  function reconcileClaimedMilestones(", "\\n  function awardCollectionMilestones(") + ")",
+  "(" + extract("  function reconcileClaimedMilestones(", "\n  function awardCollectionMilestones(") + ")",
   { COLLECTION_MILESTONES }
 );
 const FLOWERS = Array.from({ length: 6 }, () => ({}));
