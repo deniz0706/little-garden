@@ -19,6 +19,19 @@ const waterPlant = vm.runInNewContext(
   `(${extract("  function waterPlant(", "  function getGrowth(")})`,
   { Date: TestDate }
 );
+const state = { weather: "rainy", plots: {} };
+const waterRainPlants = vm.runInNewContext(
+  `(${extract("  function waterRainPlants(", "  function getGrowth(")})`,
+  { state, waterPlant, Date: TestDate }
+);
+const getLocalDayKey = vm.runInNewContext(
+  `(${extract("  function getLocalDayKey(", "  function weatherForDayKey(")})`,
+  {}
+);
+const weatherForDayKey = vm.runInNewContext(
+  `(${extract("  function weatherForDayKey(", "  function clock(")})`,
+  {}
+);
 const getGrowth = vm.runInNewContext(
   `(${extract("  function getGrowth(", "  let deferredInstallPrompt")})`,
   { Date: TestDate, FLOWERS: flowers }
@@ -70,9 +83,60 @@ assert.equal(waterPlant(handFirst), false, "Rain after manual watering must not 
 assert.equal(handFirst.wateredAt, handTimestamp, "Manual watering's original timestamp must remain unchanged.");
 
 
-assert.ok(source.includes("changed=waterPlant(plot)||changed"),
-  "Yağmur, manuel sulamayla aynı tek-seferlik kayıt işlevini kullanmalı.");
+assert.ok(source.includes("if(plot?.planted)changed=waterPlant(plot,at)||changed"),
+  "Yağmur, her mevcut ekili bitkiyi aynı tek-seferlik sulama korumasından geçirmeli.");
 assert.ok(source.includes("if(waterPlant(state.plots[k]))"),
   "Manuel sulama tek-seferlik kayıt işlevini kullanmalı.");
 
-console.log("Büyüme ve tek seferlik sulama testleri başarılı.");
+
+const rollbackPlant = { planted: true, type: 0, plantedAt: 2 * hour, wateredAt: 3 * hour };
+now = 1 * hour;
+assert.equal(getGrowth(rollbackPlant).progress, 0, "Clock rollback must clamp elapsed growth to zero, never negative.");
+assert.equal(getGrowth(rollbackPlant).ready, false);
+now = 4 * hour;
+assert.ok(Math.abs(getGrowth(rollbackPlant).progress - ((1 + 1 / 0.88) / 4)) < 1e-10,
+  "A future watering timestamp must be ignored until the local clock catches up.");
+const invalidPlant = { planted: true, type: 0, plantedAt: Number.NaN, wateredAt: Number.NaN };
+assert.equal(getGrowth(invalidPlant).progress, 0, "Invalid timestamps must safely restart the visible progress baseline without corrupting state.");
+now = 100 * hour;
+assert.equal(getGrowth({ planted: true, type: 0, plantedAt: 0, wateredAt: null }).progress, 1,
+  "Large forward clock jumps must clamp progress at full growth.");
+
+const localDate = { getFullYear: () => 2026, getMonth: () => 11, getDate: () => 24 };
+const sameLocalDateAfterClockShift = { getFullYear: () => 2026, getMonth: () => 11, getDate: () => 24 };
+assert.equal(getLocalDayKey(localDate), "2026-12-24");
+assert.equal(getLocalDayKey(localDate), getLocalDayKey(sameLocalDateAfterClockShift),
+  "DST/timezone hour changes inside the same local date must not create a new day key.");
+const stableWeather = weatherForDayKey("2026-12-24");
+assert.ok(["sunny", "cloudy", "rainy", "foggy"].includes(stableWeather));
+assert.equal(weatherForDayKey("2026-12-24"), stableWeather,
+  "Returning the clock to a previously visited local date must reproduce its weather.");
+assert.equal(weatherForDayKey("2026-12-25"), weatherForDayKey("2026-12-25"),
+  "Weather selection must be deterministic for each local day.");
+
+const rainState = {
+  weather: "rainy",
+  plots: { "6,10": { planted: true, type: 0, plantedAt: 0, wateredAt: null } }
+};
+const applyRain = vm.runInNewContext(
+  `(${extract("  function waterRainPlants(", "  function getGrowth(")})`,
+  { state: rainState, waterPlant, Date: TestDate }
+);
+now = hour;
+assert.equal(applyRain(), true, "Rain must water an exposed planted flower.");
+const rainAt = rainState.plots["6,10"].wateredAt;
+now = 2 * hour;
+assert.equal(applyRain(), false, "Repeated clock ticks/reloads must not stack rain watering.");
+assert.equal(rainState.plots["6,10"].wateredAt, rainAt);
+rainState.plots["7,10"] = { planted: true, type: 1, plantedAt: now, wateredAt: null };
+assert.equal(applyRain(), true, "A flower planted later on the same rainy day must still receive its one rain watering.");
+const laterRainAt = rainState.plots["7,10"].wateredAt;
+now = hour;
+assert.equal(applyRain(), false, "Clock rollback cannot grant the same crop another rain benefit.");
+assert.equal(rainState.plots["7,10"].wateredAt, laterRainAt);
+rainState.weather = "sunny";
+rainState.plots["8,10"] = { planted: true, type: 2, plantedAt: now, wateredAt: null };
+assert.equal(applyRain(), false, "Sunny weather must not water crops.");
+assert.ok(source.includes('window.addEventListener("pageshow",()=>{clock();draw()})'),
+  "BFCache/pageshow resume must recalculate local time and weather.");
+\nconsole.log("Büyüme, clock rollback/forward, deterministic weather, rain idempotence and resume tests passed.");
