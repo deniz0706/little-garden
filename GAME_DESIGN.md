@@ -141,7 +141,7 @@ Prototype currently includes a free starter pot, a bench, a lantern and stepping
 
 Mailbox sits near the cottage. Tapping it opens a short paper/letter reveal and allows rereading.
 
-Important content rule: the letter is a personal gift message. The actual wording has not yet been supplied in this specification. Do not invent it, put a fake placeholder in the final game or commit private text to the public repository. Keep a local/private content slot until the owner provides the final letter.
+Important content rule: the letter is a personal gift message. The actual owner-authored wording is not part of this public specification. A local-only editor stores the message in browser localStorage under a private key; it is deliberately excluded from game saves and JSON backups. The owner enters the final wording on the target device. Do not commit private text to the public repository. The `{kedi}` token is replaced with the chosen cat name.
 
 ## 11. Audio and interface
 
