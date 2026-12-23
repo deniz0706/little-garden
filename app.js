@@ -98,7 +98,7 @@
     if(drawWorldSprite(sprite,c.x,c.y,1,true))return;
     drawProceduralCat();
   }
-  const DECOR_ASSET_IDS=["decor_pot","decor_bench","decor_lantern","decor_stepping_stone"];
+  const DECOR_ASSET_IDS=["decor_pot","decor_bench","decor_lantern","ground_path"];
   function drawDecoration(item){
     if(drawWorldSprite(DECOR_ASSET_IDS[item.type]||"decor_pot",item.x,item.y,1,false))return;
     const p=worldToScreen(item.x,item.y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,15*z,5*z,"#637b5a44");ctx.font=(24*z)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(DECORATIONS[item.type].icon,p.x,p.y-9*z)
