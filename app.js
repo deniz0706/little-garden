@@ -419,10 +419,15 @@
         if(state.weather==="rainy"&&Math.hypot(c.x-8.1,c.y-6.25)<.65){
           c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;return;
         }
+        if(state.weather==="sunny"&&hour>=8&&hour<18&&Math.hypot(c.x-10.4,c.y-6.7)<.65){
+          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;return;
+        }
       }
       const planted=Object.entries(state.plots).filter(([,plot])=>plot?.planted);
       if(state.weather==="rainy"&&Math.random()<.6){
         c.targetX=8.1;c.targetY=6.25;
+      }else if(state.weather==="sunny"&&hour>=8&&hour<18&&Math.random()<.3){
+        c.targetX=10.4;c.targetY=6.7;
       }else if(planted.length&&Math.random()<.35){
         const [plotKey]=planted[Math.floor(Math.random()*planted.length)];
         const [x,y]=plotKey.split(",").map(Number);
