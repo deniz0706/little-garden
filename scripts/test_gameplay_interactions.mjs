@@ -11,7 +11,7 @@ class TestDate extends Date { static now() { return now; } }
 const FLOWERS = [{name:"Lale",hours:4},{name:"Papatya",hours:6},{name:"Lavanta",hours:8},{name:"Gül",hours:12},{name:"Şakayık",hours:18},{name:"Ortanca",hours:24}];
 const state = {tool:"hoe",plots:{},leaves:0,selectedSeed:0,seedInventory:[2,2,1,0,0,0],discoveredFlowers:[],claimedMilestones:[],weather:"sunny",decorations:[],decorInventory:[1,0,0,0],selectedDecor:0,cat:{x:7,y:7},catName:"Minik"};
 const COLLECTION_MILESTONES=[{id:"first-bloom",required:1,reward:2},{id:"colorful-garden",required:3,reward:8},{id:"spring-keeper",required:6,reward:16}];
-const awardCollectionMilestones=vm.runInNewContext("("+source.slice(source.indexOf("  function awardCollectionMilestones("),source.indexOf("\\n  function renderCollection(")).trim()+")",{state,COLLECTION_MILESTONES});
+const awardCollectionMilestones=vm.runInNewContext("("+source.slice(source.indexOf("  function awardCollectionMilestones("),source.indexOf("\n  function renderCollection(")).trim()+")",{state,COLLECTION_MILESTONES});
 const notices=[];
 let sounds=0,saves=0,countUpdates=0,collectionRenders=0,ready=false;
 const key=(x,y)=>x+","+y;
