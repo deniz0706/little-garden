@@ -124,12 +124,12 @@ try {
   assert.match(await page.locator("#leaf-count").textContent(), /4 yaprak/, "Repeated harvest taps must not duplicate rewards.");
 
   await page.locator('.tool[data-tool="decor"]').tap();
-  await tapTile(6, 10);
+  await tapTile(3, 3);
   await waitForToast("yerleştirildi");
   await page.locator('.tool[data-tool="move"]').tap();
-  await tapTile(6, 10);
+  await tapTile(3, 3);
   await waitForToast("Dekorasyon seçildi");
-  await tapTile(7, 10);
+  await tapTile(4, 3);
   await waitForToast("taşındı");
 
   await page.reload({ waitUntil: "networkidle" });
@@ -137,7 +137,7 @@ try {
   const saved = await readSavedState();
   assert.equal(saved.leaves, 4, "First discovery reward must persist exactly.");
   assert.equal(saved.seedInventory[0], 1, "Seed balance must survive reload.");
-  assert.deepEqual(saved.decorations, [{ x: 7, y: 10, type: 0 }], "Moved decoration position must survive reload.");
+  assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }], "Moved decoration position must survive reload.");
   assert.equal(saved.decorInventory[0], 0, "Moving must not change decoration inventory.");
   assert.equal(Object.keys(saved.plots).length, 0, "Harvested plot must remain empty after reload.");
   assert.deepEqual(pageErrors, [], "The browser must not emit uncaught page errors.");
