@@ -36,6 +36,7 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check cairosvg
           python scripts/build_pwa_icons.py
+          python scripts/prepare_cat_sprites.py
       - name: JavaScript sözdizimini denetle
         run: node --check app.js
       - name: Sprite dosyalarını ve kare ölçülerini doğrula
@@ -45,7 +46,7 @@ jobs:
       - name: GitHub Pages yapılandırması
         uses: actions/configure-pages@v5
       - name: Kaynak ZIP'i yayın paketinden çıkar
-        run: rm -f Little_Garden_WebP_Import_Bundle_v3.zip
+        run: rm -f Little_Garden_WebP_Import_Bundle_v3.zip cat_sprite_sheet-*.zip
       - name: Site dosyalarını hazırla
         uses: actions/upload-pages-artifact@v3
         with:
