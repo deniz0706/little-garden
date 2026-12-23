@@ -1,11 +1,11 @@
 # Little Garden Development Roadmap
 
-> Product objective: ship a small, polished, personal, installable cozy-garden game by the New Year. The first release is intentionally one compact, complete garden rather than a large unfinished world.
+> Product objective: ship a small, personal, installable cozy-garden gift by the New Year. Gameplay, progression, reliability and the personal letter/reveal experience come first. Final artwork is deliberately the last production phase; until then the game uses lightweight procedural Canvas drawings.
 
 ## 1. Product principles and non-negotiable constraints
 
 - **Game, not website:** full-screen, mobile-first, portrait-oriented app experience. PWA is the delivery technology, not the visual identity.
-- **Visual quality is a release gate:** the current geometric Canvas drawings are prototype placeholders only. No flat-vector/geometric placeholder scene may ship as final art.
+- **Visual work is postponed, not cancelled:** keep the current procedural Canvas art intentionally simple while building and validating the complete game. Do not spend time integrating or polishing the art pack until gameplay and the gift experience are complete.
 - **One coherent art direction:** 2D isometric, painterly, natural spring palette, soft upper-left lighting, organic silhouettes and consistent scale.
 - **Small but complete:** one medium Home Garden, six flower species, one cat, a meaningful care/collection/decor loop and a personal letter.
 - **Gentle play:** no plant death, hunger, illness, punitive streaks, forced daily chores or grind.
@@ -22,7 +22,7 @@ Implemented in `main`:
 - Decoration inventory/shop, placement/removal and persistence.
 - Named roaming cat with idle, walk, sit, sleep, meow, stretch and leap sprite states; petting feedback, flower visits and rainy-day shelter behavior.
 - Mailbox letter reveal and reread flow, with cat-name personalization.
-- Selected painterly ground, environment, structure and decor sprites, plus generated cat atlases and cottage art; service-worker precaching and PWA install assets.
+- Runtime sprite loading and imported artwork are removed from the active gameplay build. The source art bundle is archived for the final visual phase; PWA install icons remain.
 - Automated regression tests for gameplay, growth, save sanitization, cat behavior, projection, atlas rendering and PWA validation.
 
 Still not release-approved:
