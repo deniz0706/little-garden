@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 const manifest=JSON.parse(readFileSync(new URL("../assets/asset-manifest.json",import.meta.url),"utf8"));
 const ids=new Set(manifest.assets.map(asset=>asset.id));
+for(let i=1;i<=6;i++){
+  const path=new URL(`../assets/cat/cat_variant_${String(i).padStart(2,"0")}.png`,import.meta.url);
+  assert.ok(existsSync(path),`Kedi varyantı ${i} dosyası üretilmeli.`);
+  const png=readFileSync(path);
+  assert.equal(png.readUInt32BE(16),132,`Kedi varyantı ${i} genişliği 132 olmalı.`);
+  assert.equal(png.readUInt32BE(20),111,`Kedi varyantı ${i} yüksekliği 111 olmalı.`);
+}
 for(const id of ["cat_idle","cat_walk","cat_sit","cat_sleep","cat_meow","cat_stretch","cat_leap","cat_pose_sit","cat_variant_01","cat_variant_02","cat_variant_03","cat_variant_04","cat_variant_05","cat_variant_06","cottage"]){
   assert.ok(ids.has(id),`Manifestte ${id} sprite'ı bulunmalı.`);
 }
