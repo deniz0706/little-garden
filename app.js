@@ -235,10 +235,13 @@
   function isCatWalkableAt(x,y,targetX=x,targetY=y){
     if(!Number.isFinite(x)||!Number.isFinite(y))return false;
     const tileX=Math.round(x),tileY=Math.round(y),kind=classifyWorldTile(tileX,tileY);
-    if(kind==="out-of-bounds"||kind==="water"||kind==="structure"||kind==="reserved"||kind==="decoration")return false;
-    if(kind==="path"||kind==="open"||kind==="plantable-bed"||kind==="plot")return true;
-    const targetItem=state.decorations.find(item=>item.x===tileX&&item.y===tileY&&DECORATIONS[item.type]?.catAction);
-    return Boolean(targetItem&&Math.hypot(x-targetX,y-targetY)<.12);
+    if(kind==="out-of-bounds"||kind==="water"||kind==="reserved")return false;
+    if(kind==="structure")return tileX===8&&tileY===6&&Math.round(targetX)===8&&Math.round(targetY)===6;
+    if(kind==="decoration"){
+      const targetItem=state.decorations.find(item=>item.x===tileX&&item.y===tileY&&DECORATIONS[item.type]?.catAction);
+      return Boolean(targetItem&&Math.round(targetX)===tileX&&Math.round(targetY)===tileY);
+    }
+    return kind==="path"||kind==="open"||kind==="plantable-bed"||kind==="plot";
   }
   function updatePlotStatus(x,y){
     selectedPlotTile={x,y};
