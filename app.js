@@ -366,7 +366,26 @@
   document.querySelectorAll(".tool").forEach(button=>button.setAttribute("aria-pressed",String(button.classList.contains("active"))));
   updateSoundButton();$("sound-toggle").addEventListener("click",()=>{soundEnabled=!soundEnabled;localStorage.setItem("little-garden-sound",soundEnabled?"on":"off");updateSoundButton();if(soundEnabled)playSound("tap")});
   function clock(){const d=new Date(),hr=d.getHours();const dayKey=[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");if(localStorage.getItem("little-garden-weather-date")!==dayKey){state.weather=["sunny","cloudy","rainy","foggy"][Math.floor(Math.random()*4)];localStorage.setItem("little-garden-weather-date",dayKey);localStorage.setItem("little-garden-weather",state.weather)}else state.weather=localStorage.getItem("little-garden-weather")||"sunny";if(state.weather==="rainy"&&localStorage.getItem("little-garden-rain-watered-date")!==dayKey){let changed=false;for(const plot of Object.values(state.plots)){if(plot.planted)changed=waterPlant(plot)||changed;}localStorage.setItem("little-garden-rain-watered-date",dayKey);if(changed)save()}$("date-label").textContent=d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});$("time-label").textContent=hr<6?"İyi geceler":hr<12?"Günaydın":hr<18?"İyi günler":"İyi akşamlar";$("weather-label").textContent=state.weather==="sunny"?"Güneşli":state.weather==="cloudy"?"Bulutlu":state.weather==="rainy"?"Yağmurlu":"Sisli";$("weather-icon").textContent=state.weather==="sunny"?"☀":state.weather==="cloudy"?"☁":state.weather==="rainy"?"☂":"☁"}
-  function moveCat(){const c=state.cat,now=Date.now(),hour=new Date().getHours();if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(!c.moving&&now>=c.nextMoodAt){const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return}if(!c.targetX||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){c.targetX=4+Math.random()*9;c.targetY=2+Math.random()*10;c.moving=true}const dx=c.targetX-c.x,dy=c.targetY-c.y,dist=Math.hypot(dx,dy);if(dist>.08){const step=Math.min(dist,.018);c.x+=dx/dist*step;c.y+=dy/dist*step;c.moving=true}else{c.moving=false;c.nextMoodAt=now+5000+Math.random()*9000}c.phase+=c.moving?.03:.008}
+  function moveCat(){const c=state.cat,now=Date.now(),hour=new Date().getHours();if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(!c.moving&&now>=c.nextMoodAt){const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return}if(!c.targetX||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
+      if(c.moving){
+        const nearbyFlower=Object.entries(state.plots).find(([plotKey,plot])=>{
+          if(!plot?.planted)return false;
+          const [x,y]=plotKey.split(",").map(Number);
+          return Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-c.x,y-c.y)<.65;
+        });
+        if(nearbyFlower){
+          c.moving=false;c.mood="sit";c.moodUntil=now+5000;c.heartUntil=now+1800;c.nextMoodAt=now+6500;c.phase+=.008;return;
+        }
+      }
+      const planted=Object.entries(state.plots).filter(([,plot])=>plot?.planted);
+      if(planted.length&&Math.random()<.35){
+        const [plotKey]=planted[Math.floor(Math.random()*planted.length)];
+        const [x,y]=plotKey.split(",").map(Number);
+        c.targetX=Math.max(0,Math.min(MAP_W-1,x+.45));
+        c.targetY=Math.max(0,Math.min(MAP_H-1,y+.25));
+      }else{c.targetX=4+Math.random()*9;c.targetY=2+Math.random()*10}
+      c.moving=true
+    }const dx=c.targetX-c.x,dy=c.targetY-c.y,dist=Math.hypot(dx,dy);if(dist>.08){const step=Math.min(dist,.018);c.x+=dx/dist*step;c.y+=dy/dist*step;c.moving=true}else{c.moving=false;c.nextMoodAt=now+5000+Math.random()*9000}c.phase+=c.moving?.03:.008}
   function sanitizeBackupCat(cat){
     const clamp=(value,fallback)=>Number.isFinite(value)?Math.max(0,Math.min(MAP_W-1,value)):fallback;
     const x=clamp(cat.x,7.3),y=clamp(cat.y,7.2);
