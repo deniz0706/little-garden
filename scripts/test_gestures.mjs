@@ -19,7 +19,7 @@ const screenToWorld=vm.runInNewContext(
   `(${extract("  function screenToWorld(","  function cameraForPinch(")})`,context
 );
 const cameraForPinch=vm.runInNewContext(
-  `(${extract("  function cameraForPinch(","  function worldDepth(")})`,context
+  `(${extract("  function cameraForPinch(","  // All render depths use the ground-contact cell)})`,context
 );
 function project(x,y,camera){
   const p=context.iso(x,y);
