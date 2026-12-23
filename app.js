@@ -220,6 +220,7 @@
     if(x>=5&&x<=9&&y===9)return "path";
     if(x>=2&&x<=5&&y>=6&&y<=9)return "water";
     if(x>=6&&x<=10&&y>=4&&y<=6)return "structure";
+    if((x>=6&&x<=7&&y>=7&&y<=8)||(x===8&&y===7)||(x===8&&y===1))return "interaction-hotspot";
     if(RESERVED_DECOR_AREAS.some(([minX,maxX,minY,maxY])=>x>=minX&&x<=maxX&&y>=minY&&y<=maxY))return "structure";
     if(state.plots[key(x,y)])return "plot";
     if(state.decorations.some(item=>item.x===x&&item.y===y))return "decoration";
@@ -237,6 +238,7 @@
     const tileX=Math.round(x),tileY=Math.round(y),kind=classifyWorldTile(tileX,tileY);
     if(kind==="out-of-bounds"||kind==="water"||kind==="reserved")return false;
     if(kind==="structure")return tileX===8&&tileY===6&&Math.round(targetX)===8&&Math.round(targetY)===6;
+    if(kind==="interaction-hotspot")return (tileX===8&&tileY===7)||(tileX===8&&tileY===1&&isMeadowUnlocked());
     if(kind==="decoration"){
       const targetItem=state.decorations.find(item=>item.x===tileX&&item.y===tileY&&DECORATIONS[item.type]?.catAction);
       return Boolean(targetItem&&Math.round(targetX)===tileX&&Math.round(targetY)===tileY);
