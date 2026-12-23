@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 1,
+  isMobile: true,
+  hasTouch: true,
+  serviceWorkers: "block"
+});
+const page = await context.newPage();
+const pageErrors = [];
+page.on("pageerror", error => pageErrors.push(error.message));
+
+async function waitForToast(text) {
+  await page.waitForFunction(
+    expected => document.querySelector("#toast")?.textContent.includes(expected),
+    text,
+    { timeout: 5000 }
+  );
+}
+async function tapTile(x, y) {
+  const canvas = page.locator("#garden");
+  const box = await canvas.boundingBox();
+  assert.ok(box, "Garden canvas must be visible.");
+  const position = {
+    x: box.width / 2 + (x - y) * 38,
+    y: box.height * 0.43 + (x + y) * 19
+  };
+  assert.ok(position.x > 0 && position.x < box.width, "Tile X must be inside the canvas.");
+  assert.ok(position.y > 0 && position.y < box.height, "Tile Y must be inside the canvas.");
+  await canvas.tap({ position });
+}
+async function readSavedState() {
+  return page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("little-garden", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const snapshot = await new Promise((resolve, reject) => {
+      const tx = db.transaction("state", "readonly");
+      const request = tx.objectStore("state").get("current");
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return snapshot;
+  });
+}
+
+try {
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await page.waitForSelector("#garden");
+  await page.waitForFunction(() => document.querySelector("#plant-count")?.textContent.includes("0 çiçek"));
+
+  await page.locator('.tool[data-tool="hoe"]').tap();
+  await tapTile(8, 8);
+  await waitForToast("Toprak hazırlandı");
+
+  await page.locator('.tool[data-tool="seed"]').tap();
+  await tapTile(8, 8);
+  await waitForToast("ektin");
+
+  await page.locator('.tool[data-tool="water"]').tap();
+  await tapTile(8, 8);
+  await waitForToast("sulandı");
+
+  await page.waitForFunction(async () => {
+    const raw = localStorage.getItem("little-garden-save-v1");
+    if (!raw) return false;
+    const save = JSON.parse(raw);
+    return save.plots?.["8,8"]?.planted === true && save.seedInventory?.[0] === 1;
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("#plant-count")?.textContent.includes("1 çiçek"));
+
+  await page.evaluate(async () => {
+    const key = "little-garden-save-v1";
+    const snapshot = JSON.parse(localStorage.getItem(key));
+    snapshot.savedAt = Date.now() + 5000;
+    snapshot.plots["8,8"].plantedAt = Date.now() - 6 * 60 * 60 * 1000;
+    snapshot.plots["8,8"].wateredAt = null;
+    localStorage.setItem(key, JSON.stringify(snapshot));
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("little-garden", 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("state", "readwrite");
+      tx.objectStore("state").put(snapshot, "current");
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("#plant-count")?.textContent.includes("1 çiçek"));
+
+  await page.locator('.tool[data-tool="select"]').tap();
+  await tapTile(8, 8);
+  await waitForToast("keşfedildi");
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("4 yaprak"));
+  await tapTile(8, 8);
+  await tapTile(8, 8);
+  await page.waitForTimeout(250);
+  assert.match(await page.locator("#leaf-count").textContent(), /4 yaprak/, "Repeated harvest taps must not duplicate rewards.");
+
+  await page.locator('.tool[data-tool="decor"]').tap();
+  await tapTile(6, 10);
+  await waitForToast("yerleştirildi");
+  await page.locator('.tool[data-tool="move"]').tap();
+  await tapTile(6, 10);
+  await waitForToast("Dekorasyon seçildi");
+  await tapTile(7, 10);
+  await waitForToast("taşındı");
+
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("4 yaprak"));
+  const saved = await readSavedState();
+  assert.equal(saved.leaves, 4, "First discovery reward must persist exactly.");
+  assert.equal(saved.seedInventory[0], 1, "Seed balance must survive reload.");
+  assert.deepEqual(saved.decorations, [{ x: 7, y: 10, type: 0 }], "Moved decoration position must survive reload.");
+  assert.equal(saved.decorInventory[0], 0, "Moving must not change decoration inventory.");
+  assert.equal(Object.keys(saved.plots).length, 0, "Harvested plot must remain empty after reload.");
+  assert.deepEqual(pageErrors, [], "The browser must not emit uncaught page errors.");
+
+  console.log("Mobile browser touch, planting, watering, reload, elapsed growth, harvest, duplicate-tap protection and decoration move/restore passed.");
+} finally {
+  await context.close();
+  await browser.close();
+}
