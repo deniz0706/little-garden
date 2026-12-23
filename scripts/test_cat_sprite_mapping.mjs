@@ -5,9 +5,11 @@ import vm from "node:vm";
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 const manifest=JSON.parse(readFileSync(new URL("../assets/asset-manifest.json",import.meta.url),"utf8"));
 const ids=new Set(manifest.assets.map(asset=>asset.id));
-for(const id of ["cat_idle","cat_walk","cat_sit","cat_sleep","cat_meow","cat_stretch","cat_leap","cat_pose_sit","cat_pose_sheet","cat_pose_variants","cottage"]){
+for(const id of ["cat_idle","cat_walk","cat_sit","cat_sleep","cat_meow","cat_stretch","cat_leap","cat_pose_sit","cottage"]){
   assert.ok(ids.has(id),`Manifestte ${id} sprite'ı bulunmalı.`);
 }
+assert.ok(!ids.has("cat_pose_sheet")&&!ids.has("cat_pose_variants"),
+  "Kullanılmayan pose sheet atlasları manifestte tutulmamalı.");
 assert.ok(app.includes('function house(x,y){if(drawWorldSprite("cottage",x,y,1,false))return;'),
   "Ev çizimi yeni cottage sprite'ını kullanmalı.");
 const sources=readFileSync(new URL("./prepare_cat_sprites.py",import.meta.url),"utf8");
