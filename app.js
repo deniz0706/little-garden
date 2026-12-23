@@ -207,7 +207,7 @@
   function isMeadowPlotTile(x,y){return MEADOW_PLOT_TILES.some(([px,py])=>px===x&&py===y)}
   function isReservedDecorTile(x,y){if(isMeadowPlotTile(x,y))return !isMeadowUnlocked();return RESERVED_DECOR_AREAS.some(([minX,maxX,minY,maxY])=>x>=minX&&x<=maxX&&y>=minY&&y<=maxY)}
   function interact(x,y){const k=key(x,y);
-    if(isMeadowPlotTile(x,y)&&!isMeadowUnlocked()){notify("Çayır kapısı altı farklı çiçek türünü keşfedince açılacak. ♡");return}
+    if(isMeadowPlotTile(x,y)&&!isMeadowUnlocked()&&!state.plots[k]&&!state.decorations.some(d=>d.x===x&&d.y===y)){notify("Çayır kapısı altı farklı çiçek türünü keşfedince açılacak. ♡");return}
     if(state.tool==="move"){
       const pending=state.pendingDecorationMove;
       if(!pending){
