@@ -11,8 +11,12 @@ function extract(startMarker, endMarker) {
   return source.slice(start, end).trim();
 }
 
+const milestoneStart = source.indexOf("  const COLLECTION_MILESTONES=");
+const milestoneEnd = source.indexOf(";\n  const RESERVED_DECOR_AREAS=", milestoneStart);
+assert.notEqual(milestoneStart, -1, "Koleksiyon ödül tanımları bulunamadı.");
+assert.notEqual(milestoneEnd, -1, "Koleksiyon ödül tanımlarının sonu bulunamadı.");
 const COLLECTION_MILESTONES = vm.runInNewContext(
-  "(" + extract("  const COLLECTION_MILESTONES=", ";\n  const RESERVED_DECOR_AREAS=") + ")"
+  "(" + source.slice(milestoneStart + "  const COLLECTION_MILESTONES=".length, milestoneEnd) + ")"
 );
 assert.deepEqual(
   Array.from(COLLECTION_MILESTONES, item => [item.required, item.reward]),
