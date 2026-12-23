@@ -850,6 +850,57 @@
         38,
         94
       ]
+    },
+    {
+      "id": "garden_gate",
+      "src": "assets/structures/structure_01.webp",
+      "frame": {
+        "width": 582,
+        "height": 526,
+        "count": 1
+      },
+      "size": [
+        84,
+        76
+      ],
+      "anchor": [
+        42,
+        70
+      ]
+    },
+    {
+      "id": "garden_sign",
+      "src": "assets/structures/structure_05.webp",
+      "frame": {
+        "width": 291,
+        "height": 523,
+        "count": 1
+      },
+      "size": [
+        38,
+        68
+      ],
+      "anchor": [
+        19,
+        66
+      ]
+    },
+    {
+      "id": "birdhouse",
+      "src": "assets/decor/decor_birdhouse.webp",
+      "frame": {
+        "width": 519,
+        "height": 723,
+        "count": 1
+      },
+      "size": [
+        52,
+        72
+      ],
+      "anchor": [
+        26,
+        69
+      ]
     }
   ]
 }
