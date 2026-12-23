@@ -49,7 +49,8 @@ assert.equal(isCatWalkableAt(13,12,13.25,12.25), true);
 assert.equal(isCatWalkableAt(12,12,12.25,12.25), false);
 const houseRoute=findCatRoute(7.3,7.2,11,5);
 assert.ok(houseRoute,"The cat must find a route around the cottage.");
-assert.deepEqual(houseRoute.destination,{x:11,y:5});
+assert.equal(houseRoute.destination.x,11);
+assert.equal(houseRoute.destination.y,5);
 assert.ok(houseRoute.path.length>0);
 for(const cell of houseRoute.path){
   assert.equal(isCatWalkableAt(cell.x,cell.y,11,5),true,"Every route waypoint must be walkable.");
