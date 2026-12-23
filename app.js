@@ -344,7 +344,7 @@
       item.x=x;item.y=y;state.pendingDecorationMove=null;notify(DECORATIONS[item.type].name+" taşındı. ♡");playSound("place");save();draw();return;
     }
     if(state.tool==="decor"){if(state.decorInventory[state.selectedDecor]<1){notify("Bu dekorasyondan yok. Dükkândan alabilirsin.");openDecorShop();return}if(!canPlaceDecorationAt(x,y)){notify("Bu kare uygun değil. Açık ve boş bir bahçe karesi seç.");return}state.decorInventory[state.selectedDecor]--;state.decorations.push({x,y,type:state.selectedDecor});notify(DECORATIONS[state.selectedDecor].name+" yerleştirildi. ♡");playSound("place");renderDecorShop();save();draw();return}if(state.tool==="select"&&state.decorations.some(d=>d.x===x&&d.y===y)){const at=state.decorations.findIndex(d=>d.x===x&&d.y===y),item=state.decorations.splice(at,1)[0];state.decorInventory[item.type]++;notify("Dekorasyon kaldırıldı. Stoğuna döndü.");playSound("place");renderDecorShop();save();draw();return}if(state.tool==="select"&&state.plots[k]?.planted){if(!getGrowth(state.plots[k]).ready){notify("Bu çiçek henüz hasada hazır değil. Biraz daha büyümesine izin ver. ♡");return}const type=state.plots[k].type||0,name=FLOWERS[type].name,first=!state.discoveredFlowers.includes(type);if(isPlantablePlotTile(x,y))state.plots[k]={planted:false,tilled:true};else delete state.plots[k];state.leaves+=first?4:2;if(first)state.discoveredFlowers.push(type);const milestoneAwards=first?awardCollectionMilestones():[],milestoneBonus=milestoneAwards.reduce((sum,item)=>sum+item.reward,0);updateCounts();notify(first?name+" keşfedildi! +4 yaprak 🍃"+(milestoneBonus?" Koleksiyon ödülü: +"+milestoneBonus+" yaprak!":"")+(new Set(state.discoveredFlowers).size===6?" Çayır kapısı açıldı! Üç yeni ekim alanı seni bekliyor.":""):name+" toplandı! +2 yaprak 🍃");playSound("harvest");renderCollection();draw();save();return}if(state.tool==="select"&&state.plots[k]?.tilled&&!state.plots[k]?.planted){delete state.plots[k];notify("Boş toprak yatağı temizlendi. ♡");playSound("place");draw();save();return}if(state.tool==="hoe"){if(state.plots[k]?.planted){notify("Burada büyüyen bir çiçek var.");return}if(state.plots[k]?.tilled){notify("Bu yatak zaten hazır. Tohum ekebilir veya Seç ile temizleyebilirsin.");return}if(!isPlantablePlotTile(x,y)){notify("Burada ekim yatağı yok. Bahçedeki belirlenmiş toprak alanlarını kullan. ♡");return}state.plots[k]={planted:false,tilled:true};notify("Toprak hazırlandı. Tohumunu seçebilirsin. 🌱");playSound("place");}else if(state.tool==="seed"){const plot=state.plots[k];if(!plot?.tilled){notify("Önce toprak aracılığıyla burayı hazırla.");return}if(plot.planted){notify("Burada zaten bir çiçek var.");return}const type=state.selectedSeed||0;if((state.seedInventory[type]||0)<1){notify(FLOWERS[type].name+" tohumun kalmamış. Tohum dükkânına uğra.");openSeedShop();return}state.seedInventory[type]--;state.plots[k]={planted:true,type,plantedAt:Date.now(),wateredAt:state.weather==="rainy"?Date.now():null};notify(FLOWERS[type].name+" ektin! Kalan tohum: "+state.seedInventory[type]);playSound("plant");updateCounts();renderSeedShop()}else if(state.tool==="water"){if(state.plots[k]?.planted){if(waterPlant(state.plots[k])){notify("Çiçeğin sulandı. Bundan sonraki büyümesi biraz hızlanacak! 💧");playSound("water")}else notify("Bu çiçeğin sulama desteği zaten aktif. ♡")}else notify("Önce buraya bir tohum ek.");}else if(state.tool==="cat"){state.cat.targetX=x;state.cat.targetY=y;state.cat.moving=true;state.cat.mood="idle";state.cat.moodUntil=0;notify((state.catName||"Minik dostun")+" sana doğru geliyor. 🐾");playSound("tap")}else{notify("Buraya bir çiçek ekebilirsin.");if(state.tool==="select")return}save()}
-  function petCat(){const c=state.cat;c.pets=(c.pets||0)+1;c.heartUntil=Date.now()+1250;c.mood="meow";c.moodUntil=Date.now()+2200;const name=state.catName||"Minik dostun";const message=c.pets===1?name+" mutlu mutlu mırlıyor. ♡":c.pets%10===0?name+" sana bayılıyor! "+c.pets+" sevgi biriktirdiniz. 💗":c.pets%5===0?name+" başını eline sürtüyor. ♡ ("+c.pets+")":name+" mırlıyor. ♡ ("+c.pets+")";notify(message);playSound("cat");updateCounts();save();draw()}
+  function petCat(){const c=state.cat;c.pets=(c.pets||0)+1;const firstPurr=recordWorldDiscovery("first-purr",false);c.heartUntil=Date.now()+1250;c.mood="meow";c.moodUntil=Date.now()+2200;const name=state.catName||"Minik dostun";const message=firstPurr?name+" ile ilk mırlama anınız bahçe günlüğüne eklendi. ♡":c.pets%10===0?name+" sana bayılıyor! "+c.pets+" sevgi biriktirdiniz. 💗":c.pets%5===0?name+" başını eline sürtüyor. ♡ ("+c.pets+")":name+" mırlıyor. ♡ ("+c.pets+")";notify(message);playSound("cat");updateCounts();save();draw()}
   function updateCounts(){const plants=Object.values(state.plots).filter(p=>p.planted);$("plant-count").textContent=plants.length+" çiçek";$("leaf-count").textContent=state.leaves+" yaprak";$("cat-pets").textContent=(state.cat.pets||0)+" sevgi";const ready=plants.filter(p=>getGrowth(p).ready).length;if(ready) $("plant-count").title=ready+" çiçek hasada hazır"}
   const SAVE_KEY="little-garden-save-v1",DB_NAME="little-garden",DB_VERSION=2;
   let dbPromise=null,saveQueue=Promise.resolve();
@@ -563,23 +563,23 @@
   function moveCat(){const c=state.cat,now=Date.now(),hour=new Date().getHours();if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.mood==="sleep"&&c.moodUntil&&now>=c.moodUntil){c.mood="stretch";c.moodUntil=now+1600;c.moving=false;return}if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"||c.mood==="drink"||c.mood==="stretch"||c.mood==="meow"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(c.mood==="leap"&&c.heartUntil>now){c.moving=false;c.phase+=.03;return}if(!c.moving&&now>=c.nextMoodAt){const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return}if(!c.targetX||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
       if(c.moving){
         if(state.weather==="rainy"&&Math.hypot(c.x-8.1,c.y-6.25)<.65){
-          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;return;
+          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;recordWorldDiscovery("rain-shelter");return;
         }
         const nearbyCatItem=(state.decorations||[]).find(item=>DECORATIONS[item.type]?.catAction&&Math.hypot(c.x-item.x,c.y-item.y)<.65);
         if(nearbyCatItem){
           c.moving=false;
           if(DECORATIONS[nearbyCatItem.type].catAction==="sleep"){
-            c.mood="sleep";c.moodUntil=now+14000;c.nextMoodAt=now+16000;
+            c.mood="sleep";c.moodUntil=now+14000;c.nextMoodAt=now+16000;recordWorldDiscovery("bed-nap");
           }else if(DECORATIONS[nearbyCatItem.type].catAction==="drink"){
-            c.mood="drink";c.moodUntil=now+3200;c.nextMoodAt=now+4500;
+            c.mood="drink";c.moodUntil=now+3200;c.nextMoodAt=now+4500;recordWorldDiscovery("water-bowl");
           }else{
-            c.mood="leap";c.moodUntil=now+1100;c.heartUntil=now+1700;c.nextMoodAt=now+1800;
+            c.mood="leap";c.moodUntil=now+1100;c.heartUntil=now+1700;c.nextMoodAt=now+1800;recordWorldDiscovery("yarn-play");
           }
           c.phase+=.008;return;
         }
         const butterfly=hasButterflyVisitor()?butterflyPosition(now):null;
         if(butterfly&&Math.hypot(c.x-butterfly.x,c.y-butterfly.y)<.75){
-          c.moving=false;c.mood="leap";c.moodUntil=now+1100;c.heartUntil=now+1700;c.nextMoodAt=now+1800;c.phase+=.008;return;
+          c.moving=false;c.mood="leap";c.moodUntil=now+1100;c.heartUntil=now+1700;c.nextMoodAt=now+1800;c.phase+=.008;recordWorldDiscovery("butterfly-play");return;
         }
         const nearbyFlower=Object.entries(state.plots).find(([plotKey,plot])=>{
           if(!plot?.planted)return false;
@@ -587,7 +587,7 @@
           return Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-c.x,y-c.y)<.65;
         });
         if(nearbyFlower){
-          c.moving=false;c.mood="sit";c.moodUntil=now+5000;c.heartUntil=now+1800;c.nextMoodAt=now+6500;c.phase+=.008;return;
+          c.moving=false;c.mood="sit";c.moodUntil=now+5000;c.heartUntil=now+1800;c.nextMoodAt=now+6500;c.phase+=.008;recordWorldDiscovery("flower-visit");return;
         }
         if(state.weather==="sunny"&&hour>=8&&hour<18&&Math.hypot(c.x-10.4,c.y-6.7)<.65){
           c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;return;
@@ -729,6 +729,11 @@
     }
     return awarded;
   }
+  function recordWorldDiscovery(id,announce=true){
+    const discovery=WORLD_DISCOVERIES.find(item=>item.id===id);if(!discovery||!Array.isArray(state.worldDiscoveries)||state.worldDiscoveries.includes(id))return false;
+    state.worldDiscoveries.push(id);if(announce)notify("Bahçe günlüğüne yeni bir anı eklendi: "+discovery.title+" "+discovery.icon);
+    renderCollection();save();return true;
+  }
   function renderCollection(){
     const list=$("collection-list");if(!list)return;list.replaceChildren();
     FLOWERS.forEach((flower,i)=>{
@@ -739,6 +744,18 @@
       const detail=document.createElement("small");detail.textContent=found?flower.hours+" saatlik çiçek":"İlk hasadını bekliyor";
       info.append(name,detail);row.append(swatch,info);list.append(row);
     });
+    const discoveryList=$("world-discovery-list");
+    if(discoveryList){
+      discoveryList.replaceChildren();
+      WORLD_DISCOVERIES.forEach(item=>{
+        const found=state.worldDiscoveries.includes(item.id),row=document.createElement("div");row.className="milestone-row"+(found?" unlocked":"");
+        const marker=document.createElement("span");marker.className="milestone-marker";marker.textContent=found?item.icon:"·";
+        const info=document.createElement("div");info.className="milestone-info";
+        const title=document.createElement("strong");title.textContent=found?item.title:"Henüz keşfedilmedi";
+        const detail=document.createElement("small");detail.textContent=found?item.description:"Kedinin küçük anılarını bekliyor.";
+        info.append(title,detail);row.append(marker,info);discoveryList.append(row);
+      });
+    }
     const milestoneList=$("milestone-list");
     if(milestoneList){
       milestoneList.replaceChildren();
