@@ -513,74 +513,162 @@
     },
     {
       "id": "cat_idle",
-      "src": "assets/cat/cat_idle.webp",
+      "src": "assets/cat/cat_idle.png",
       "frame": {
-        "width": 300,
-        "height": 253,
-        "count": 6
+        "width": 132,
+        "height": 111,
+        "count": 1
       },
       "size": [
-        88,
-        74
+        104,
+        87.5
       ],
       "anchor": [
-        44,
-        70
-      ],
-      "fps": 2.2
+        52,
+        82.7
+      ]
     },
     {
       "id": "cat_walk",
-      "src": "assets/cat/cat_walk.webp",
+      "src": "assets/cat/cat_walk.png",
       "frame": {
-        "width": 300,
-        "height": 253,
+        "width": 132,
+        "height": 111,
         "count": 6
       },
       "size": [
-        88,
-        76
+        104,
+        87.5
       ],
       "anchor": [
-        44,
-        72
+        52,
+        82.7
       ],
       "fps": 8
     },
     {
       "id": "cat_sit",
-      "src": "assets/cat/cat_sit.webp",
+      "src": "assets/cat/cat_sit.png",
       "frame": {
-        "width": 300,
-        "height": 253,
-        "count": 1
-      },
-      "size": [
-        88,
-        72
-      ],
-      "anchor": [
-        44,
-        69
-      ]
-    },
-    {
-      "id": "cat_sleep",
-      "src": "assets/cat/cat_sleep.webp",
-      "frame": {
-        "width": 300,
-        "height": 253,
+        "width": 132,
+        "height": 111,
         "count": 6
       },
       "size": [
-        88,
-        52
+        104,
+        87.5
       ],
       "anchor": [
-        44,
-        49
+        52,
+        82.7
+      ],
+      "fps": 2.4
+    },
+    {
+      "id": "cat_sleep",
+      "src": "assets/cat/cat_sleep.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 6
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
       ],
       "fps": 1.2
+    },
+    {
+      "id": "cat_meow",
+      "src": "assets/cat/cat_meow.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 6
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ],
+      "fps": 4
+    },
+    {
+      "id": "cat_stretch",
+      "src": "assets/cat/cat_stretch.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 6
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ],
+      "fps": 3
+    },
+    {
+      "id": "cat_leap",
+      "src": "assets/cat/cat_leap.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 6
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ],
+      "fps": 8
+    },
+    {
+      "id": "cat_pose_sit",
+      "src": "assets/cat/cat_pose_sit.png",
+      "frame": {
+        "width": 132,
+        "height": 111,
+        "count": 1
+      },
+      "size": [
+        104,
+        87.5
+      ],
+      "anchor": [
+        52,
+        82.7
+      ]
+    },
+    {
+      "id": "cottage",
+      "src": "assets/structures/cottage.png",
+      "frame": {
+        "width": 260,
+        "height": 207,
+        "count": 1
+      },
+      "size": [
+        150,
+        119.4
+      ],
+      "anchor": [
+        75,
+        115.9
+      ]
     },
     {
       "id": "tree_oak",
