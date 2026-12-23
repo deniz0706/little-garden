@@ -44,18 +44,14 @@ jobs:
         run: |
           set -euo pipefail
           python main-source/scripts/build_pwa_icons.py
-          python main-source/scripts/prepare_cat_sprites.py
           python preview-source/scripts/build_pwa_icons.py
-          python preview-source/scripts/prepare_cat_sprites.py
 
           mkdir -p public
           cp -a main-source/. public/
-          rm -f public/Little_Garden_WebP_Import_Bundle_v3.zip public/cat_sprite_sheet-*.zip
 
           preview="public/previews/pr-${PR_NUMBER}"
           mkdir -p "$preview"
           cp -a preview-source/. "$preview/"
-          rm -f "$preview/Little_Garden_WebP_Import_Bundle_v3.zip" "$preview"/cat_sprite_sheet-*.zip
 
           # Preview service worker must not share a cache namespace with production.
           sed -i "s/little-garden-v[0-9]*/little-garden-preview-pr-${PR_NUMBER}-v1/" "$preview/sw.js"
