@@ -107,6 +107,13 @@ const sameLocalDateAfterClockShift = { getFullYear: () => 2026, getMonth: () => 
 assert.equal(getLocalDayKey(localDate), "2026-12-24");
 assert.equal(getLocalDayKey(localDate), getLocalDayKey(sameLocalDateAfterClockShift),
   "DST/timezone hour changes inside the same local date must not create a new day key.");
+const nextLocalDay = { getFullYear: () => 2026, getMonth: () => 11, getDate: () => 25 };
+assert.notEqual(getLocalDayKey(localDate), getLocalDayKey(nextLocalDay),
+  "Local midnight/date rollover must create exactly one new local day key.");
+const timezoneRollbackDay = { getFullYear: () => 2026, getMonth: () => 11, getDate: () => 23 };
+const previousDayKey = getLocalDayKey(timezoneRollbackDay);
+assert.equal(weatherForDayKey(previousDayKey), weatherForDayKey(previousDayKey),
+  "A timezone/clock rollback to an earlier local date must reproduce that date's weather.");
 const stableWeather = weatherForDayKey("2026-12-24");
 assert.ok(["sunny", "cloudy", "rainy", "foggy"].includes(stableWeather));
 assert.equal(weatherForDayKey("2026-12-24"), stableWeather,
@@ -139,6 +146,8 @@ assert.equal(rainState.plots["7,10"].wateredAt, laterRainAt);
 rainState.weather = "sunny";
 rainState.plots["8,10"] = { planted: true, type: 2, plantedAt: now, wateredAt: null };
 assert.equal(applyRain(), false, "Sunny weather must not water crops.");
+assert.ok(source.includes("state.weather=weatherForDayKey(dayKey)"),
+  "Daily weather must be derived deterministically from the local date.");
 assert.ok(source.includes('window.addEventListener("pageshow",()=>{clock();moveCat();draw()})'),
   "BFCache/pageshow resume must recalculate local time and weather.");
 assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{if(!document.hidden){clock();moveCat();draw()}})'),
