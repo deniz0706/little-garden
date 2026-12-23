@@ -132,7 +132,7 @@ async function runLoadRecoveryScenario({indexedSave,fallbackSave,writeFails=fals
   };
   const scenarioApplySave=vm.runInNewContext(
     `(${extract("  function applySave(","  function writeSave(")})`,
-    {state:scenarioState,FLOWERS,DECORATIONS,COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots}
+    {state:scenarioState,FLOWERS,DECORATIONS,COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots,reconcileClaimedMilestones}
   );
   const local={value:fallbackSave===null?null:JSON.stringify(fallbackSave)};
   const localStorage={
