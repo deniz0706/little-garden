@@ -91,8 +91,10 @@ assert.equal(state.seedInventory[0],0,"Negatif tohum stoğu sıfırlanmalı.");
 assert.equal(state.seedInventory[1],9999,"Tohum stoğu üst sınırı uygulanmalı.");
 assert.equal(state.decorInventory[0],0,"Negatif dekor stoğu sıfırlanmalı.");
 assert.equal(state.decorInventory[1],9999,"Dekor stoğu üst sınırı uygulanmalı.");
-assert.equal(applySave({schemaVersion:2,plots:{},leaves:0}),false,
-  "Desteklenmeyen yeni kayıt şeması reddedilmeli.");
+assert.equal(applySave({schemaVersion:2,plots:{},leaves:0}),true,
+  "Güncel schema v2 kayıtları kabul edilmeli.");
+assert.equal(applySave({schemaVersion:3,plots:{},leaves:0}),false,
+  "Desteklenmeyen daha yeni kayıt şeması reddedilmeli.");
 
 console.log("Kayıt temizleme, sınır doğrulama ve eski kayıt uyumluluğu testleri başarılı.");
 
