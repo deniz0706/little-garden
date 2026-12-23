@@ -685,11 +685,10 @@
     const count=new Set(state.discoveredFlowers).size,claimed=state.claimedMilestones||[];
     return COLLECTION_MILESTONES.map(item=>({id:item.id,title:item.title,description:item.description,required:item.required,reward:item.reward,progress:Math.min(count,item.required),unlocked:count>=item.required,claimed:claimed.includes(item.id)}));
   }
-  function reconcileClaimedMilestones(discovered,rawClaims){
+  function reconcileClaimedMilestones(discovered){
     const count=new Set(discovered).size;
-    const valid=Array.isArray(rawClaims)?rawClaims.filter(id=>COLLECTION_MILESTONES.some(item=>item.id===id)):[];
-    const reached=COLLECTION_MILESTONES.filter(item=>count>=item.required).map(item=>item.id);
-    return [...new Set([...valid,...reached])];
+    // Claims are derived from discovery progress so edited saves cannot replay or pre-claim rewards.
+    return COLLECTION_MILESTONES.filter(item=>count>=item.required).map(item=>item.id);
   }
   function awardCollectionMilestones(){
     const count=new Set(state.discoveredFlowers).size,awarded=[];
