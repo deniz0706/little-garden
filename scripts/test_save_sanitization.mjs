@@ -158,7 +158,7 @@ async function runLoadRecoveryScenario({indexedSave,fallbackSave,writeFails=fals
     }
   };
   const load=vm.runInNewContext(
-    `(${extract("  async function load(){","  let pointer=null;")})`,
+    `(${extract("  async function load(){","  canvas.addEventListener(\"pointerdown\"")})`,
     {
       openSaveDB:async()=>db,localStorage,SAVE_KEY:"little-garden-save",
       chooseNewestSave,isValidSaveSnapshot,applySave:scenarioApplySave,
