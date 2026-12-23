@@ -9,10 +9,12 @@ assert.notEqual(start,-1,"Kedi hareket işlevi bulunamadı.");
 assert.notEqual(end,-1,"Kedi hareket işlevinin sonu bulunamadı.");
 
 function createMoveCat(weather){
-  const state={weather,plots:{"7,7":{planted:true}},cat:{x:7.3,y:7.2,targetX:7.3,targetY:7.2,moving:false,phase:0}};
+  const state={weather,plots:{"7,7":{planted:true}},discoveredFlowers:[],decorations:[],cat:{x:7.3,y:7.2,targetX:7.3,targetY:7.2,moving:false,phase:0}};
+  const hasButterflyVisitor=vm.runInNewContext("("+source.slice(source.indexOf("  function hasButterflyVisitor("),source.indexOf("\\n  function butterflyPosition(")).trim()+")",{state});
+  const butterflyPosition=vm.runInNewContext("("+source.slice(source.indexOf("  function butterflyPosition("),source.indexOf("\\n  function drawButterfly(")).trim()+")");
   const fixedMath=Object.create(Math);fixedMath.random=()=>0;
   class TestDate extends Date {static now(){return 1000}}
-  const moveCat=vm.runInNewContext("("+source.slice(start,end).trim()+")",{state,MAP_W:18,MAP_H:18,Math:fixedMath,Date:TestDate});
+  const moveCat=vm.runInNewContext("("+source.slice(start,end).trim()+")",{state,MAP_W:18,MAP_H:18,Math:fixedMath,Date:TestDate,hasButterflyVisitor,butterflyPosition});
   return {state,moveCat};
 }
 
