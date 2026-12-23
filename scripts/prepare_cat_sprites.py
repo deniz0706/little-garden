@@ -64,7 +64,7 @@ def save(image, path):
 def main():
     loaded = {key: source_image(*value) for key, value in SHEETS.items()}
     save(normalize_frame(loaded["pose"].crop((CELL_W, 0, 2 * CELL_W, 223))), CAT_OUT / "cat_idle.png")
-    save(loaded["variants"], CAT_OUT / "cat_pose_variants.png")
+    save(normalize_sheet(loaded["variants"]), CAT_OUT / "cat_pose_variants.png")
     save(normalize_sheet(loaded["walk"]), CAT_OUT / "cat_walk.png")
     save(normalize_sheet(loaded["idle"]), CAT_OUT / "cat_sit.png")
     save(normalize_sheet(loaded["sleep"]), CAT_OUT / "cat_sleep.png")
