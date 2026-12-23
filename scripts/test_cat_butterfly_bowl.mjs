@@ -86,8 +86,8 @@ assert.equal(rainyBowl.state.cat.mood, "sit", "Yağmur sığınağı, aynı nokt
 const butterfly = createCat(null, "cloudy", [0, 1, 2]);
 const expectedButterfly = butterflyPosition(1000);
 butterfly.moveCat();
-assert.ok(Math.abs(butterfly.state.cat.targetX - expectedButterfly.x) < 0.0001, "Kedi kelebek ziyaret noktasını hedeflemeli.");
-assert.ok(Math.abs(butterfly.state.cat.targetY - expectedButterfly.y) < 0.0001);
+assert.ok(Math.abs(butterfly.state.cat.targetX - (expectedButterfly.x + .45)) < 0.0001, "Kedi ağacın içindeki kelebeğe değil, yanındaki açık alana yaklaşmalı.");
+assert.ok(Math.abs(butterfly.state.cat.targetY - (expectedButterfly.y + .35)) < 0.0001);
 butterfly.state.cat.x = butterfly.state.cat.targetX;
 butterfly.state.cat.y = butterfly.state.cat.targetY;
 butterfly.moveCat();
