@@ -4,11 +4,11 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const start = source.indexOf("  const RESERVED_DECOR_AREAS=");
-const end = source.indexOf(";\\n  // Artwork", start);
+const end = source.indexOf("// Artwork", start);
 assert.notEqual(start, -1, "Dekorasyon için ayrılmış alanlar bulunamadı.");
 assert.notEqual(end, -1, "Ayrılmış alan listesinin sonu bulunamadı.");
 const areas = vm.runInNewContext(
-  `(${source.slice(start + "  const RESERVED_DECOR_AREAS=".length, end)})`
+  `(${source.slice(start + "  const RESERVED_DECOR_AREAS=".length, end).replace(/;\\s*$/, "")})`
 );
 const functionStart = source.indexOf("  function isReservedDecorTile(");
 const functionEnd = source.indexOf("  function interact(", functionStart);
