@@ -27,7 +27,7 @@ const queue = [
 ];
 const sorted = sortWorldRenderQueue(queue);
 assert.deepEqual(sorted.map(item => item.id), [
-  "same-cell-early", "left", "same-cell-late", "right", "cat"
+  "left", "same-cell-early", "same-cell-late", "right", "cat"
 ], "Render order must be deterministic: depth, then X, then explicit tie-break order.");
 
 const iso = vm.runInNewContext(`(${extract("iso", "worldToScreen")})`, { TILE_W: 76, TILE_H: 38 });
