@@ -128,6 +128,8 @@ const rainAt = rainState.plots["6,10"].wateredAt;
 now = 2 * hour;
 assert.equal(applyRain(), false, "Repeated clock ticks/reloads must not stack rain watering.");
 assert.equal(rainState.plots["6,10"].wateredAt, rainAt);
+rainState.plots["6,10"] = JSON.parse(JSON.stringify(rainState.plots["6,10"]));
+assert.equal(applyRain(), false, "Restored watering timestamps must survive reload without a second rain benefit.");
 rainState.plots["7,10"] = { planted: true, type: 1, plantedAt: now, wateredAt: null };
 assert.equal(applyRain(), true, "A flower planted later on the same rainy day must still receive its one rain watering.");
 const laterRainAt = rainState.plots["7,10"].wateredAt;
@@ -139,6 +141,8 @@ rainState.plots["8,10"] = { planted: true, type: 2, plantedAt: now, wateredAt: n
 assert.equal(applyRain(), false, "Sunny weather must not water crops.");
 assert.ok(source.includes('window.addEventListener("pageshow",()=>{clock();moveCat();draw()})'),
   "BFCache/pageshow resume must recalculate local time and weather.");
+assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{if(!document.hidden){clock();moveCat();draw()}})'),
+  "Returning from a hidden tab must recalculate weather and cat behavior.");
 
 
 const localMidnightBefore = { getFullYear: () => 2026, getMonth: () => 11, getDate: () => 31 };
