@@ -2,7 +2,7 @@
 """Create visual QA previews for every original cat animation sheet."""
 from pathlib import Path
 from zipfile import ZipFile
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw\nimport importlib.util
 import io, json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,4 +65,26 @@ for name, (zip_name, suffix) in SHEETS.items():
         "suggested_old_grid": "3x2 overlay shown in preview; verify visually"
     })
 (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-print(json.dumps(report, indent=2))
+print(json.dumps(report, indent=2))\n
+# Build the exact production atlases and export animated previews. This lets us
+# inspect frame order, transparency, and baseline stability before any art changes.
+spec = importlib.util.spec_from_file_location("prepare_cat_sprites", ROOT / "scripts" / "prepare_cat_sprites.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+loaded = {key: module.source_image(*value) for key, value in module.SHEETS.items()}
+preview_dir = OUT / "animations"
+preview_dir.mkdir(exist_ok=True)
+for name in ("walk", "idle", "sleep", "meow", "stretch", "leap"):
+    atlas = module.normalize_grid(loaded[name])
+    frames = [
+        atlas.crop((col * module.CELL_W, row * module.CELL_H,
+                    (col + 1) * module.CELL_W, (row + 1) * module.CELL_H))
+        for row in range(2) for col in range(3)
+    ]
+    # A slower preview is intentionally used for human QA, not as game timing.
+    frames[0].save(preview_dir / f"{name}.gif", save_all=True,
+                   append_images=frames[1:], duration=220, loop=0, disposal=2,
+                   transparency=0)
+    atlas.save(preview_dir / f"{name}-atlas.png", optimize=True)
+print("Animated QA previews created for all six production animation atlases.")
+
