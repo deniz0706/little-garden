@@ -64,9 +64,10 @@ for(const [mood,moving,expected] of fallbackCases){
   assert.equal(calls[1],expected,` ${mood} durumunda doğru statik yedek kullanılmalı.`);
 }
 state.cat.mood="sit";state.cat.moving=false;state.cat.x=8.1;state.cat.y=6.25;state.weather="rainy";calls.length=0;
+let rainyCalls=0;
 const rainyFallbackCat=vm.runInNewContext("("+app.slice(start,end).trim()+")",{
   state,
-  drawWorldSprite:(id)=>{calls.push(id);return false;},
+  drawWorldSprite:(id)=>{calls.push(id);rainyCalls++;return rainyCalls===2;},
   drawProceduralCat:()=>{throw new Error("Yağmur sığınağı pozunun statik yedeği bulunmalı.");},
   Math
 });
