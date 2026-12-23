@@ -61,7 +61,7 @@ A merged PR or green CI run is not proof of touch-device acceptance. Keep implem
 2. [x] Cat is an autonomous world character, not an avatar or static decoration.
 3. [x] Roaming, sit/sleep and tap reactions are implemented with procedural rendering; decorative idle breathing/tail-motion polish is deferred.
 4. [~] Cat can approach a tapped location and visit planted flowers; butterfly, toy, bed and bowl interactions remain.
-5. Sunny-place and veranda preference remains to be implemented.
+5. [x] On sunny daylight the cat occasionally seeks a warm resting spot beside the cottage; rain shelter remains higher priority.
 6. [x] Persist location/behavior safely; restore to a valid garden position after reload.
 7. [x] No hunger, illness, death or punishment for not attending to the cat.
 **Acceptance:** cat remains visually consistent across states, never blocks core controls and behaves calmly rather than constantly wandering.
