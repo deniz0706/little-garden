@@ -103,8 +103,8 @@ assert.equal(applySave({
 }), true);
 assert.deepEqual(
   Array.from(saveState.decorInventory),
-  [1, 0, 0, 0, 0, 0],
-  "Eski dört yuvalı kayıtlar yeni kedi eşyalarını sıfırdan başlatmalı."
+  [1, 0, 0, 0, 0, 0, 0],
+  "Eski kayıtlar yeni kedi eşyalarını sıfırdan başlatmalı."
 );
 
 console.log("Kedi yatağı, yün topu, yağmur önceliği ve eski kayıt uyumluluğu başarılı.");
