@@ -113,3 +113,78 @@ assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,savedAt:300,plots:{},c
   "Geçersiz kedi adı içeren kayıt reddedilmeli.");
 
 console.log("İki depo arasında en yeni geçerli kayıt seçimi testleri başarılı.");
+
+
+async function runLoadRecoveryScenario({indexedSave,fallbackSave,writeFails=false}){
+  const scenarioState={
+    plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0},
+    catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,
+    discoveredFlowers:[],decorInventory:[1,0,0,0],decorations:[]
+  };
+  const scenarioApplySave=vm.runInNewContext(
+    `(${extract("  function applySave(","  function writeSave(")})`,
+    {state:scenarioState,FLOWERS,DECORATIONS,MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots}
+  );
+  const local={value:fallbackSave===null?null:JSON.stringify(fallbackSave)};
+  const localStorage={
+    getItem(){return local.value},
+    setItem(_key,value){local.value=value}
+  };
+  let indexedValue=indexedSave,writes=0;
+  const db={
+    transaction(_name,mode){
+      const tx={
+        error:null,
+        objectStore(){
+          return {
+            get(){
+              const request={};
+              queueMicrotask(()=>{request.result=indexedValue;request.onsuccess?.()});
+              return request;
+            },
+            put(value){
+              writes++;
+              if(writeFails){
+                queueMicrotask(()=>{tx.error=new Error("simulated IndexedDB write failure");tx.onerror?.()});
+              }else{
+                indexedValue=value;
+                queueMicrotask(()=>tx.oncomplete?.());
+              }
+            }
+          };
+        }
+      };
+      return tx;
+    }
+  };
+  const load=vm.runInNewContext(
+    `(${extract("  async function load(){","  let pointer=null;")})`,
+    {
+      openSaveDB:async()=>db,localStorage,SAVE_KEY:"little-garden-save",
+      chooseNewestSave,isValidSaveSnapshot,applySave:scenarioApplySave,
+      saveSnapshot:()=>({
+        schemaVersion:1,savedAt:Date.now(),plots:scenarioState.plots,
+        leaves:scenarioState.leaves,cat:scenarioState.cat,catName:scenarioState.catName,
+        letterOpened:scenarioState.letterOpened,seedInventory:scenarioState.seedInventory,
+        selectedSeed:scenarioState.selectedSeed,discoveredFlowers:scenarioState.discoveredFlowers,
+        decorInventory:scenarioState.decorInventory,decorations:scenarioState.decorations
+      }),
+      console:{warn(){}}
+    }
+  );
+  await load();
+  return {state:scenarioState,indexedValue,localValue:local.value,writes};
+}
+
+const recovered=await runLoadRecoveryScenario({indexedSave:oldIndexed,fallbackSave:newerFallback});
+assert.equal(recovered.state.leaves,25,"Yükleme eski IndexedDB yerine yeni localStorage kaydını uygulamalı.");
+assert.equal(recovered.indexedValue.leaves,25,"Kurtarılan kayıt IndexedDB ile eşitlenmeli.");
+assert.equal(JSON.parse(recovered.localValue).leaves,25,"Kurtarılan kayıt localStorage ile eşitlenmeli.");
+assert.equal(recovered.writes,1,"Kurtarma tek bir IndexedDB yazımı yapmalı.");
+
+const writeFailure=await runLoadRecoveryScenario({indexedSave:oldIndexed,fallbackSave:newerFallback,writeFails:true});
+assert.equal(writeFailure.state.leaves,25,"IndexedDB yazma hatası seçilen yeni kaydı değiştirmemeli.");
+assert.equal(JSON.parse(writeFailure.localValue).leaves,25,"IndexedDB yazma hatasında yeni localStorage kopyası korunmalı.");
+assert.equal(writeFailure.indexedValue.leaves,10,"Simüle edilen yazma hatasında eski IndexedDB kaydı değişmemeli.");
+
+console.log("Gerçek load() akışında kayıt kurtarma ve IndexedDB yazma hatası testleri başarılı.");
