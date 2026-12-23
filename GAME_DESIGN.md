@@ -33,7 +33,7 @@ Little Garden is a quiet, personal, cozy garden game gifted to the user's girlfr
 
 Camera: fixed 2D isometric angle, pan and zoom; no rotation in MVP. Logical ground tile target is 64x32 (2:1 diamond), with art rendered at higher resolution. Exact camera scale and tile dimensions are implementation values to tune after asset integration.
 
-Future areas should appear as part of the world and unlock through collection/discovery milestones. They are not available at first launch and are not bought with Yaprak.
+The existing garden gate opens after six unique flower discoveries and reveals a small meadow corner with three additional planting beds. This is a lightweight extension of the single Home Garden, not a separate large region; it is earned through collection, never bought with Yaprak.
 
 ## 4. Seasons, clock and weather
 

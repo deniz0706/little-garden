@@ -34,8 +34,11 @@ const FLOWERS = [
   { name: "Gül" }, { name: "Şakayık" }, { name: "Ortanca" }
 ];
 const isReservedDecorTile = (x, y) => x === 7 && y === 9;
+const MEADOW_PLOT_TILES=vm.runInNewContext("("+source.slice(source.indexOf("  const MEADOW_PLOT_TILES=")+ "  const MEADOW_PLOT_TILES=".length,source.indexOf(";\n  const RESERVED_DECOR_AREAS="))+")");
+const isMeadowUnlocked=vm.runInNewContext("("+source.slice(source.indexOf("  function isMeadowUnlocked("),source.indexOf("\n  function isMeadowPlotTile(")).trim()+")",{state});
+const isMeadowPlotTile=vm.runInNewContext("("+source.slice(source.indexOf("  function isMeadowPlotTile("),source.indexOf("\n  function isReservedDecorTile(")).trim()+")",{MEADOW_PLOT_TILES});
 const sandbox = {
-  state, DECORATIONS, FLOWERS, COLLECTION_MILESTONES, MAP_W: 15, MAP_H: 15,
+  state, DECORATIONS, FLOWERS, COLLECTION_MILESTONES, MEADOW_PLOT_TILES, isMeadowUnlocked, isMeadowPlotTile, MAP_W: 15, MAP_H: 15,
   key: (x, y) => String(x) + "," + String(y),
   isReservedDecorTile,
   notify: message => notices.push(message),

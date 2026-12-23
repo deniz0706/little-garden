@@ -14,11 +14,16 @@ const pageErrors = [];
 page.on("pageerror", error => pageErrors.push(error.message));
 
 async function waitForToast(text) {
-  await page.waitForFunction(
-    expected => document.querySelector("#toast")?.textContent.includes(expected),
-    text,
-    { timeout: 5000 }
-  );
+  try {
+    await page.waitForFunction(
+      expected => document.querySelector("#toast")?.textContent.includes(expected),
+      text,
+      { timeout: 5000 }
+    );
+  } catch (error) {
+    const actual = await page.locator("#toast").textContent();
+    throw new Error("Beklenen bildirim bulunamadı: " + text + ". Görülen: " + actual);
+  }
 }
 async function tapTile(x, y) {
   const canvas = page.locator("#garden");

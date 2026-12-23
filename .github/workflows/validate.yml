@@ -62,6 +62,8 @@ jobs:
         run: node scripts/test_collection_milestones.mjs
       - name: Koleksiyon kilometre taşı ödüllerini test et
         run: node scripts/test_collection_milestone_rewards.mjs
+      - name: Çayır kapısı ve yeni ekim alanlarını test et
+        run: node scripts/test_meadow_gate_unlock.mjs
       - name: Dekorasyon taşıma ve kayıt davranışını test et
         run: node scripts/test_decoration_move.mjs
       - name: Yedek kedi durumunu test et
