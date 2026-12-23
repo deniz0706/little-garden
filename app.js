@@ -559,7 +559,8 @@
     const dx=waypoint.x-c.x,dy=waypoint.y-c.y,dist=Math.hypot(dx,dy);
     if(dist>.08){
       const step=Math.min(dist,.018),nx=c.x+dx/dist*step,ny=c.y+dy/dist*step;
-      if(isCatWalkableAt(nx,ny,c.targetX,c.targetY)){c.x=nx;c.y=ny;c.moving=true}
+      const remainsInCurrentTile=Math.round(nx)===Math.round(c.x)&&Math.round(ny)===Math.round(c.y);
+      if(isCatWalkableAt(nx,ny,c.targetX,c.targetY)||remainsInCurrentTile){c.x=nx;c.y=ny;c.moving=true}
       else{
         const route=findCatRoute(c.x,c.y,c.targetX,c.targetY);
         if(route){
