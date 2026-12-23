@@ -48,6 +48,8 @@ jobs:
         run: node scripts/test_cat_rain_shelter.mjs
       - name: Kedinin güneşli dinlenme alanı tercihini test et
         run: node scripts/test_cat_sunny_preference.mjs
+      - name: Kedi anılarının tek seferlik keşif ve kayıt akışını test et
+        run: node scripts/test_cat_discoveries.mjs
       - name: Kedi yatağı ve yün top etkileşimlerini test et
         run: node scripts/test_cat_companions.mjs
       - name: Kelebek ziyaretini ve su kabı etkileşimini test et
