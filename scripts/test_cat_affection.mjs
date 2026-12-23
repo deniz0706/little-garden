@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+const start=source.indexOf("  function petCat(){");
+const end=source.indexOf("\n  function updateCounts()",start);
+assert.notEqual(start,-1,"Kedi sevme işlevi bulunamadı.");
+assert.notEqual(end,-1,"Kedi sevme işlevinin sonu bulunamadı.");
+const state={cat:{pets:0},catName:"Pofuduk"};
+const messages=[],sounds=[];
+let saves=0,draws=0,updates=0;
+const sandbox={state,Date:{now:()=>1000},notify:m=>messages.push(m),playSound:s=>sounds.push(s),updateCounts:()=>updates++,save:()=>saves++,draw:()=>draws++};
+const petCat=vm.runInNewContext("("+source.slice(start,end).trim()+")",sandbox);
+
+petCat();
+assert.equal(state.cat.pets,1);
+assert.equal(state.cat.mood,"sit");
+assert.equal(state.cat.heartUntil,2250);
+assert.match(messages.at(-1),/Pofuduk mutlu mutlu mırlıyor/);
+assert.equal(updates,1,"Sevgi sayacı anında yenilenmeli.");
+assert.equal(saves,1);
+assert.equal(draws,1);
+for(let i=0;i<4;i++)petCat();
+assert.match(messages.at(-1),/başını eline sürtüyor/,"Beşinci sevmede özel tepki verilmeli.");
+for(let i=0;i<5;i++)petCat();
+assert.match(messages.at(-1),/sana bayılıyor/,"Onuncu sevmede özel tepki verilmeli.");
+assert.equal(state.cat.pets,10);
+assert.equal(updates,10);
+assert.equal(saves,10);
+assert.ok(sounds.every(s=>s==="cat"));
+console.log("Kedi sevme, özel tepkiler ve sayaç güncelleme testleri başarılı.");
