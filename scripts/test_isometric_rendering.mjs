@@ -62,10 +62,13 @@ for (const [x, y] of [[1, 13], [6, 10], [8.1, 5.3], [13, 2]]) {
 
 // Hit-testing must choose the closest ground tile and resolve exact overlap ties consistently.
 const target = worldToScreen(6, 10);
-assert.deepEqual(nearestTile(target.x, target.y), { x: 6, y: 10 }, "A tile's ground anchor must hit that exact tile.");
+const exactHit = nearestTile(target.x, target.y);
+assert.equal(exactHit?.x, 6, "A tile's ground anchor must hit that exact tile (X).");
+assert.equal(exactHit?.y, 10, "A tile's ground anchor must hit that exact tile (Y).");
 const neighbor = worldToScreen(7, 10);
 const midpoint = { x: (target.x + neighbor.x) / 2, y: (target.y + neighbor.y) / 2 };
-assert.deepEqual(nearestTile(midpoint.x, midpoint.y), { x: 6, y: 10 },
-  "An exact overlap tie must resolve deterministically to the first tile in map scan order.");
+const tiedHit = nearestTile(midpoint.x, midpoint.y);
+assert.equal(tiedHit?.x, 6, "An exact overlap tie must resolve to the first tile in map scan order (X).");
+assert.equal(tiedHit?.y, 10, "An exact overlap tie must resolve to the first tile in map scan order (Y).");
 
 console.log("Isometric depth ordering, ground anchors, resized camera transforms and tile hit-testing passed.");
