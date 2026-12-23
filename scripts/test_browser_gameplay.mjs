@@ -186,7 +186,7 @@ try {
   assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 8, y: 7, type: 4 }, { x: 4, y: 4, type: 5 }], "Cat objects and moved decoration must persist after reload.");
   assert.equal(Object.keys(saved.plots).length, 0, "Harvested plot must remain empty after reload.");
 
-  const privateLetter = "Sevgilim,\\n\\nBu bahçedeki her çiçek sana küçük bir gülümseme getirsin. {kedi} de sana eşlik etsin.\\n\\nSeni seviyorum.";
+  const privateLetter = "Sevgilim,\n\nBu bahçedeki her çiçek sana küçük bir gülümseme getirsin. {kedi} de sana eşlik etsin.\n\nSeni seviyorum.";
   await page.locator("#letter-modal").evaluate(element => element.classList.remove("hidden"));
   await page.locator("#letter-edit").tap();
   await page.locator("#letter-editor-text").fill(privateLetter);
