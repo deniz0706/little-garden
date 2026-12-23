@@ -86,10 +86,17 @@ for name in ("walk", "idle", "sleep", "meow", "stretch", "leap"):
                     (col + 1) * module.CELL_W, (row + 1) * module.CELL_H))
         for row in range(2) for col in range(3)
     ]
+    # GIF palette transparency can create edge speckles. Composite previews
+    # onto a neutral solid background; production PNG atlases retain alpha.
+    preview_frames = []
+    for frame in frames:
+        background = Image.new("RGBA", frame.size, (238, 235, 228, 255))
+        background.alpha_composite(frame)
+        preview_frames.append(background.convert("RGB"))
     # A slower preview is intentionally used for human QA, not as game timing.
-    frames[0].save(preview_dir / f"{name}.gif", save_all=True,
-                   append_images=frames[1:], duration=220, loop=0, disposal=2,
-                   transparency=0)
+    preview_frames[0].save(preview_dir / f"{name}.gif", save_all=True,
+                           append_images=preview_frames[1:], duration=220, loop=0,
+                           disposal=2, optimize=False)
     atlas.save(preview_dir / f"{name}-atlas.png", optimize=True)
 print("Animated QA previews created for all six production animation atlases.")
 
