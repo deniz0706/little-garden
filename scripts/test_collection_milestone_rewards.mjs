@@ -50,7 +50,7 @@ assert.equal(state.leaves, 30, "Sixth unique species grants +16 leaves.");
 assert.deepEqual(Array.from(state.claimedMilestones), ["first-bloom", "colorful-garden", "spring-keeper"]);
 
 const FLOWERS = Array.from({ length: 6 }, () => ({}));
-const DECORATIONS = Array.from({ length: 6 }, () => ({}));
+const DECORATIONS = Array.from({ length: 7 }, () => ({}));
 const sanitizeBackupCat = cat => ({ ...cat });
 const validateBackup = vm.runInNewContext(
   "(" + extract("  function validateBackup(", "\n  async function exportBackup(") + ")",
@@ -69,7 +69,7 @@ const legacyBackup = {
 };
 const migrated = validateBackup(legacyBackup);
 assert.deepEqual(Array.from(migrated.claimedMilestones), ["first-bloom"], "Legacy backup should mark already-reached rewards as claimed.");
-assert.deepEqual(Array.from(migrated.decorInventory), [1, 0, 0, 0, 0, 0], "Legacy decoration inventory should remain compatible.");
+assert.deepEqual(Array.from(migrated.decorInventory), [1, 0, 0, 0, 0, 0, 0], "Legacy decoration inventory should remain compatible.");
 assert.equal(migrated.leaves, 9, "Legacy import must not receive retroactive rewards.");
 
 const currentBackup = validateBackup({

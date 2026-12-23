@@ -27,9 +27,12 @@ function createCat(itemType, weather = "cloudy", itemX = 9, itemY = 11) {
   const state = {
     weather,
     plots: {},
+    discoveredFlowers: [],
     decorations: [item],
     cat: { x: 7.3, y: 7.2, targetX: 7.3, targetY: 7.2, moving: false, phase: 0 }
   };
+  const hasButterflyVisitor=vm.runInNewContext("("+source.slice(source.indexOf("  function hasButterflyVisitor("),source.indexOf("\n  function butterflyPosition(")).trim()+")",{state});
+  const butterflyPosition=vm.runInNewContext("("+source.slice(source.indexOf("  function butterflyPosition("),source.indexOf("\n  function drawButterfly(")).trim()+")");
   const fixedMath = Object.create(Math);
   fixedMath.random = () => 0;
   class TestDate extends Date {
@@ -39,7 +42,7 @@ function createCat(itemType, weather = "cloudy", itemX = 9, itemY = 11) {
   }
   const moveCat = vm.runInNewContext(
     "(" + source.slice(moveStart, moveEnd).trim() + ")",
-    { state, DECORATIONS, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate }
+    { state, DECORATIONS, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition }
   );
   return { state, moveCat };
 }
@@ -103,8 +106,8 @@ assert.equal(applySave({
 }), true);
 assert.deepEqual(
   Array.from(saveState.decorInventory),
-  [1, 0, 0, 0, 0, 0],
-  "Eski dört yuvalı kayıtlar yeni kedi eşyalarını sıfırdan başlatmalı."
+  [1, 0, 0, 0, 0, 0, 0],
+  "Eski kayıtlar yeni kedi eşyalarını sıfırdan başlatmalı."
 );
 
 console.log("Kedi yatağı, yün topu, yağmur önceliği ve eski kayıt uyumluluğu başarılı.");

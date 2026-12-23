@@ -13,7 +13,7 @@ const extract = (startToken, endToken) => {
 
 const state = {
   tool: "decor", plots: {}, leaves: 17,
-  decorInventory: [1, 0, 0, 0, 0, 0], selectedDecor: 0,
+  decorInventory: [1, 0, 0, 0, 0, 0, 0], selectedDecor: 0,
   decorations: [], pendingDecorationMove: null,
   seedInventory: [2, 2, 1, 0, 0, 0], selectedSeed: 0,
   discoveredFlowers: [], claimedMilestones: [], cat: { x: 7, y: 7 }, catName: "Minik",
@@ -24,7 +24,7 @@ let saves = 0, draws = 0, sounds = 0, shopRenders = 0;
 const DECORATIONS = [
   { name: "Saksı" }, { name: "Ahşap bank" },
   { name: "Bahçe feneri" }, { name: "Basamak taşı" },
-  { name: "Kedi yatağı" }, { name: "Yün top" }
+  { name: "Kedi yatağı" }, { name: "Yün top" }, { name: "Su kabı" }
 ];
 const COLLECTION_MILESTONES = [
   { id: "first-bloom", required: 1 }, { id: "colorful-garden", required: 3 }, { id: "spring-keeper", required: 6 }

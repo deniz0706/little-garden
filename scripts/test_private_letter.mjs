@@ -66,7 +66,7 @@ assert.equal(Object.hasOwn(snapshot, "privateLetter"), false, "Private letter te
 assert.equal(Object.hasOwn(snapshot, "letterText"), false);
 
 const FLOWERS = Array.from({ length: 6 }, () => ({}));
-const DECORATIONS = Array.from({ length: 6 }, () => ({}));
+const DECORATIONS = Array.from({ length: 7 }, () => ({}));
 const COLLECTION_MILESTONES = [{ id: "first-bloom", required: 1 }, { id: "colorful-garden", required: 3 }, { id: "spring-keeper", required: 6 }];
 const validateBackup = vm.runInNewContext(
   "(" + extract("  function validateBackup(", "\n  async function exportBackup(") + ")",

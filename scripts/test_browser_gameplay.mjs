@@ -173,17 +173,29 @@ try {
   await tapTile(4, 4);
   await waitForToast("yerleştirildi");
 
+  await page.locator("#decor-open").tap();
+  let bowlRow = page.locator("#decor-list .seed-row").filter({ hasText: "Su kabı" });
+  assert.match(await bowlRow.textContent(), /8 🍃/, "Water bowl must cost 8 leaves.");
+  await bowlRow.locator("button").nth(1).tap();
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("0 yaprak"));
+  bowlRow = page.locator("#decor-list .seed-row").filter({ hasText: "Su kabı" });
+  assert.match(await bowlRow.textContent(), /1 adet/, "Buying the water bowl must add exactly one to inventory.");
+  await bowlRow.locator("button").nth(0).tap();
+  await tapTile(2, 2);
+  await waitForToast("yerleştirildi");
+
   await page.reload({ waitUntil: "networkidle" });
-  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("8 yaprak"));
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("0 yaprak"));
   const saved = await readSavedState();
-  assert.equal(saved.leaves, 8, "Purchasing cat items must deduct exactly 22 leaves and persist.");
+  assert.equal(saved.leaves, 0, "Purchasing the cat bed, yarn toy and water bowl must deduct exactly 30 leaves and persist.");
 
   assert.equal(saved.seedInventory[0], 1, "Seed balance must survive reload.");
   assert.ok(saved.decorations.some(item => item.x === 4 && item.y === 3 && item.type === 0), "Moved decoration position must survive reload.");
   assert.equal(saved.decorInventory[0], 0, "Moving must not change decoration inventory.");
   assert.equal(saved.decorInventory[4], 0, "Placed cat bed must leave no extra inventory item.");
   assert.equal(saved.decorInventory[5], 0, "Placed yarn toy must leave no extra inventory item.");
-  assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 8, y: 7, type: 4 }, { x: 4, y: 4, type: 5 }], "Cat objects and moved decoration must persist after reload.");
+  assert.equal(saved.decorInventory[6], 0, "Placed water bowl must leave no extra inventory item.");
+  assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 8, y: 7, type: 4 }, { x: 4, y: 4, type: 5 }, { x: 2, y: 2, type: 6 }], "Cat objects and moved decoration must persist after reload.");
   assert.equal(Object.keys(saved.plots).length, 0, "Harvested plot must remain empty after reload.");
 
   const privateLetter = "Sevgilim,\n\nBu bahçedeki her çiçek sana küçük bir gülümseme getirsin. {kedi} de sana eşlik etsin.\n\nSeni seviyorum.";
@@ -202,7 +214,7 @@ try {
   assert.equal(Object.hasOwn(savedAfterLetter, "privateLetter"), false, "Private letter must not enter the game save.");
   assert.deepEqual(pageErrors, [], "The browser must not emit uncaught page errors.");
 
-  console.log("Mobile browser touch, planting, watering, reload, elapsed growth, harvest, duplicate-tap protection, decoration movement, cat-item purchases, placement/restore and private local letter editing passed.");
+  console.log("Mobile browser touch, planting, watering, reload, elapsed growth, harvest, duplicate-tap protection, decoration movement, cat-item purchases, placement/restore, water-bowl inventory and private local letter editing passed.");
 } finally {
   await context.close();
   await browser.close();
