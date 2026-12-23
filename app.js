@@ -326,6 +326,11 @@
     }
     el.hidden=false;
   }
+  function recordWorldDiscovery(id,announce=true,persist=true){
+    const discovery=WORLD_DISCOVERIES.find(item=>item.id===id);if(!discovery||!Array.isArray(state.worldDiscoveries)||state.worldDiscoveries.includes(id))return false;
+    state.worldDiscoveries.push(id);if(announce)notify("Bahçe günlüğüne yeni bir anı eklendi: "+discovery.title+" "+discovery.icon);
+    renderCollection();if(persist)save();return true;
+  }
   function interact(x,y){const k=key(x,y);
     if(isMeadowPlotTile(x,y)&&!isMeadowUnlocked()&&!state.plots[k]&&!state.decorations.some(d=>d.x===x&&d.y===y)){notify("Çayır kapısı altı farklı çiçek türünü keşfedince açılacak. ♡");return}
     if(state.tool==="move"){
@@ -728,11 +733,6 @@
       }
     }
     return awarded;
-  }
-  function recordWorldDiscovery(id,announce=true,persist=true){
-    const discovery=WORLD_DISCOVERIES.find(item=>item.id===id);if(!discovery||!Array.isArray(state.worldDiscoveries)||state.worldDiscoveries.includes(id))return false;
-    state.worldDiscoveries.push(id);if(announce)notify("Bahçe günlüğüne yeni bir anı eklendi: "+discovery.title+" "+discovery.icon);
-    renderCollection();if(persist)save();return true;
   }
   function renderCollection(){
     const list=$("collection-list");if(!list)return;list.replaceChildren();
