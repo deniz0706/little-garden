@@ -10,11 +10,11 @@ function extract(startMarker,endMarker){
   return source.slice(start,end).trim();
 }
 const FLOWERS=Array.from({length:6},()=>({}));
-const DECORATIONS=Array.from({length:4},()=>({}));
+const DECORATIONS=Array.from({length:6},()=>({}));
 const state={
   plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0},
   catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,
-  discoveredFlowers:[],decorInventory:[1,0,0,0],decorations:[]
+  discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0],decorations:[]
 };
 const sanitizeBackupCat=vm.runInNewContext(
   `(${extract("  function sanitizeBackupCat(","  function validateBackup(")})`,
@@ -26,7 +26,7 @@ const sanitizeSavePlots=vm.runInNewContext(
 );
 const applySave=vm.runInNewContext(
   `(${extract("  function applySave(","  function writeSave(")})`,
-  {state,FLOWERS,DECORATIONS,MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots}
+  {state,FLOWERS,DECORATIONS,COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots}
 );
 
 const valid={
@@ -51,6 +51,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(state.plots)),{
 },"Geçerli tarla verileri ve büyüme zamanları aynen korunmalı.");
 assert.equal(state.leaves,42,"Yaprak bakiyesi tam sayıya çevrilmeli.");
 assert.equal(state.cat.pets,7,"Kedi etkileşim sayısı korunmalı.");
+assert.deepEqual(Array.from(state.claimedMilestones),["first-bloom"],"Eski kayıt, daha önce açılmış kilometre taşını ödülü yeniden vermeden claimed saymalı.");
 
 const corrupted={
   schemaVersion:1,
@@ -123,7 +124,7 @@ async function runLoadRecoveryScenario({indexedSave,fallbackSave,writeFails=fals
   };
   const scenarioApplySave=vm.runInNewContext(
     `(${extract("  function applySave(","  function writeSave(")})`,
-    {state:scenarioState,FLOWERS,DECORATIONS,MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots}
+    {state:scenarioState,FLOWERS,DECORATIONS,COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots}
   );
   const local={value:fallbackSave===null?null:JSON.stringify(fallbackSave)};
   const localStorage={
@@ -167,7 +168,7 @@ async function runLoadRecoveryScenario({indexedSave,fallbackSave,writeFails=fals
         schemaVersion:1,savedAt:Date.now(),plots:scenarioState.plots,
         leaves:scenarioState.leaves,cat:scenarioState.cat,catName:scenarioState.catName,
         letterOpened:scenarioState.letterOpened,seedInventory:scenarioState.seedInventory,
-        selectedSeed:scenarioState.selectedSeed,discoveredFlowers:scenarioState.discoveredFlowers,
+        selectedSeed:scenarioState.selectedSeed,discoveredFlowers:scenarioState.discoveredFlowers,claimedMilestones:scenarioState.claimedMilestones,
         decorInventory:scenarioState.decorInventory,decorations:scenarioState.decorations
       }),
       console:{warn(){}}
