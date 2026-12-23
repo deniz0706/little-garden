@@ -4,7 +4,7 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const start = source.indexOf("  const RESERVED_DECOR_AREAS=");
-const end = source.indexOf(";\n  const ASSET_MANIFEST", start);
+const end = source.indexOf(";\n  // Artwork", start);
 assert.notEqual(start, -1, "Dekorasyon için ayrılmış alanlar bulunamadı.");
 assert.notEqual(end, -1, "Ayrılmış alan listesinin sonu bulunamadı.");
 const areas = vm.runInNewContext(

@@ -18,11 +18,6 @@ jobs:
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
-      - name: Yüklenmiş görsel paketini aç
-        run: |
-          if [ -f Little_Garden_WebP_Import_Bundle_v3.zip ]; then
-            unzip -oq Little_Garden_WebP_Import_Bundle_v3.zip -d .
-          fi
       - name: Python ortamını hazırla
         uses: actions/setup-python@v5
         with:
@@ -31,16 +26,6 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check cairosvg
           python scripts/build_pwa_icons.py
-          python scripts/prepare_cat_sprites.py
-      - name: Kedi kaynak karelerini görsel denetim için hazırla
-        run: python scripts/inspect_cat_sources.py
-      - name: Kedi kaynak denetim çıktısını sakla
-        uses: actions/upload-artifact@v4
-        with:
-          name: cat-source-qa
-          path: cat-source-qa/
-          if-no-files-found: error
-          retention-days: 7
       - name: JavaScript sözdizimini denetle
         run: |
           node --check app.js
@@ -53,12 +38,12 @@ jobs:
         run: node scripts/test_mailbox_letter.mjs
       - name: Kedi sevgi tepkilerini test et
         run: node scripts/test_cat_affection.mjs
-      - name: Kedi sprite ve animasyon bağlantılarını test et
-        run: node scripts/test_cat_sprite_mapping.mjs
       - name: Kedinin ekili çiçekleri ziyaret etmesini test et
         run: node scripts/test_cat_garden_visits.mjs
       - name: Kedinin yağmurda kulübeye sığınmasını test et
         run: node scripts/test_cat_rain_shelter.mjs
+      - name: Prosedürel çizim ve görsel dosyasız oyun testini çalıştır
+        run: node scripts/test_procedural_art.mjs
       - name: İzometrik kamera projeksiyonunu test et
         run: node scripts/test_projection.mjs
       - name: Dokunmatik kaydırma ve pinch zoom test et
@@ -71,10 +56,6 @@ jobs:
         run: node scripts/test_save_sanitization.mjs
       - name: Azaltılmış hareket yenilemesini test et
         run: node scripts/test_reduced_motion.mjs
-      - name: Sprite atlas kırpmalarını test et
-        run: node scripts/test_sprite_atlas.mjs
-      - name: Sprite dosyalarını ve kare ölçülerini doğrula
-        run: node scripts/validate_sprite_assets.mjs
       - name: Manifest JSON kontrolü
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('PWA manifest geçerli')"
       - name: Gerekli uygulama dosyalarını kontrol et
@@ -90,8 +71,7 @@ jobs:
           test -s assets/icon-512.png
           test -s assets/icon-maskable-192.png
           test -s assets/icon-maskable-512.png
-          test -s assets/asset-manifest.json
-      - name: HTML, PWA ve sprite varlıklarını doğrula
+      - name: HTML ve PWA varlıklarını doğrula
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -110,34 +90,6 @@ jobs:
           for (const icon of manifest.icons || []) {
             const path = icon.src.replace(/^\.\//, '');
             if (!fs.existsSync(path)) throw new Error(`Manifest icon missing: ${path}`);
-          }
-          const assets = JSON.parse(fs.readFileSync('assets/asset-manifest.json', 'utf8'));
-          if (assets.schemaVersion !== 1 || !Array.isArray(assets.assets)) {
-            throw new Error('Sprite manifest şeması geçersiz');
-          }
-          const ids = new Set();
-          for (const asset of assets.assets) {
-            if (!asset || typeof asset.id !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/.test(asset.id) || ids.has(asset.id)) {
-              throw new Error(`Geçersiz veya yinelenen sprite ID: ${asset?.id}`);
-            }
-            ids.add(asset.id);
-            if (typeof asset.src !== 'string' || !asset.src.startsWith('assets/') || asset.src.includes('..') || !/\.(png|webp)$/i.test(asset.src)) {
-              throw new Error(`Güvenli olmayan sprite yolu: ${asset.src}`);
-            }
-            if (!fs.existsSync(asset.src)) throw new Error(`Sprite dosyası bulunamadı: ${asset.src}`);
-            const frame = asset.frame, size = asset.size, anchor = asset.anchor;
-            if (!frame || !Number.isInteger(frame.width) || frame.width < 1 || !Number.isInteger(frame.height) || frame.height < 1 || !Number.isInteger(frame.count) || frame.count < 1) {
-              throw new Error(`Sprite frame metadata geçersiz: ${asset.id}`);
-            }
-            if (!Array.isArray(size) || size.length !== 2 || !size.every(n => Number.isFinite(n) && n > 0)) {
-              throw new Error(`Sprite display size geçersiz: ${asset.id}`);
-            }
-            if (!Array.isArray(anchor) || anchor.length !== 2 || !anchor.every(Number.isFinite) || anchor[0] < 0 || anchor[0] > size[0] || anchor[1] < 0 || anchor[1] > size[1]) {
-              throw new Error(`Sprite ground anchor geçersiz: ${asset.id}`);
-            }
-            if (asset.fps !== undefined && (!Number.isFinite(asset.fps) || asset.fps < 0)) {
-              throw new Error(`Sprite FPS geçersiz: ${asset.id}`);
-            }
           }
           if (!html.includes('id="sound-toggle"')) throw new Error('Ses kontrolü HTML içinde bulunamadı');
           if (!html.includes('id="motion-toggle"') || !html.includes('aria-live="polite"')) throw new Error('Hareket kontrolü veya canlı durum bildirimi eksik');
@@ -159,11 +111,11 @@ jobs:
             throw new Error('Ses tercihi veya kapalı durum kontrolü eksik');
           }
           const sw = fs.readFileSync('sw.js', 'utf8');
-          if (!sw.includes('./assets/icon-maskable.svg') || !sw.includes('./assets/icon-192.png') || !sw.includes('./assets/icon-maskable-512.png') || !sw.includes('asset-manifest.json') || !sw.includes('cache.addAll(urls)')) {
+          if (!sw.includes('./assets/icon-maskable.svg') || !sw.includes('./assets/icon-192.png') || !sw.includes('./assets/icon-maskable-512.png') || !sw.includes('cache.addAll(APP_SHELL)')) {
             throw new Error('Service worker ikon veya dinamik sprite önbelleklemesini içermiyor');
           }
           for (const file of ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest']) {
             if (!sw.includes(file)) throw new Error(`Service worker önbelleğinde ${file} eksik`);
           }
-          console.log(`${assets.assets.length} sprite kaydı doğrulandı; uygulama kabuğu ve PWA referansları geçerli`);
+          console.log('PWA uygulama kabuğu ve referansları geçerli');
           NODE

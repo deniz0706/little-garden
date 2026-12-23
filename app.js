@@ -6,53 +6,7 @@
   const DECORATIONS=[{name:"Saksı",icon:"🪴",cost:0},{name:"Ahşap bank",icon:"🪑",cost:8},{name:"Bahçe feneri",icon:"🏮",cost:6},{name:"Basamak taşı",icon:"🪨",cost:3}];
   const FLOWERS=[{name:"Lale",color:"#e9a5aa",hours:4,cost:2},{name:"Papatya",color:"#fff1d4",hours:6,cost:3},{name:"Lavanta",color:"#aa92c4",hours:8,cost:4},{name:"Gül",color:"#d98591",hours:12,cost:5},{name:"Şakayık",color:"#edb3c1",hours:18,cost:7},{name:"Ortanca",color:"#91a9d4",hours:24,cost:8}];
   const RESERVED_DECOR_AREAS=[[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
-  const ASSET_MANIFEST="./assets/asset-manifest.json";
-  const spriteAssets=new Map();
-  const spriteImagePromises=new Map();
-  function loadSpriteImage(url){
-    if(!spriteImagePromises.has(url)){
-      spriteImagePromises.set(url,new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("Görsel yüklenemedi: "+url));image.src=url}));
-    }
-    return spriteImagePromises.get(url);
-  }
-  function validAssetRecord(asset){
-    if(!asset||typeof asset!=="object"||typeof asset.id!=="string"||! /^[a-z0-9][a-z0-9_-]*$/.test(asset.id))return false;
-    if(typeof asset.src!=="string"||!asset.src.startsWith("assets/")||asset.src.includes(".."))return false;
-    if(!asset.frame||!Number.isInteger(asset.frame.width)||asset.frame.width<1||!Number.isInteger(asset.frame.height)||asset.frame.height<1||!Number.isInteger(asset.frame.count)||asset.frame.count<1)return false;
-    const hasAtlasPosition=asset.frame.x!==undefined||asset.frame.y!==undefined;
-    if(hasAtlasPosition&&(!Number.isInteger(asset.frame.x)||asset.frame.x<0||!Number.isInteger(asset.frame.y)||asset.frame.y<0||asset.frame.count!==1))return false;
-    if(!Array.isArray(asset.size)||asset.size.length!==2||!asset.size.every(n=>Number.isFinite(n)&&n>0))return false;
-    if(!Array.isArray(asset.anchor)||asset.anchor.length!==2||!asset.anchor.every(Number.isFinite))return false;
-    if(asset.anchor[0]<0||asset.anchor[0]>asset.size[0]||asset.anchor[1]<0||asset.anchor[1]>asset.size[1])return false;
-    return asset.fps===undefined||(Number.isFinite(asset.fps)&&asset.fps>=0);
-  }
-  async function loadSpriteAssets(){
-    try{
-      const response=await fetch(ASSET_MANIFEST);
-      if(!response.ok)throw new Error("Asset manifest alınamadı: "+response.status);
-      const manifest=await response.json();
-      if(manifest.schemaVersion!==1||!Array.isArray(manifest.assets))throw new Error("Asset manifest şeması geçersiz.");
-      const ids=new Set();
-      await Promise.all(manifest.assets.map(async asset=>{
-        if(!validAssetRecord(asset)||ids.has(asset.id)){console.warn("Geçersiz veya yinelenen sprite kaydı:",asset?.id);return}
-        ids.add(asset.id);
-        try{
-          const url=new URL(asset.src,document.baseURI);
-          if(url.origin!==location.origin)throw new Error("Uzak görsel kaynağına izin verilmiyor.");
-          const image=await loadSpriteImage(url.href);
-          if(asset.frame.x!==undefined||asset.frame.y!==undefined){
-            const rect={x:asset.frame.x,y:asset.frame.y,width:asset.frame.width,height:asset.frame.height};
-            if(rect.x+rect.width>image.naturalWidth||rect.y+rect.height>image.naturalHeight)throw new Error("Atlas kırpma alanı görsel sınırlarını aşıyor: "+asset.id);
-            spriteAssets.set(asset.id,{...asset,image,columns:1,rect});
-          }else{
-            const columns=Math.floor(image.naturalWidth/asset.frame.width),rows=Math.floor(image.naturalHeight/asset.frame.height);
-            if(columns*rows<asset.frame.count)throw new Error("Sprite sheet kare sayısı görsel boyutunu aşıyor: "+asset.id);
-            spriteAssets.set(asset.id,{...asset,image,columns});
-          }
-        }catch(error){console.warn("Sprite atlandı; çizim yedeği kullanılacak.",error)}
-      }));
-    }catch(error){console.warn("Sprite sistemi başlatılamadı; prototip çizimleri kullanılacak.",error)}
-  }
+  // Artwork is intentionally procedural in this gameplay-first phase.
   const state={camera:{x:0,y:0,zoom:1},tool:"select",plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0,heartUntil:0},lastTime:Date.now(),weather:"sunny",catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,discoveredFlowers:[],decorInventory:[1,0,0,0],selectedDecor:0,decorations:[],plants:[],drag:null,toastTimer:0};
   const key=(x,y)=>x+","+y;
   const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
@@ -71,63 +25,38 @@
     const p=iso(anchor.x,anchor.y),w=canvas.clientWidth,h=canvas.clientHeight;
     return{x:midpoint.x-w/2-p.x*zoom,y:midpoint.y-h*.43-p.y*zoom,zoom};
   }
-  function drawWorldSprite(id,x,y,scale=1,animate=true){
-    const asset=spriteAssets.get(id);if(!asset)return false;
-    const z=state.camera.zoom*scale,p=worldToScreen(x,y),count=asset.frame.count;
-    const frame=count>1&&animate&&asset.fps>0?Math.floor(Date.now()/1000*asset.fps)%count:0;
-    const sx=(frame%asset.columns)*asset.frame.width,sy=Math.floor(frame/asset.columns)*asset.frame.height;
-    const width=asset.size[0]*z,height=asset.size[1]*z;
-    const rect=asset.rect||{x:sx,y:sy,width:asset.frame.width,height:asset.frame.height};
-    ctx.drawImage(asset.image,rect.x,rect.y,rect.width,rect.height,p.x-asset.anchor[0]*z,p.y-asset.anchor[1]*z,width,height);
-    return true;
-  }
-  function tile(x,y,color,assetId="ground_grass"){if(drawWorldSprite(assetId,x,y,1,false))return;const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*state.camera.zoom,TILE_H*state.camera.zoom,color,"#819b7040")}
+  function tile(x,y,color){const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*state.camera.zoom,TILE_H*state.camera.zoom,color,"#819b7040")}
   function drawProceduralFlower(x,y,type=0,scale=1,stage=4){const p=worldToScreen(x,y),z=state.camera.zoom,s=scale*z;ellipse(p.x,p.y+5*s,9*s,4*s,"#78936a66");const height=(5+stage*3)*s;ctx.strokeStyle="#66865d";ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(p.x,p.y+3*s);ctx.quadraticCurveTo(p.x-2*s,p.y-height*.55,p.x,p.y-height);ctx.stroke();ellipse(p.x-4*s,p.y-height*.4,4*s,2*s,"#85a876");ellipse(p.x+4*s,p.y-height*.65,4*s,2*s,"#85a876");const c=FLOWERS[type%FLOWERS.length].color;if(stage>=3){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ellipse(p.x+Math.cos(a)*5*s,p.y-height-2*s+Math.sin(a)*3*s,4*s,5*s,c)}ellipse(p.x,p.y-height-2*s,2.5*s,2.5*s,"#e7c66d")}else{ellipse(p.x,p.y-height,3*s,4*s,stage===0?"#b99b73":"#8eae79")}}
-  const FLOWER_ASSET_IDS=["tulip","daisy","lavender","rose","peony","hydrangea"];
-  function flower(x,y,type=0,scale=1,stage=4){
-    const id="flower_"+(FLOWER_ASSET_IDS[type]||"tulip")+"_stage_"+stage;
-    if(drawWorldSprite(id,x,y,scale,false))return;
-    drawProceduralFlower(x,y,type,scale,stage);
-  }
+  function flower(x,y,type=0,scale=1,stage=4){drawProceduralFlower(x,y,type,scale,stage)}
   function drawProceduralTree(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,17*z,7*z,"#657e5a55");ctx.fillStyle="#987b59";ctx.fillRect(p.x-3*z,p.y-35*z,6*z,39*z);ellipse(p.x,p.y-43*z,21*z,23*z,"#7d9b70");ellipse(p.x-12*z,p.y-37*z,13*z,15*z,"#91aa7f");ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#6f9167")}
-  function tree(x,y,variant="oak"){if(drawWorldSprite("tree_"+variant,x,y,1,false))return;drawProceduralTree(x,y)}
+  function tree(x,y){drawProceduralTree(x,y)}
   function drawProceduralHouse(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+8*z,51*z,15*z,"#637c5950");ctx.fillStyle="#e9dfc8";ctx.fillRect(p.x-39*z,p.y-65*z,78*z,68*z);ctx.fillStyle="#b77d68";ctx.beginPath();ctx.moveTo(p.x-48*z,p.y-64*z);ctx.lineTo(p.x,p.y-105*z);ctx.lineTo(p.x+48*z,p.y-64*z);ctx.closePath();ctx.fill();ctx.fillStyle="#8e6257";ctx.fillRect(p.x-8*z,p.y-34*z,17*z,37*z);ctx.fillStyle="#9db6a0";ctx.fillRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.fillRect(p.x+17*z,p.y-48*z,14*z,16*z);ctx.strokeStyle="#fff8e8";ctx.lineWidth=2*z;ctx.strokeRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.strokeRect(p.x+17*z,p.y-48*z,14*z,16*z)}
-  function house(x,y){if(drawWorldSprite("cottage",x,y,1,false))return;drawProceduralHouse(x,y)}
+  function house(x,y){drawProceduralHouse(x,y)}
   function drawProceduralPond(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y,51*z,25*z,"#9ab9ae");ellipse(p.x,p.y-2*z,44*z,19*z,"#8eb8b0");ctx.strokeStyle="#c4ddd0";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.ellipse(p.x+4*z,p.y-3*z,17*z,5*z,0,0,Math.PI*2);ctx.stroke()}
-  function pond(x,y){if(drawWorldSprite("pond",x,y,1,false))return;drawProceduralPond(x,y)}
-  function bridge(x,y){drawWorldSprite("bridge",x,y,1,false)}
-  function fern(x,y){drawWorldSprite("fern",x,y,1,false)}
-  function mushroomCluster(x,y){drawWorldSprite("mushroom_cluster",x,y,1,false)}
-  function gardenArch(x,y){drawWorldSprite("garden_arch",x,y,1,false)}
-  function gardenGate(x,y){drawWorldSprite("garden_gate",x,y,1,false)}
-  function gardenSign(x,y){drawWorldSprite("garden_sign",x,y,1,false)}
-  function birdhouse(x,y){drawWorldSprite("birdhouse",x,y,1,false)}
+  function pond(x,y){drawProceduralPond(x,y)}
+  function bridge(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,5,40,11,"#657e5a55");roundRect(-34,-9,68,15,4,"#9a795c");for(let i=-27;i<=27;i+=13){ctx.fillStyle="#c5a27d";ctx.fillRect(i,-9,8,15)}ctx.strokeStyle="#795f4b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-35,-12);ctx.quadraticCurveTo(0,-29,35,-12);ctx.stroke();ctx.restore()}
+  function fern(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,3,15,5,"#657e5a44");for(let i=0;i<5;i++){const a=-Math.PI/2+i*.42;ctx.strokeStyle="#66865d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.cos(a)*12,Math.sin(a)*13,Math.cos(a)*22,Math.sin(a)*24);ctx.stroke();for(let j=1;j<=3;j++){const px=Math.cos(a)*j*5,py=Math.sin(a)*j*6;ellipse(px-4,py,5,2,"#86a978");ellipse(px+4,py-2,5,2,"#6f9565")}}ctx.restore()}
+  function mushroomCluster(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,4,18,5,"#657e5a44");for(const [dx,dy,r,c] of [[-8,-7,7,"#c98278"],[5,-10,9,"#d69a83"],[13,-5,5,"#b77e72"]]){ctx.fillStyle="#f0e4cf";ctx.fillRect(dx-2,dy,4,10);ellipse(dx,dy,r,r*.55,c);ellipse(dx,dy-1,r*.5,1.5,"#f4d9bd")}ctx.restore()}
+  function gardenArch(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.strokeStyle="#9a795c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-28,4);ctx.lineTo(-28,-36);ctx.quadraticCurveTo(0,-70,28,-36);ctx.lineTo(28,4);ctx.stroke();for(let i=-1;i<=1;i++){ellipse(i*16,-48-Math.abs(i)*5,5,4,"#d99b9b")}ctx.restore()}
+  function gardenGate(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#9a795c";ctx.fillRect(-27,-31,5,34);ctx.fillRect(22,-31,5,34);ctx.fillRect(-27,-31,54,5);for(let i=-16;i<=16;i+=11)ctx.fillRect(i,-26,3,28);ctx.restore()}
+  function gardenSign(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#8a6d53";ctx.fillRect(-2,-24,4,27);roundRect(-18,-36,36,16,3,"#b88a65");ctx.fillStyle="#f7efdc";ctx.font="9px Georgia";ctx.textAlign="center";ctx.fillText("♡",0,-25);ctx.restore()}
+  function birdhouse(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,4,10,4,"#657e5a44");ctx.fillStyle="#9a795c";ctx.fillRect(-2,-28,4,30);ctx.fillStyle="#c58e70";ctx.fillRect(-10,-30,20,17);ctx.fillStyle="#8e6257";ctx.beginPath();ctx.moveTo(-13,-30);ctx.lineTo(0,-42);ctx.lineTo(13,-30);ctx.closePath();ctx.fill();ellipse(0,-23,3,3,"#654f43");ctx.restore()}
   function drawProceduralMailbox(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+4*z,13*z,5*z,"#667c5b55");ctx.fillStyle="#7f6652";ctx.fillRect(p.x-2*z,p.y-18*z,4*z,20*z);roundRect(p.x-10*z,p.y-30*z,20*z,14*z,3*z,"#b77e6d");ctx.fillStyle="#e7c9a9";ctx.fillRect(p.x-7*z,p.y-25*z,14*z,2*z);ctx.fillStyle="#f0dfc5";ctx.fillRect(p.x+4*z,p.y-34*z,2*z,9*z);ctx.fillStyle="#d8a56e";ctx.beginPath();ctx.moveTo(p.x+5*z,p.y-34*z);ctx.lineTo(p.x+12*z,p.y-30*z);ctx.lineTo(p.x+5*z,p.y-27*z);ctx.fill()}
-  function mailbox(x,y){if(drawWorldSprite("mailbox",x,y,1,false))return;drawProceduralMailbox(x,y)}
+  function mailbox(x,y){drawProceduralMailbox(x,y)}
   function drawProceduralCat(){const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom,sleep=c.mood==="sleep",sit=c.mood==="sit",bob=sleep?0:(sit?Math.sin(c.phase)*.25:Math.sin(c.phase*2)*.7),tail=Math.sin(c.phase*1.6)*5;ellipse(p.x,p.y+4*z,15*z,6*z,"#637b5a55");if(sleep){ellipse(p.x,p.y-5*z,17*z,9*z,"#f7f0dc");ellipse(p.x-10*z,p.y-10*z,7*z,7*z,"#f7f0dc")}else{ellipse(p.x,p.y-(sit?5:7)*z+bob*z,sit?14*z:13*z,sit?12*z:10*z,"#f7f0dc");ellipse(p.x-8*z,p.y-16*z,7*z,8*z,"#f7f0dc");ellipse(p.x+8*z,p.y-16*z,7*z,8*z,"#f7f0dc")}ctx.fillStyle="#e9b3ad";ctx.beginPath();ctx.moveTo(p.x-12*z,p.y-20*z);ctx.lineTo(p.x-9*z,p.y-30*z);ctx.lineTo(p.x-4*z,p.y-22*z);ctx.fill();ctx.beginPath();ctx.moveTo(p.x+4*z,p.y-22*z);ctx.lineTo(p.x+10*z,p.y-30*z);ctx.lineTo(p.x+13*z,p.y-19*z);ctx.fill();if(sleep){ctx.strokeStyle="#52644e";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x-6*z,p.y-15*z);ctx.quadraticCurveTo(p.x-4*z,p.y-12*z,p.x-2*z,p.y-15*z);ctx.moveTo(p.x+2*z,p.y-15*z);ctx.quadraticCurveTo(p.x+4*z,p.y-12*z,p.x+6*z,p.y-15*z);ctx.stroke();ctx.font=(10*z)+"px serif";ctx.fillStyle="#fff";ctx.fillText("z",p.x+17*z,p.y-29*z);ctx.fillText("z",p.x+23*z,p.y-37*z)}else{ellipse(p.x-4*z,p.y-17*z,1.2*z,1.8*z,"#52644e");ellipse(p.x+4*z,p.y-17*z,1.2*z,1.8*z,"#52644e")}ellipse(p.x,p.y-12*z,2*z,1.4*z,"#d99b9b");ctx.strokeStyle="#f7f0dc";ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(p.x+10*z,p.y-5*z);ctx.quadraticCurveTo(p.x+(23+tail)*z,p.y-20*z,p.x+(17+tail)*z,p.y-27*z);ctx.stroke();if(c.heartUntil>Date.now()){ctx.font=(16*z)+"px serif";ctx.textAlign="center";ctx.fillText("♥",p.x+15*z,p.y-39*z);ctx.fillText("♥",p.x-13*z,p.y-34*z)}}
-  function cat(){
-    const c=state.cat;
-    const shelterSit=c.mood==="sit"&&state.weather==="rainy"&&Math.hypot(c.x-8.1,c.y-6.25)<.65;
-    const sprite=c.mood==="sleep"?"cat_sleep":c.mood==="sit"?(shelterSit?"cat_pose_sit":"cat_sit"):c.mood==="meow"?"cat_meow":c.mood==="stretch"?"cat_stretch":c.mood==="leap"?"cat_leap":c.moving?"cat_walk":"cat_idle";
-    const fallback=shelterSit?"cat_pose_sit":c.mood==="sleep"?"cat_variant_04":c.mood==="sit"?"cat_variant_03":c.mood==="meow"?"cat_variant_06":c.mood==="stretch"?"cat_variant_05":c.mood==="leap"?"cat_pose_leap":c.moving?"cat_variant_02":"cat_variant_01";
-    if(drawWorldSprite(sprite,c.x,c.y,1,true))return;
-    if(drawWorldSprite(fallback,c.x,c.y,1,false))return;
-    drawProceduralCat();
-  }
-  const DECOR_ASSET_IDS=["decor_pot","decor_bench","decor_lantern","ground_path"];
+  function cat(){drawProceduralCat()}
+
   function drawDecoration(item){
-    if(drawWorldSprite(DECOR_ASSET_IDS[item.type]||"decor_pot",item.x,item.y,1,false))return;
     const p=worldToScreen(item.x,item.y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,15*z,5*z,"#637b5a44");ctx.font=(24*z)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(DECORATIONS[item.type].icon,p.x,p.y-9*z)
   }
   function drawPlotGround(x,y,planted){
-    if(drawWorldSprite(planted?"ground_planted":"ground_soil",x,y,.7,false))return;
     const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,planted?"#8ca879":"#987d60");
   }
   function draw(){if(!ctx||!canvas.width)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#dce9d7");bg.addColorStop(1,"#cbdcc3");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const edge=Math.min(x,y,MAP_W-1-x,MAP_H-1-y);tile(x,y,edge===0?"#a8bd91":((x*7+y*11)%9===0?"#a9c294":"#b6cba0"),edge===0?"ground_edge":"ground_grass")}
+    for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const edge=Math.min(x,y,MAP_W-1-x,MAP_H-1-y);tile(x,y,edge===0?"#a8bd91":((x*7+y*11)%9===0?"#a9c294":"#b6cba0"))}
     for(let i=0;i<MAP_W;i++){const p=worldToScreen(i,0);if(i%2===0)ellipse(p.x,p.y-15*state.camera.zoom,4*state.camera.zoom,3*state.camera.zoom,"#829d73")}
     pond(3.5,7.3);
-    for(let x=5;x<10;x++)tile(x,9,"#c8b99a","ground_path");
+    for(let x=5;x<10;x++)tile(x,9,"#c8b99a");
     // World props share one stable isometric depth queue. The anchor is the
     // ground-contact point, not the visual center of a tall sprite.
     const queue=[],enqueue=(x,y,order,render)=>queue.push({depth:x+y,secondary:x,order,render});
@@ -584,6 +513,6 @@
   $("seed-modal").addEventListener("click",e=>{if(e.target.id==="seed-modal")$("seed-modal").classList.add("hidden")});
   function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");const friend=state.catName||"minik dostun";$("letter-state").textContent="Sevgili bahçıvan,\\n\\nBu küçük bahçeyi güzelleştiren şey yalnızca çiçekler değil. Her gün ayırdığın küçücük zaman, toprağa verdiğin emek ve yanında dolaşan "+friend+" da burayı özel kılıyor.\\n\\nYeni yılın; huzur, güzel sürprizler ve filizlenen umutlarla dolsun. Ne zaman yorulursan bu bahçeye uğra. Burada acele etmek zorunda değilsin.\\n\\nSevgiyle,\\nLittle Garden ♡";state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
-  await load();await loadSpriteAssets();updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();clock()}});
+  await load();updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){draw();clock()}});
   if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();

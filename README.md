@@ -15,7 +15,7 @@ Little Garden is a small, personal cozy-garden game, built as a mobile-first ins
 - PWA manifest and service-worker offline app shell.
 - Platform-aware installation entry point: native browser prompt where available, Safari Add to Home Screen guidance on iOS.
 
-**Visual status:** current Canvas geometry and emoji props are functional placeholders. The final release still requires the hand-painted modular art pack and real-device visual acceptance. The private letter text also remains to be supplied and must not be committed to this public repository.
+**Visual status:** the active gameplay build intentionally uses procedural Canvas drawings and emoji props. All runtime sprite loading has been removed for the gameplay-first phase. The hand-painted art pack is postponed until gameplay, progression, persistence and the personal gift experience are complete. The original art source bundle is retained for that later phase and excluded from deployments. The private letter text must be supplied/configured locally and must not be committed to this public repository.
 
 ## Development
 

@@ -1,11 +1,11 @@
 # Little Garden Development Roadmap
 
-> Product objective: ship a small, polished, personal, installable cozy-garden game by the New Year. The first release is intentionally one compact, complete garden rather than a large unfinished world.
+> Product objective: ship a small, personal, installable cozy-garden gift by the New Year. Gameplay, progression, reliability and the personal letter/reveal experience come first. Final artwork is deliberately the last production phase; until then the game uses lightweight procedural Canvas drawings.
 
 ## 1. Product principles and non-negotiable constraints
 
 - **Game, not website:** full-screen, mobile-first, portrait-oriented app experience. PWA is the delivery technology, not the visual identity.
-- **Visual quality is a release gate:** the current geometric Canvas drawings are prototype placeholders only. No flat-vector/geometric placeholder scene may ship as final art.
+- **Visual work is postponed, not cancelled:** keep the current procedural Canvas art intentionally simple while building and validating the complete game. Do not spend time integrating or polishing the art pack until gameplay and the gift experience are complete.
 - **One coherent art direction:** 2D isometric, painterly, natural spring palette, soft upper-left lighting, organic silhouettes and consistent scale.
 - **Small but complete:** one medium Home Garden, six flower species, one cat, a meaningful care/collection/decor loop and a personal letter.
 - **Gentle play:** no plant death, hunger, illness, punitive streaks, forced daily chores or grind.
@@ -17,13 +17,13 @@
 
 Implemented in `main`:
 - IndexedDB persistence with legacy localStorage migration, serialized writes, validated JSON export/import and restore sanitization.
-- Six flower species with all 30 ordered growth-stage sprites mapped in the runtime manifest; seed inventory/shop, timed growth, watering, harvest rewards and flower-discovery collection.
+- Six flower species with five procedural growth stages each; seed inventory/shop, timed growth, watering, harvest rewards and flower-discovery collection.
 - Four daily weather states, daily rain watering and local-time status/ambience.
 - Decoration inventory/shop, placement/removal and persistence.
-- Named roaming cat with idle, walk, sit, sleep, meow, stretch and leap sprite states; petting feedback, flower visits and rainy-day shelter behavior.
+- Named roaming cat with procedural idle/sit/sleep drawing; petting feedback, flower visits and rainy-day shelter behavior.
 - Mailbox letter reveal and reread flow, with cat-name personalization.
-- Selected painterly ground, environment, structure and decor sprites, plus generated cat atlases and cottage art; service-worker precaching and PWA install assets.
-- Automated regression tests for gameplay, growth, save sanitization, cat behavior, projection, atlas rendering and PWA validation.
+- Runtime sprite loading and imported artwork are removed from the active gameplay build. The source art bundle is archived for the final visual phase; PWA install icons remain.
+- Automated regression tests for gameplay, growth, save sanitization, cat behavior, projection, touch gestures, procedural rendering and PWA validation.
 
 Still not release-approved:
 - Full phone/tablet visual acceptance of the art pack: scale, anchors, alpha edges, composition and depth overlap. Some procedural fallbacks remain and must not be removed until visual QA passes.
@@ -38,19 +38,13 @@ A merged PR or green CI run is not proof of visual or touch acceptance. Keep imp
 
 ## 3. Workstreams and priority
 
-### P0-A: Visual production and renderer integration
-1. [x] Lock the Art Bible and asset naming/anchor conventions.
-2. [x] Add manifest-driven sprite loading, frame metadata, ground anchors and offline precaching; wire all ground, environment, decoration, flower and cat render slots.
-3. [x] Support irregular atlas rectangles, shared source-image loading and deduplicated offline precaching while preserving uniform animation grids.
-4. [x] Add regression tests for growth/watering, camera projection, decoration placement, backup cat state, reduced-motion refresh and atlas rendering.
-5. [~] First 98-sprite pack inventoried; selected flower, cat, ground, environment, cottage and prop assets are integrated, but the full pack and visual acceptance remain open (`docs/ASSET_PACK_QA.md`).
-6. [~] Selected environment assets are integrated; complete composition and remaining environment pieces still need approval.
-7. [~] Cat sprite states and reactions are wired; actual device-scale appearance and continuous motion quality need approval.
-8. [x] Six flower species and all five ordered stages are mapped to runtime IDs.
-9. Inspect the integrated scene and contact sheets at actual phone/tablet scale.
-10. [~] Selected modular assets are integrated into Canvas and shared depth sorting; visual anchor and hit-target acceptance remains.
-11. Remove remaining temporary geometric/procedural fallbacks only after visual acceptance.
-**Acceptance:** the complete scene reads as one coherent hand-painted isometric game at phone and tablet sizes. No mismatched assets, placeholder geometry, opaque cutout backgrounds or visible halos.
+### P1: Final visual production (last phase, intentionally deferred)
+- [ ] Revisit the archived 98-sprite source pack only after gameplay and the gift reveal are complete.
+- [ ] Rebuild the art bible and final art scope against the finished gameplay composition.
+- [ ] Produce final flower, cat, environment and decoration artwork.
+- [ ] Integrate the final assets, anchors and depth sorting in one dedicated visual milestone.
+- [ ] Perform phone/tablet scale, alpha-edge, composition and animation acceptance.
+**Acceptance:** final art supports the finished game and personal gift experience without changing validated gameplay, save formats or touch behavior.
 
 ### P0-B: Garden gameplay
 1. [x] Establish the tool/action flow: prepare soil, plant, water, wait and harvest.
@@ -75,7 +69,7 @@ A merged PR or green CI run is not proof of visual or touch acceptance. Keep imp
 
 ### P0-D: World, time and weather
 1. [~] One Home Garden with cottage, pond, beds, path and gate is in place; final scene composition/visual acceptance remains.
-2. [~] Fixed isometric camera and one-finger pan are implemented; pinch zoom is pending PR #99 and device QA.
+2. [~] Fixed isometric camera, one-finger pan and pinch zoom are implemented in main; device acceptance remains.
 3. [~] Spring is the art direction; a season-state system is not implemented.
 4. [x] Weather is selected once per local day from sunny, cloudy, rainy and foggy.
 5. [~] Local time is read for status/ambience; full day/night lighting acceptance remains.
@@ -107,7 +101,7 @@ A merged PR or green CI run is not proof of visual or touch acceptance. Keep imp
 4. [x] JSON export/import includes schema validation and overwrite confirmation.
 5. [x] Generate 192px/512px regular and maskable PNG icons from the SVG masters during CI and Pages deployment; manifest and offline cache include them.
 6. [x] Add platform-aware install entry: native prompt where supported and Safari Add to Home Screen instructions on iOS.
-7. [x] Service worker precaches the app shell and manifest-listed local assets.
+7. [x] Service worker precaches the lightweight app shell and PWA install icons; final artwork will return in the deferred visual phase.
 8. [~] Versioned cache invalidation is implemented; installed-device update acceptance remains pending.
 9. [x] No server/account requirement; runtime art is local and precached.
 **Acceptance:** after one successful online load/install, the app launches offline, keeps progress after reload/update and can export/import a backup.
