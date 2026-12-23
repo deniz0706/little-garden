@@ -642,7 +642,7 @@
       "frame": {
         "width": 132,
         "height": 111,
-        "count": 6
+        "count": 3
       },
       "size": [
         104,
@@ -691,17 +691,17 @@
       "id": "cottage",
       "src": "assets/structures/cottage.png",
       "frame": {
-        "width": 260,
-        "height": 207,
+        "width": 1712,
+        "height": 1347,
         "count": 1
       },
       "size": [
         150,
-        119.4
+        117.96
       ],
       "anchor": [
         75,
-        115.9
+        116.16
       ]
     },
     {
