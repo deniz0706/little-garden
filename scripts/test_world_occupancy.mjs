@@ -21,10 +21,10 @@ const isMeadowUnlocked = () => true;
 const isMeadowPlotTile = (x,y) => MEADOW_PLOT_TILES.some(([px,py]) => px===x && py===y);
 const isPlantablePlotTile = (x,y) => HOME_GARDEN_PLOT_TILES.some(([px,py]) => px===x && py===y) || isMeadowPlotTile(x,y);
 const helpers = vm.runInNewContext(
-  "(()=>{" + source.slice(start,end) + ";return {classifyWorldTile,canPlaceDecorationAt,isCatWalkableAt}})()",
+  "(()=>{" + source.slice(start,end) + ";return {classifyWorldTile,canPlaceDecorationAt,isCatWalkableAt,findCatRoute}})()",
   {state, MAP_W:15, MAP_H:15, key, isPlantablePlotTile, isMeadowPlotTile, isMeadowUnlocked, RESERVED_DECOR_AREAS, DECORATIONS}
 );
-const {classifyWorldTile,canPlaceDecorationAt,isCatWalkableAt} = helpers;
+const {classifyWorldTile,canPlaceDecorationAt,isCatWalkableAt,findCatRoute} = helpers;
 
 assert.equal(classifyWorldTile(-1,4), "out-of-bounds");
 assert.equal(classifyWorldTile(3,7), "water");
@@ -47,6 +47,18 @@ assert.equal(isCatWalkableAt(-1,4), false);
 assert.equal(isCatWalkableAt(5,10), true);
 assert.equal(isCatWalkableAt(13,12,13.25,12.25), true);
 assert.equal(isCatWalkableAt(12,12,12.25,12.25), false);
+const houseRoute=findCatRoute(7.3,7.2,11,5);
+assert.ok(houseRoute,"The cat must find a route around the cottage.");
+assert.deepEqual(houseRoute.destination,{x:11,y:5});
+assert.ok(houseRoute.path.length>0);
+for(const cell of houseRoute.path){
+  assert.equal(isCatWalkableAt(cell.x,cell.y,11,5),true,"Every route waypoint must be walkable.");
+  assert.equal(classifyWorldTile(cell.x,cell.y),"structure"===classifyWorldTile(cell.x,cell.y)?"open":classifyWorldTile(cell.x,cell.y),"Cat route must not cross a structure.");
+}
+const pondApproach=findCatRoute(7.3,7.2,3,7);
+assert.ok(pondApproach,"A blocked tap target should resolve to a reachable shore cell.");
+assert.equal(isCatWalkableAt(pondApproach.destination.x,pondApproach.destination.y,3,7),true);
+assert.notEqual(classifyWorldTile(pondApproach.destination.x,pondApproach.destination.y),"water");
 assert.match(source, /if\(isCatWalkableAt\(nx,ny,c\.targetX,c\.targetY\)\)/);
 assert.match(source, /const xOnly=isCatWalkableAt\(nx,c\.y,c\.targetX,c\.targetY\),yOnly=isCatWalkableAt\(c\.x,ny,c\.targetX,c\.targetY\)/);
 console.log("Ortak dünya doluluk, dekorasyon yerleşimi ve kedi hareket testleri başarılı.");
