@@ -55,10 +55,11 @@ const reconcileClaimedMilestones = vm.runInNewContext(
 );
 const FLOWERS = Array.from({ length: 6 }, () => ({}));
 const DECORATIONS = Array.from({ length: 7 }, () => ({}));
+const WORLD_DISCOVERIES = [{id:"first-purr"},{id:"flower-visit"},{id:"butterfly-play"},{id:"bed-nap"},{id:"yarn-play"},{id:"water-bowl"},{id:"rain-shelter"}];
 const sanitizeBackupCat = cat => ({ ...cat });
 const validateBackup = vm.runInNewContext(
   "(" + extract("  function validateBackup(", "\n  async function exportBackup(") + ")",
-  { FLOWERS, DECORATIONS, COLLECTION_MILESTONES, reconcileClaimedMilestones, MAP_W: 15, MAP_H: 15, sanitizeBackupCat }
+  { FLOWERS, DECORATIONS, WORLD_DISCOVERIES, COLLECTION_MILESTONES, reconcileClaimedMilestones, MAP_W: 15, MAP_H: 15, sanitizeBackupCat }
 );
 const legacyBackup = {
   schemaVersion: 1,
@@ -105,6 +106,13 @@ const isValidSaveSnapshot = vm.runInNewContext(
   "(" + extract("  function isValidSaveSnapshot(", "\n  function chooseNewestSave(") + ")"
 );
 assert.equal(isValidSaveSnapshot({ schemaVersion: 1, plots: {}, claimedMilestones: [] }), true);
+assert.equal(isValidSaveSnapshot({ schemaVersion: 2, plots: {}, worldDiscoveries: ["first-purr"] }), true, "Current schema v2 saves must be accepted.");
+assert.equal(isValidSaveSnapshot({ schemaVersion: 2, plots: {}, worldDiscoveries: "bad" }), false, "Malformed world discovery data must be rejected.");
 assert.equal(isValidSaveSnapshot({ schemaVersion: 1, plots: {}, claimedMilestones: "bad" }), false);
 
 console.log("Koleksiyon ödülleri, tek seferlik ödeme, duplicate koruması ve eski yedek uyumluluğu başarılı.");
+
+const currentV2Backup = validateBackup({ ...legacyBackup, schemaVersion: 2, worldDiscoveries: ["first-purr", "unknown", "first-purr"] });
+assert.equal(currentV2Backup.schemaVersion, 2, "Current backups should normalize to schema v2.");
+assert.deepEqual(Array.from(currentV2Backup.worldDiscoveries), ["first-purr"], "Known world discoveries should survive backup restore, with duplicates and unknown IDs removed.");
+assert.deepEqual(Array.from(validateBackup(legacyBackup).worldDiscoveries), [], "Legacy v1 backups should migrate without invented discoveries.");
