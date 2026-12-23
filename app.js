@@ -217,7 +217,7 @@
     if(plot?.planted){
       const growth=getGrowth(plot),waterUsed=Number.isFinite(plot.wateredAt)&&plot.wateredAt>=plot.plantedAt;
       const name=FLOWERS[plot.type||0].name;
-      el.textContent=name+" · "+(growth.ready?"Hasada hazır":"Büyüme %"+Math.round(growth.progress*100))+" · "+(waterUsed?"Sulama desteği kullanıldı":"Sulama desteği isteğe bağlı");
+      el.textContent=name+" · "+(growth.ready?"Hasada hazır":"Büyüme %"+Math.round(growth.progress*100))+" · "+(waterUsed?"Sulama desteği kullanıldı; yağmur ikinci kez bonus vermez":"Sulama desteği bekliyor; el sulaması veya yağmur bir kez hızlandırır");
     }else if(plot?.tilled){
       el.textContent="Hazır toprak · Tohum ekebilir veya Seç ile temizleyebilirsin.";
     }else if(isMeadowPlotTile(x,y)&&!isMeadowUnlocked()){
