@@ -513,11 +513,11 @@
     },
     {
       "id": "cat_idle",
-      "src": "assets/cat/cat_pose_01.webp",
+      "src": "assets/cat/cat_idle.webp",
       "frame": {
-        "width": 761,
-        "height": 629,
-        "count": 1
+        "width": 300,
+        "height": 253,
+        "count": 6
       },
       "size": [
         88,
@@ -526,15 +526,16 @@
       "anchor": [
         44,
         70
-      ]
+      ],
+      "fps": 2.2
     },
     {
       "id": "cat_walk",
-      "src": "assets/cat/cat_pose_02.webp",
+      "src": "assets/cat/cat_walk.webp",
       "frame": {
-        "width": 757,
-        "height": 651,
-        "count": 1
+        "width": 300,
+        "height": 253,
+        "count": 6
       },
       "size": [
         88,
@@ -543,14 +544,15 @@
       "anchor": [
         44,
         72
-      ]
+      ],
+      "fps": 8
     },
     {
       "id": "cat_sit",
-      "src": "assets/cat/cat_pose_03.webp",
+      "src": "assets/cat/cat_sit.webp",
       "frame": {
-        "width": 758,
-        "height": 615,
+        "width": 300,
+        "height": 253,
         "count": 1
       },
       "size": [
@@ -564,11 +566,11 @@
     },
     {
       "id": "cat_sleep",
-      "src": "assets/cat/cat_pose_06.webp",
+      "src": "assets/cat/cat_sleep.webp",
       "frame": {
-        "width": 762,
-        "height": 435,
-        "count": 1
+        "width": 300,
+        "height": 253,
+        "count": 6
       },
       "size": [
         88,
@@ -577,7 +579,8 @@
       "anchor": [
         44,
         49
-      ]
+      ],
+      "fps": 1.2
     },
     {
       "id": "tree_oak",
