@@ -10,7 +10,7 @@
   const MEADOW_PLOT_TILES=[[6,3],[7,3],[8,3]];
   const RESERVED_DECOR_AREAS=[[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
   // Artwork is intentionally procedural in this gameplay-first phase.
-  const state={camera:{x:0,y:0,zoom:1},tool:"select",plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0,heartUntil:0},lastTime:Date.now(),weather:"sunny",catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0,0],selectedDecor:0,decorations:[],pendingDecorationMove:null,plants:[],drag:null,toastTimer:0};
+  const state={camera:{x:0,y:0,zoom:1},tool:"select",plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0,heartUntil:0},lastTime:Date.now(),weather:"sunny",catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0,0],selectedDecor:0,decorations:[],pendingDecorationMove:null,decorationPreview:null,plants:[],drag:null,toastTimer:0};
   const key=(x,y)=>x+","+y;
   const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
   function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
@@ -88,6 +88,11 @@
     enqueue(state.cat.x,state.cat.y,40,cat);
     queue.sort((a,b)=>a.depth-b.depth||a.secondary-b.secondary||a.order-b.order);
     for(const item of queue)item.render();
+    if(state.decorationPreview){
+      const preview=state.decorationPreview,p=worldToScreen(preview.x,preview.y),z=state.camera.zoom;
+      diamond(p.x,p.y,TILE_W*.82*z,TILE_H*.82*z,preview.valid?"rgba(91,157,91,.32)":"rgba(190,82,72,.34)",preview.valid?"#4f965b":"#b85c52");
+      ctx.globalAlpha=.72;ctx.font=(23*z)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(preview.icon,p.x,p.y-8*z);ctx.globalAlpha=1;
+    }
     if(state.pendingDecorationMove){
       const selected=state.pendingDecorationMove,p=worldToScreen(selected.x,selected.y),z=state.camera.zoom;
       ctx.strokeStyle="#fff8cf";ctx.lineWidth=3;ctx.setLineDash([5*z,3*z]);
@@ -232,6 +237,24 @@
     if(state.decorations.some(item=>item!==ignoreItem&&item.x===x&&item.y===y))return false;
     const kind=classifyWorldTile(x,y);
     return kind==="open";
+  }
+  function getDecorationPreview(x,y){
+    if(state.tool==="decor"){
+      const type=state.selectedDecor||0,item=DECORATIONS[type];
+      return item?{x,y,type,icon:item.icon,valid:(state.decorInventory[type]||0)>0&&canPlaceDecorationAt(x,y)}:null;
+    }
+    if(state.tool==="move"&&state.pendingDecorationMove){
+      const selected=state.decorations.find(item=>item.x===state.pendingDecorationMove.x&&item.y===state.pendingDecorationMove.y);
+      if(!selected)return null;
+      return{x,y,type:selected.type,icon:DECORATIONS[selected.type]?.icon||"?",valid:canPlaceDecorationAt(x,y,selected)};
+    }
+    return null;
+  }
+  function updateDecorationPreviewAt(px,py){
+    if(state.tool!=="decor"&&!(state.tool==="move"&&state.pendingDecorationMove)){state.decorationPreview=null;return}
+    const tile=nearestTile(px,py);
+    state.decorationPreview=tile?getDecorationPreview(tile.x,tile.y):null;
+    draw();
   }
   function isCatWalkableAt(x,y,targetX=x,targetY=y){
     if(!Number.isFinite(x)||!Number.isFinite(y))return false;
@@ -447,6 +470,7 @@
     if(activePointers.has(event.pointerId))activePointers.set(event.pointerId,point);
     if(!cancelled&&gesture?.type==="tap"&&gesture.pointerId===event.pointerId&&!gesture.moved&&activePointers.size===1)handleCanvasTap(point.x,point.y);
     activePointers.delete(event.pointerId);
+    if(state.tool==="decor"||state.tool==="move")updateDecorationPreviewAt(point.x,point.y);
     if(activePointers.size===1){
       const [pointerId,remaining]=[...activePointers.entries()][0];
       gesture={type:"pan",pointerId,start:remaining,last:remaining,moved:true};
@@ -455,14 +479,16 @@
   }
   canvas.addEventListener("pointerdown",event=>{
     try{canvas.setPointerCapture(event.pointerId)}catch(error){console.warn("Pointer capture alınamadı.",error)}
-    const point=canvasPoint(event);activePointers.set(event.pointerId,point);$("hint").classList.add("hide");
+    const point=canvasPoint(event);activePointers.set(event.pointerId,point);updateDecorationPreviewAt(point.x,point.y);$("hint").classList.add("hide");
     if(activePointers.size===1)gesture={type:"tap",pointerId:event.pointerId,start:point,last:point,moved:false};
     else if(activePointers.size===2)beginPinch();
     else if(activePointers.size>2)gesture={type:"pinch",moved:true};
   });
   canvas.addEventListener("pointermove",event=>{
+    const point=canvasPoint(event);
+    updateDecorationPreviewAt(point.x,point.y);
     if(!activePointers.has(event.pointerId))return;
-    const point=canvasPoint(event);activePointers.set(event.pointerId,point);
+    activePointers.set(event.pointerId,point);
     if(activePointers.size>=2){
       if(gesture?.type!=="pinch"||!gesture.initialDistance)beginPinch();
       if(!gesture?.initialDistance)return;
