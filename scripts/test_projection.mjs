@@ -23,7 +23,7 @@ const context = {
   canvas: { clientWidth: 1000, clientHeight: 800 },
   state: { camera: { x: 0, y: 0, zoom: 1 } }
 };
-const worldToScreenSource = extract("  function worldToScreen(", "  function drawWorldSprite(");
+const worldToScreenSource = extract("  function worldToScreen(", "  function screenToWorld(");
 const worldToScreen = vm.runInNewContext(`(${worldToScreenSource})`, context);
 function project(x, y, camera) {
   context.state.camera = camera;
