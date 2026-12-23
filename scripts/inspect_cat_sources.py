@@ -66,3 +66,27 @@ for name, (zip_name, suffix) in SHEETS.items():
     })
 (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 print(json.dumps(report, indent=2))
+
+# Copy the exact production outputs into the QA artifact. These are generated
+# by prepare_cat_sprites.py immediately before this script runs in CI.
+from PIL import Image
+production_dir = OUT / "production"
+production_dir.mkdir(exist_ok=True)
+cat_dir = ROOT / "assets" / "cat"
+for path in sorted(cat_dir.glob("cat_*.png")):
+    image = Image.open(path).convert("RGBA")
+    image.save(production_dir / path.name, optimize=True)
+
+# Build a readable 3x2 contact sheet for the six independent variant poses.
+variant_paths = [cat_dir / f"cat_variant_{index:02d}.png" for index in range(1, 7)]
+missing = [path.name for path in variant_paths if not path.is_file()]
+if missing:
+    raise FileNotFoundError(f"Üretilmeyen kedi varyantları: {missing}")
+cell_w, cell_h = 264, 222
+sheet = Image.new("RGBA", (cell_w * 3, cell_h * 2), (238, 235, 228, 255))
+for index, path in enumerate(variant_paths):
+    sprite = Image.open(path).convert("RGBA").resize((cell_w, cell_h), Image.Resampling.NEAREST)
+    sheet.alpha_composite(sprite, ((index % 3) * cell_w, (index // 3) * cell_h))
+sheet.convert("RGB").save(production_dir / "cat-variants-contact-sheet.jpg", quality=94)
+
+print("Production cat atlases and six variant previews copied to QA artifact.")
