@@ -99,7 +99,9 @@
     const c=state.cat;
     const shelterSit=c.mood==="sit"&&state.weather==="rainy"&&Math.hypot(c.x-8.1,c.y-6.25)<.65;
     const sprite=c.mood==="sleep"?"cat_sleep":c.mood==="sit"?(shelterSit?"cat_pose_sit":"cat_sit"):c.mood==="meow"?"cat_meow":c.mood==="stretch"?"cat_stretch":c.mood==="leap"?"cat_leap":c.moving?"cat_walk":"cat_idle";
+    const fallback=shelterSit?"cat_pose_sit":c.mood==="sleep"?"cat_variant_04":c.mood==="sit"?"cat_variant_03":c.mood==="meow"?"cat_variant_06":c.mood==="stretch"?"cat_variant_05":c.mood==="leap"?"cat_pose_leap":c.moving?"cat_variant_02":"cat_variant_01";
     if(drawWorldSprite(sprite,c.x,c.y,1,true))return;
+    if(drawWorldSprite(fallback,c.x,c.y,1,false))return;
     drawProceduralCat();
   }
   const DECOR_ASSET_IDS=["decor_pot","decor_bench","decor_lantern","ground_path"];
