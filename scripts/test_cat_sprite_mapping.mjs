@@ -12,7 +12,7 @@ for(let i=1;i<=6;i++){
   assert.equal(png.readUInt32BE(16),132,`Kedi varyantı ${i} genişliği 132 olmalı.`);
   assert.equal(png.readUInt32BE(20),111,`Kedi varyantı ${i} yüksekliği 111 olmalı.`);
 }
-for(const id of ["cat_idle","cat_walk","cat_sit","cat_sleep","cat_meow","cat_stretch","cat_leap","cat_pose_sit","cat_variant_01","cat_variant_02","cat_variant_03","cat_variant_04","cat_variant_05","cat_variant_06","cottage"]){
+for(const id of ["cat_idle","cat_walk","cat_sit","cat_sleep","cat_meow","cat_stretch","cat_leap","cat_pose_sit","cat_pose_leap","cat_variant_01","cat_variant_02","cat_variant_03","cat_variant_04","cat_variant_05","cat_variant_06","cottage"]){
   assert.ok(ids.has(id),`Manifestte ${id} sprite'ı bulunmalı.`);
 }
 assert.ok(!ids.has("cat_pose_sheet")&&!ids.has("cat_pose_variants"),
@@ -44,5 +44,6 @@ assert.equal(calls[0],"cat_pose_sit","Yağmurda kulübeye sığınan kedi ayrı 
 state.cat.mood="idle";state.cat.moving=true;state.weather="sunny";calls.length=0;cat();
 assert.equal(calls[0],"cat_walk","Hareket ederken yürüme döngüsü kullanılmalı.");
 assert.ok(sources.includes('split_grid(loaded["pose"], columns=3, rows=1)'),"Pose sheet üç tam yükseklikte sütun olarak kesilmeli.");
+assert.ok(sources.includes('save(normalized_pose[0], CAT_OUT / "cat_pose_leap.png")'),"Kelebekli sıçrama pozu ayrı sprite olarak üretilmeli.");
 assert.ok(sources.includes('split_grid(loaded["variants"], columns=3, rows=2)'),"Altı varyantın tamamı 3x2 kaynaktan çıkarılmalı.");
 console.log("Kedi kaynak düzenleri, altı varyant sprite'ı, animasyon durumları ve kulübe pozu doğrulandı.");
