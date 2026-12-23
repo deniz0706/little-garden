@@ -49,12 +49,16 @@ assert.deepEqual(Array.from(awarded, item => item.id), ["spring-keeper"]);
 assert.equal(state.leaves, 30, "Sixth unique species grants +16 leaves.");
 assert.deepEqual(Array.from(state.claimedMilestones), ["first-bloom", "colorful-garden", "spring-keeper"]);
 
+const reconcileClaimedMilestones = vm.runInNewContext(
+  "(" + extract("  function reconcileClaimedMilestones(", "\\n  function awardCollectionMilestones(") + ")",
+  { COLLECTION_MILESTONES }
+);
 const FLOWERS = Array.from({ length: 6 }, () => ({}));
 const DECORATIONS = Array.from({ length: 7 }, () => ({}));
 const sanitizeBackupCat = cat => ({ ...cat });
 const validateBackup = vm.runInNewContext(
   "(" + extract("  function validateBackup(", "\n  async function exportBackup(") + ")",
-  { FLOWERS, DECORATIONS, COLLECTION_MILESTONES, MAP_W: 15, MAP_H: 15, sanitizeBackupCat }
+  { FLOWERS, DECORATIONS, COLLECTION_MILESTONES, reconcileClaimedMilestones, MAP_W: 15, MAP_H: 15, sanitizeBackupCat }
 );
 const legacyBackup = {
   schemaVersion: 1,
@@ -77,6 +81,13 @@ const currentBackup = validateBackup({
   claimedMilestones: ["first-bloom", "unknown-milestone"]
 });
 assert.deepEqual(Array.from(currentBackup.claimedMilestones), ["first-bloom"], "Unknown reward IDs must be discarded.");
+const strippedClaimsBackup = validateBackup({
+  ...legacyBackup,
+  claimedMilestones: [],
+  discoveredFlowers: [0]
+});
+assert.deepEqual(Array.from(strippedClaimsBackup.claimedMilestones), ["first-bloom"],
+  "An explicit empty claim list must not let an already-earned reward be claimed again.");
 assert.throws(
   () => validateBackup({ ...legacyBackup, claimedMilestones: "corrupt" }),
   /Koleksiyon ödül kaydı geçersiz/,
