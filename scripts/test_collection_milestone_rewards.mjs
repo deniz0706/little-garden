@@ -12,7 +12,7 @@ function extract(startMarker, endMarker) {
 }
 
 const milestoneStart = source.indexOf("  const COLLECTION_MILESTONES=");
-const milestoneEnd = source.indexOf(";\n  const MEADOW_PLOT_TILES=", milestoneStart);
+const milestoneEnd = source.indexOf(";\n  const HOME_GARDEN_PLOT_TILES=", milestoneStart);
 assert.notEqual(milestoneStart, -1, "Koleksiyon ödül tanımları bulunamadı.");
 assert.notEqual(milestoneEnd, -1, "Koleksiyon ödül tanımlarının sonu bulunamadı.");
 const COLLECTION_MILESTONES = vm.runInNewContext(
