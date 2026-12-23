@@ -17,7 +17,8 @@
       <div class="weather-pill" role="status" aria-live="polite"><span id="weather-icon">☀</span><span id="weather-label">Güneşli</span></div>
     </header>
     <section class="scene-wrap" aria-label="Bahçe oyun alanı">
-      <canvas id="garden" role="img" aria-describedby="hint" aria-label="İzometrik bahçe oyun alanı. Parmağınla sürükleyerek gez."></canvas>
+      <canvas id="garden" role="img" aria-describedby="hint plot-status" aria-label="İzometrik bahçe oyun alanı. Parmağınla sürükleyerek gez."></canvas>
+      <div class="plot-status" id="plot-status" role="status" aria-live="polite" hidden></div>
       <div class="scene-hint" id="hint">Bahçeni keşfetmek için sürükle</div>
       <button class="home-camera" id="camera-home" aria-label="Kamerayı başlangıca getir">⌖</button>
     </section>
