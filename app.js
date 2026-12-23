@@ -291,10 +291,20 @@
     return clean;
   }
   function isValidSaveSnapshot(s){
-    if(!s||typeof s!=="object"||Array.isArray(s)||s.schemaVersion>1)return false;
-    const hasKnownField=["plots","leaves","cat","catName","letterOpened"].some(k=>Object.prototype.hasOwnProperty.call(s,k));
-    if(!hasKnownField)return false;
+    if(!s||typeof s!=="object"||Array.isArray(s))return false;
+    if(s.schemaVersion!==undefined&&(!Number.isInteger(s.schemaVersion)||s.schemaVersion<0||s.schemaVersion>1))return false;
+    const known=["plots","leaves","cat","catName","letterOpened","seedInventory","selectedSeed","discoveredFlowers","decorInventory","decorations"];
+    if(!known.some(k=>Object.prototype.hasOwnProperty.call(s,k)))return false;
     if(s.savedAt!==undefined&&(!Number.isFinite(s.savedAt)||s.savedAt<=0))return false;
+    if(s.plots!==undefined&&(!s.plots||typeof s.plots!=="object"||Array.isArray(s.plots)))return false;
+    if(s.leaves!==undefined&&!Number.isFinite(s.leaves))return false;
+    if(s.cat!==undefined&&(!s.cat||typeof s.cat!=="object"||Array.isArray(s.cat)))return false;
+    if(s.catName!==undefined&&typeof s.catName!=="string")return false;
+    if(s.letterOpened!==undefined&&typeof s.letterOpened!=="boolean")return false;
+    for(const key of ["seedInventory","discoveredFlowers","decorInventory","decorations"]){
+      if(s[key]!==undefined&&!Array.isArray(s[key]))return false;
+    }
+    if(s.selectedSeed!==undefined&&!Number.isInteger(s.selectedSeed))return false;
     return true;
   }
   function chooseNewestSave(indexedSave,fallbackSave){
