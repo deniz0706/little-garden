@@ -22,6 +22,27 @@ const isHomeGardenPlotTile=(x,y)=>HOME_GARDEN_PLOT_TILES.some(([px,py])=>px===x&
 const isMeadowUnlocked=()=>new Set(state.discoveredFlowers||[]).size>=6;
 const isMeadowPlotTile=(x,y)=>MEADOW_PLOT_TILES.some(([px,py])=>px===x&&py===y);
 const isPlantablePlotTile=(x,y)=>isHomeGardenPlotTile(x,y)||(isMeadowPlotTile(x,y)&&isMeadowUnlocked());
+const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+assert.ok(html.includes('id="plot-status" role="status" aria-live="polite"'),"Plot status must be visible and accessible.");
+const statusElement={textContent:"",hidden:true};
+const statusState={plots:{},discoveredFlowers:[]};
+const updatePlotStatus=vm.runInNewContext("("+source.slice(source.indexOf("  function updatePlotStatus("),source.indexOf("\n  function interact(")).trim()+")",{
+  state:statusState,key,isMeadowPlotTile,isMeadowUnlocked,isPlantablePlotTile,FLOWERS,
+  getGrowth:()=>({progress:.5,ready:false}),$:()=>statusElement
+});
+updatePlotStatus(5,10);
+assert.match(statusElement.textContent,/Ekim yatağı/,"Empty designated bed status must be explained.");
+statusState.plots["5,10"]={planted:false,tilled:true};
+updatePlotStatus(5,10);
+assert.match(statusElement.textContent,/Seç ile temizleyebilirsin/,"Prepared soil status must explain safe reset.");
+statusState.plots["5,10"]={planted:true,type:0,plantedAt:1,wateredAt:null};
+updatePlotStatus(5,10);
+assert.match(statusElement.textContent,/el sulaması veya yağmur bir kez hızlandırır/,"Unwatered plant status must be explained.");
+statusState.plots["5,10"].wateredAt=2;
+updatePlotStatus(5,10);
+assert.match(statusElement.textContent,/yağmur ikinci kez bonus vermez/,"Watered plant status must be explained.");
+updatePlotStatus(2,3);
+assert.match(statusElement.textContent,/ekim yatağı değil/,"Invalid map tile status must be explained.");
 const sandbox={state,FLOWERS,COLLECTION_MILESTONES,awardCollectionMilestones,DECORATIONS:[{name:"Saksı"},{name:"Bank"},{name:"Fener"},{name:"Taş"}],RESERVED_DECOR_AREAS:[],HOME_GARDEN_PLOT_TILES,MEADOW_PLOT_TILES,isMeadowUnlocked,isMeadowPlotTile,isPlantablePlotTile,key,waterPlant,getGrowth:()=>({ready}),notify:message=>notices.push(message),openDecorShop(){},openSeedShop(){},renderSeedShop(){},isReservedDecorTile:()=>false,updateCounts:()=>{countUpdates++},playSound:()=>{sounds++},renderCollection:()=>{collectionRenders++},draw(){},save:()=>{saves++},Date:TestDate};
 const interact=vm.runInNewContext("("+source.slice(start,end).trim()+")",sandbox);
 interact(6,3);
@@ -32,6 +53,9 @@ assert.equal(state.plots["2,3"],undefined,"Çapa, belirlenmiş ekim yatağı dı
 assert.match(notices.at(-1),/ekim yatağı yok/,"Geçersiz çapa hedefi açıklanmalı.");
 interact(5,10);
 assert.deepEqual(JSON.parse(JSON.stringify(state.plots["5,10"])),{planted:false,tilled:true},"Çapa aracı boş kareyi ekime hazırlamalı.");
+interact(5,10);
+assert.deepEqual(JSON.parse(JSON.stringify(state.plots["5,10"])),{planted:false,tilled:true},"Repeated hoeing must not erase prepared soil.");
+assert.match(notices.at(-1),/zaten hazır/,"Prepared soil state must be explained.");
 state.tool="seed";interact(5,10);
 assert.equal(state.plots["5,10"].planted,true,"Tohum hazırlanmış toprağa ekilmeli.");
 assert.equal(state.plots["5,10"].type,0,"Seçili tohum türü korunmalı.");
@@ -46,11 +70,12 @@ interact(5,10);assert.match(notices.at(-1),/zaten aktif/,"İkinci sulama yeni bo
 state.tool="select";ready=false;interact(5,10);
 assert.equal(state.plots["5,10"].planted,true,"Olgunlaşmamış çiçek hasat edilmemeli.");
 ready=true;interact(5,10);
-assert.equal(state.plots["5,10"],undefined,"Olgun çiçek hasatta kaldırılmalı.");
+assert.deepEqual(JSON.parse(JSON.stringify(state.plots["5,10"])),{planted:false,tilled:true},"Harvested designated beds remain prepared and reusable.");
 assert.equal(state.leaves,6,"İlk keşif hasadı dört temel ve iki kilometre taşı yaprağı vermeli.");
 assert.deepEqual(Array.from(state.claimedMilestones),["first-bloom"],"İlk keşif kilometre taşı bir kez ödüllendirilmeli.");
 const leavesAfterFirstHarvest=state.leaves;
 interact(5,10);
+assert.equal(state.plots["5,10"],undefined,"Select clears only an empty prepared bed.");
 interact(5,10);
 assert.equal(state.leaves,leavesAfterFirstHarvest,"Rapid repeated harvest taps must not duplicate rewards.");
 assert.deepEqual(Array.from(state.discoveredFlowers),[0],"Repeated harvest taps must not duplicate collection discoveries.");
@@ -59,7 +84,21 @@ assert.equal(collectionRenders,1,"İlk keşif koleksiyon görünümünü yenilem
 state.tool="hoe";interact(6,10);state.tool="seed";interact(6,10);
 assert.equal(state.seedInventory[0],0,"İkinci ekim kalan tohumu tüketmeli.");
 state.tool="select";interact(6,10);
+assert.deepEqual(JSON.parse(JSON.stringify(state.plots["6,10"])),{planted:false,tilled:true},"Second harvest also leaves the designated bed prepared.");
 assert.equal(state.leaves,8,"Keşfedilmiş türün sonraki hasadı yalnızca iki temel yaprak vermeli.");
+state.selectedSeed=1;state.weather="rainy";state.tool="seed";interact(6,10);
+assert.equal(state.plots["6,10"].planted,true,"A harvested bed can be replanted without hoeing again.");
+assert.equal(state.plots["6,10"].wateredAt,now,"Rain at planting must use the same one-time watering benefit.");
+state.tool="water";interact(6,10);
+assert.equal(state.plots["6,10"].wateredAt,now,"Manual watering after rain must not stack another benefit.");
+assert.match(notices.at(-1),/zaten aktif/,"Rain watering status must be explained.");
+state.weather="sunny";
+state.tool="select";ready=false;interact(6,10);
+assert.equal(state.plots["6,10"].planted,true,"An immature plant cannot be cleared with select.");
+ready=true;interact(6,10);
+assert.deepEqual(JSON.parse(JSON.stringify(state.plots["6,10"])),{planted:false,tilled:true},"Harvesting the replanted flower returns the bed to prepared soil.");
+interact(6,10);
+assert.equal(state.plots["6,10"],undefined,"Prepared soil can be safely reset to a natural bed.");
 assert.deepEqual(Array.from(state.discoveredFlowers),[0],"Aynı tür ikinci kez keşfedilmemeli.");
 state.tool="seed";interact(5,5);
 assert.equal(state.plots["5,5"],undefined,"Hazırlanmamış kareye tohum ekilmemeli.");
@@ -69,6 +108,8 @@ assert.ok(notices.some(message=>message.includes("Önce buraya bir tohum")),"Bo�
 assert.ok(sounds>=5,"Başarılı etkileşimler ses geri bildirimi üretmeli.");
 assert.ok(saves>=5,"Durum değiştiren etkileşimler kaydedilmeli.");
 assert.ok(countUpdates>=2,"Tohum ve hasat sayaçları yenilemeli.");
+assert.ok(source.includes("function updatePlotStatus(x,y)"),"Plot status must be updated after tapping a world cell.");
+assert.ok(source.includes("el sulaması veya yağmur bir kez hızlandırır")&&source.includes("yağmur ikinci kez bonus vermez"),"Per-plot status must explain the one-time watering benefit.");
 state.plots["2,3"]={planted:true,type:1,plantedAt:now-1};
 state.tool="water";interact(2,3);
 assert.equal(state.plots["2,3"].wateredAt,now,"An existing legacy flower outside the new beds remains waterable.");
