@@ -29,7 +29,7 @@ for index, (label, image) in enumerate(items):
     sheet.paste(preview.convert("RGB"), (x+12, y+12))
     draw.text((x+12, y+cell_h+4), f"{label} [{image.width}x{image.height}]", fill="#253425")
     alpha = image.getchannel("A")
-    if image.width == 396 and image.height == 223:
+    if label.startswith("cat_sprite_sheet") and image.width == 396 and image.height == 223:
         frame_boxes = []
         for row in range(2):
             for col in range(3):
