@@ -9,22 +9,23 @@ assert.notEqual(start, -1, "Shared world occupancy helpers must exist.");
 assert.notEqual(end, -1, "Shared world occupancy helper block must be complete.");
 
 const state = {
+  tool:"decor",selectedDecor:0,decorInventory:[1],pendingDecorationMove:null,
   plots: {"5,10": {planted:false,tilled:true}, "7,10": {planted:true,type:0}},
   decorations: [{x:13,y:12,type:4}, {x:12,y:12,type:1}]
 };
 const HOME_GARDEN_PLOT_TILES = [[5,10],[6,10],[7,10],[8,10],[5,11],[6,11],[7,11],[8,11],[5,12],[6,12],[7,12],[8,12]];
 const MEADOW_PLOT_TILES = [[6,3],[7,3],[8,3]];
 const RESERVED_DECOR_AREAS = [[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
-const DECORATIONS = [{catAction:null},{catAction:null},{catAction:null},{catAction:null},{catAction:"sleep"}];
+const DECORATIONS = [{icon:"🪴",catAction:null},{icon:"🪑",catAction:null},{icon:"🏮",catAction:null},{icon:"🪨",catAction:null},{icon:"🛏️",catAction:"sleep"}];
 const key = (x,y) => x+","+y;
 const isMeadowUnlocked = () => true;
 const isMeadowPlotTile = (x,y) => MEADOW_PLOT_TILES.some(([px,py]) => px===x && py===y);
 const isPlantablePlotTile = (x,y) => HOME_GARDEN_PLOT_TILES.some(([px,py]) => px===x && py===y) || isMeadowPlotTile(x,y);
 const helpers = vm.runInNewContext(
-  "(()=>{" + source.slice(start,end) + ";return {classifyWorldTile,canPlaceDecorationAt,isCatWalkableAt,findCatRoute}})()",
+  "(()=>{" + source.slice(start,end) + ";return {classifyWorldTile,canPlaceDecorationAt,getDecorationPreview,isCatWalkableAt,findCatRoute}})()",
   {state, MAP_W:15, MAP_H:15, key, isPlantablePlotTile, isMeadowPlotTile, isMeadowUnlocked, RESERVED_DECOR_AREAS, DECORATIONS}
 );
-const {classifyWorldTile,canPlaceDecorationAt,isCatWalkableAt,findCatRoute} = helpers;
+const {classifyWorldTile,canPlaceDecorationAt,getDecorationPreview,isCatWalkableAt,findCatRoute} = helpers;
 
 assert.equal(classifyWorldTile(-1,4), "out-of-bounds");
 assert.equal(classifyWorldTile(3,7), "water");
@@ -38,6 +39,22 @@ assert.equal(classifyWorldTile(8,7), "interaction-hotspot","Cottage doorway must
 assert.equal(classifyWorldTile(8,1), "interaction-hotspot","The meadow gate must remain a protected interaction hotspot.");
 assert.equal(classifyWorldTile(14,14), "open");
 assert.equal(canPlaceDecorationAt(14,14), true);
+const validPlacementPreview=getDecorationPreview(14,14);
+assert.equal(validPlacementPreview.valid,true,"A legal decoration destination must show a valid preview.");
+assert.equal(validPlacementPreview.icon,"🪴");
+assert.equal(getDecorationPreview(5,10).valid,false,"A planting bed must show an invalid preview.");
+assert.equal(getDecorationPreview(13,12).valid,false,"An occupied tile must show an invalid preview.");
+state.decorInventory[0]=0;
+assert.equal(getDecorationPreview(14,14).valid,false,"An unavailable decoration cannot show a valid preview.");
+state.decorInventory[0]=1;
+state.tool="move";
+state.pendingDecorationMove={x:13,y:12};
+const movePreview=getDecorationPreview(14,14);
+assert.equal(movePreview.valid,true,"Moving preview must ignore the selected item's current tile.");
+assert.equal(movePreview.type,4);
+assert.equal(getDecorationPreview(5,10).valid,false,"Moving preview must use the same bed restrictions.");
+state.pendingDecorationMove=null;
+state.tool="decor";
 assert.equal(canPlaceDecorationAt(7,9), false);
 assert.equal(canPlaceDecorationAt(3,7), false);
 assert.equal(canPlaceDecorationAt(8,5), false);
