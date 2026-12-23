@@ -11,7 +11,7 @@
 - **Gentle play:** no plant death, hunger, illness, punitive streaks, forced daily chores or grind.
 - **Local-first:** no account or backend for the first release. User progress stays on device.
 - **Privacy:** never commit personal letter text, names, secrets or private content into the public repository. The letter body is supplied by the owner and injected locally/configured privately.
-- **Scope discipline:** new features are not added until P0 art, core loop, save reliability and mobile acceptance are complete.
+- **Scope discipline:** finish and validate gameplay, progression, save reliability, cat/world interactions and the personal gift reveal before starting the final art phase.
 
 ## 2. Current implementation snapshot (audited Dec 23)
 
@@ -25,16 +25,15 @@ Implemented in `main`:
 - Runtime sprite loading and imported artwork are removed from the active gameplay build. The source art bundle is archived for the final visual phase; PWA install icons remain.
 - Automated regression tests for gameplay, growth, save sanitization, cat behavior, projection, touch gestures, procedural rendering and PWA validation.
 
-Still not release-approved:
-- Full phone/tablet visual acceptance of the art pack: scale, anchors, alpha edges, composition and depth overlap. Some procedural fallbacks remain and must not be removed until visual QA passes.
-- The first 98-sprite pack is not fully integrated; selected assets are active, while remaining fences, props and effects still need evaluation.
-- Two-finger pinch zoom is implemented in PR #99 on the current main branch candidate; regression checks are being rerun and MatePad touch QA is still required.
-- Some planned cat interactions (butterflies, bed/toys and sunny/veranda preference), decoration moving, broader achievements/progression and future-area unlocks remain unimplemented.
+Remaining release gates:
+- Complete gameplay acceptance on touch: full garden loop, repeated taps/reloads, decoration move/place/remove and exact reward persistence.
+- Complete cat/world interactions that materially improve the gift experience; keep purely cosmetic animation polish for the final art phase.
 - Final private letter wording must be supplied/configured locally; do not commit personal text publicly.
-- Offline cold launch, cached-update migration, clean-install/update-install and real-device gameplay acceptance remain manual release gates.
-- Background music is not integrated.
+- Offline cold launch, backup round-trip on a fresh profile, cached-update migration, clean-install/update-install and real-device gameplay acceptance remain manual release gates.
+- Background music is optional and remains out of the critical path.
+- Final art quality, composition, animation and asset acceptance are explicitly deferred until all gameplay and gift-reveal milestones are complete.
 
-A merged PR or green CI run is not proof of visual or touch acceptance. Keep implementation status, automated-test status and device approval separate.
+A merged PR or green CI run is not proof of touch-device acceptance. Keep implementation status, automated-test status and device approval separate. Visual-art acceptance is not a current release gate because final artwork is deferred.
 
 ## 3. Workstreams and priority
 
@@ -51,7 +50,7 @@ A merged PR or green CI run is not proof of visual or touch acceptance. Keep imp
 2. [x] Six flower types and five mapped growth stages are implemented.
 3. [x] Growth uses elapsed timestamps, so it progresses while the PWA is closed.
 4. [x] Watering gives a bounded growth bonus; rain waters exposed beds once per day.
-5. [~] Plants do not die; a complete mild-droop/recovery visual loop is still missing.
+5. [x] Plants do not die; no punitive plant-failure state exists. Cosmetic droop/recovery animation is deferred with final art.
 6. [x] Harvest rewards Yaprak and records first-time flower discoveries.
 7. [x] Seed inventory, seed shop and basic decoration shop are implemented.
 8. [~] Placement and removal are implemented; moving an already placed decoration is not yet supported.
@@ -60,7 +59,7 @@ A merged PR or green CI run is not proof of visual or touch acceptance. Keep imp
 ### P0-C: Cat and ambient life
 1. [x] First-run naming prompt; the player chooses the cat's name.
 2. [x] Cat is an autonomous world character, not an avatar or static decoration.
-3. [~] Roaming, sit/sleep and tap reactions are implemented; dedicated idle breathing/tail-motion polish remains.
+3. [x] Roaming, sit/sleep and tap reactions are implemented with procedural rendering; decorative idle breathing/tail-motion polish is deferred.
 4. [~] Cat can approach a tapped location and visit planted flowers; butterfly, toy, bed and bowl interactions remain.
 5. Sunny-place and veranda preference remains to be implemented.
 6. [x] Persist location/behavior safely; restore to a valid garden position after reload.
@@ -68,8 +67,8 @@ A merged PR or green CI run is not proof of visual or touch acceptance. Keep imp
 **Acceptance:** cat remains visually consistent across states, never blocks core controls and behaves calmly rather than constantly wandering.
 
 ### P0-D: World, time and weather
-1. [~] One Home Garden with cottage, pond, beds, path and gate is in place; final scene composition/visual acceptance remains.
-2. [~] Fixed isometric camera, one-finger pan and pinch zoom are implemented in main; device acceptance remains.
+1. [x] One Home Garden with cottage, pond, beds, path and gate is represented with procedural drawings; final artwork/composition is deferred.
+2. [x] Fixed isometric camera, one-finger pan and pinch zoom are implemented; pinch/pan behavior was tested on the MatePad.
 3. [~] Spring is the art direction; a season-state system is not implemented.
 4. [x] Weather is selected once per local day from sunny, cloudy, rainy and foggy.
 5. [~] Local time is read for status/ambience; full day/night lighting acceptance remains.
@@ -103,7 +102,7 @@ A merged PR or green CI run is not proof of visual or touch acceptance. Keep imp
 6. [x] Add platform-aware install entry: native prompt where supported and Safari Add to Home Screen instructions on iOS.
 7. [x] Service worker precaches the lightweight app shell and PWA install icons; final artwork will return in the deferred visual phase.
 8. [~] Versioned cache invalidation is implemented; installed-device update acceptance remains pending.
-9. [x] No server/account requirement; runtime art is local and precached.
+9. [x] No server/account requirement; the active runtime uses procedural Canvas drawing and only the lightweight app shell/PWA icons are precached.
 **Acceptance:** after one successful online load/install, the app launches offline, keeps progress after reload/update and can export/import a backup.
 
 ### P1: Polish and release readiness
@@ -117,19 +116,19 @@ A merged PR or green CI run is not proof of visual or touch acceptance. Keep imp
 
 ## 4. Critical path and schedule
 
-The schedule is a target, not permission to ship unfinished work.
+The schedule is a target, not permission to ship unfinished work. The sequence below replaces the earlier art-first schedule.
 
-| Target window | Milestone | Exit condition |
+| Phase | Milestone | Exit condition |
 |---|---|---|
-| Dec 22–23 | Product/design docs + art pipeline | decisions documented; asset naming, anchors and first visual test approved |
-| Dec 23–24 | Environment + cat art pack | coherent scene kit and cat states ready for integration |
-| Dec 24–25 | Renderer integration + flower art | no geometric placeholder scene; six species/stages render correctly |
-| Dec 25–26 | Core loop + collection/economy | plant, water, growth, harvest, reward and decorate loop works |
-| Dec 26–27 | Time/weather/cat/letter | world ambience and character interactions work; private letter slot ready |
-| Dec 27–28 | IndexedDB + PWA/offline | migration, backup, install and offline tests pass |
-| Dec 28–29 | Device QA + release candidate | P0 bugs closed; visual and usability acceptance passed |
+| 1 | Core garden loop | Touch-first plant, water, growth, harvest, shop, collection and decoration flows pass end-to-end tests. |
+| 2 | Save reliability and offline | Newest-valid-save recovery, backup round-trip, offline cold launch and update migration are verified. |
+| 3 | Cat, world and progression | Cat interactions, weather/time behavior, rewards, collection goals and future-area progression are complete. |
+| 4 | Personal gift reveal | Mailbox/letter flow is complete; owner supplies private wording locally. |
+| 5 | Device acceptance | Phone/tablet touch, save, reload, offline and install/update behavior pass. |
+| 6 | Final visual production | Only now produce/integrate the final art pack, animation and scene polish. |
+| 7 | Release candidate | Final regression, accessibility, performance and release notes pass. |
 
-If a milestone slips, cut optional polish before reducing art quality, save reliability or core-loop correctness.
+If a phase slips, cut optional polish and keep final artwork at the end. Do not compromise save reliability or core-loop correctness.
 
 ## 5. Definition of done
 
