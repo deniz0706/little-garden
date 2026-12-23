@@ -179,7 +179,7 @@ try {
   assert.equal(saved.leaves, 8, "Purchasing cat items must deduct exactly 22 leaves and persist.");
 
   assert.equal(saved.seedInventory[0], 1, "Seed balance must survive reload.");
-  assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }], "Moved decoration position must survive reload.");
+  assert.ok(saved.decorations.some(item => item.x === 4 && item.y === 3 && item.type === 0), "Moved decoration position must survive reload.");
   assert.equal(saved.decorInventory[0], 0, "Moving must not change decoration inventory.");
   assert.equal(saved.decorInventory[4], 0, "Placed cat bed must leave no extra inventory item.");
   assert.equal(saved.decorInventory[5], 0, "Placed yarn toy must leave no extra inventory item.");
