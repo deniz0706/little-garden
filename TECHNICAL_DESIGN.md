@@ -160,7 +160,7 @@ Automated:
 - `node --check app.js` (or each JS module).
 - Manifest JSON parse.
 - Validate sprite manifest records, local file paths, actual image dimensions, complete frame grids and PNG transparency support.
-- Validate save migration and growth-stage calculations with deterministic timestamps.
+- Validate save migration, restored plot/cat sanitization, and growth-stage calculations with deterministic timestamps.
 - Add browser-level tests for IndexedDB migration, backup round-trip and asset rendering when a browser test harness is introduced.
 
 Manual:
