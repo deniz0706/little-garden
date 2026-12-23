@@ -34,14 +34,12 @@ const FLOWERS = [
   { name: "Gül" }, { name: "Şakayık" }, { name: "Ortanca" }
 ];
 const isReservedDecorTile = (x, y) => x === 7 && y === 9;
-const HOME_GARDEN_PLOT_TILES=vm.runInNewContext("("+source.slice(source.indexOf("  const HOME_GARDEN_PLOT_TILES=")+ "  const HOME_GARDEN_PLOT_TILES=".length,source.indexOf(";\\n  const MEADOW_PLOT_TILES="))+")");
-const isHomeGardenPlotTile=vm.runInNewContext("("+source.slice(source.indexOf("  function isHomeGardenPlotTile("),source.indexOf("\\n  function isMeadowPlotTile(")).trim()+")",{HOME_GARDEN_PLOT_TILES});
-const isMeadowUnlocked=vm.runInNewContext("("+source.slice(source.indexOf("  function isMeadowUnlocked("),source.indexOf("\\n  function isMeadowPlotTile(")).trim()+")",{state});
-const isMeadowPlotTile=vm.runInNewContext("("+source.slice(source.indexOf("  function isMeadowPlotTile("),source.indexOf("\\n  function isReservedDecorTile(")).trim()+")",{MEADOW_PLOT_TILES});
-const isPlantablePlotTile=vm.runInNewContext("("+source.slice(source.indexOf("  function isPlantablePlotTile("),source.indexOf("\\n  function isReservedDecorTile(")).trim()+")",{isHomeGardenPlotTile,isMeadowPlotTile,isMeadowUnlocked});
-const MEADOW_PLOT_TILES=vm.runInNewContext("("+source.slice(source.indexOf("  const MEADOW_PLOT_TILES=")+ "  const MEADOW_PLOT_TILES=".length,source.indexOf(";\n  const RESERVED_DECOR_AREAS="))+")");
-const isMeadowUnlocked=vm.runInNewContext("("+source.slice(source.indexOf("  function isMeadowUnlocked("),source.indexOf("\n  function isMeadowPlotTile(")).trim()+")",{state});
-const isMeadowPlotTile=vm.runInNewContext("("+source.slice(source.indexOf("  function isMeadowPlotTile("),source.indexOf("\n  function isReservedDecorTile(")).trim()+")",{MEADOW_PLOT_TILES});
+const HOME_GARDEN_PLOT_TILES = [[5,10],[6,10],[7,10],[8,10],[5,11],[6,11],[7,11],[8,11],[5,12],[6,12],[7,12],[8,12]];
+const MEADOW_PLOT_TILES = [[6,3],[7,3],[8,3]];
+const isHomeGardenPlotTile = (x,y) => HOME_GARDEN_PLOT_TILES.some(([px,py])=>px===x&&py===y);
+const isMeadowUnlocked = () => new Set(state.discoveredFlowers||[]).size>=6;
+const isMeadowPlotTile = (x,y) => MEADOW_PLOT_TILES.some(([px,py])=>px===x&&py===y);
+const isPlantablePlotTile = (x,y) => isHomeGardenPlotTile(x,y)||(isMeadowPlotTile(x,y)&&isMeadowUnlocked());
 const sandbox = {
   state, DECORATIONS, FLOWERS, COLLECTION_MILESTONES, HOME_GARDEN_PLOT_TILES, MEADOW_PLOT_TILES, isHomeGardenPlotTile, isMeadowUnlocked, isMeadowPlotTile, isPlantablePlotTile, MAP_W: 15, MAP_H: 15,
   key: (x, y) => String(x) + "," + String(y),
@@ -67,6 +65,9 @@ assert.equal(saves, 1, "Placing is saved.");
 state.tool = "move";
 interact(13, 12);
 assert.deepEqual(JSON.parse(JSON.stringify(state.pendingDecorationMove)), { x: 13, y: 12 });
+interact(5, 10);
+assert.deepEqual(JSON.parse(JSON.stringify(state.decorations[0])), original, "A designated planting bed must not accept a moved decoration.");
+assert.deepEqual(JSON.parse(JSON.stringify(state.pendingDecorationMove)), { x: 13, y: 12 }, "A planting bed must be rejected without cancelling the move.");
 interact(5, 10);
 assert.deepEqual(JSON.parse(JSON.stringify(state.decorations[0])), original, "A designated planting bed must not accept a moved decoration.");
 assert.deepEqual(JSON.parse(JSON.stringify(state.pendingDecorationMove)), { x: 13, y: 12 }, "A planting bed must be rejected without cancelling the move.");
