@@ -66,7 +66,7 @@ for(const [mood,moving,expected] of fallbackCases){
 state.cat.mood="sit";state.cat.moving=false;state.cat.x=8.1;state.cat.y=6.25;state.weather="rainy";calls.length=0;
 const rainyFallbackCat=vm.runInNewContext("("+app.slice(start,end).trim()+")",{
   state,
-  drawWorldSprite:(id)=>{calls.push(id);return id==="cat_pose_sit";},
+  drawWorldSprite:(id)=>{calls.push(id);return false;},
   drawProceduralCat:()=>{throw new Error("Yağmur sığınağı pozunun statik yedeği bulunmalı.");},
   Math
 });
