@@ -67,7 +67,7 @@ jobs:
         run: node scripts/test_placement.mjs
       - name: Yedek kedi durumunu test et
         run: node scripts/test_backup_cat.mjs
-      - name: Geri yüklenen kayıtları temizle ve uyumluluğu doğrula
+      - name: Kayıt temizleme ve depolar arası kurtarmayı test et
         run: node scripts/test_save_sanitization.mjs
       - name: Azaltılmış hareket yenilemesini test et
         run: node scripts/test_reduced_motion.mjs

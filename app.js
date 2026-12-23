@@ -300,6 +300,31 @@
     }
     return clean;
   }
+  function isValidSaveSnapshot(s){
+    if(!s||typeof s!=="object"||Array.isArray(s))return false;
+    if(s.schemaVersion!==undefined&&(!Number.isInteger(s.schemaVersion)||s.schemaVersion<0||s.schemaVersion>1))return false;
+    const known=["plots","leaves","cat","catName","letterOpened","seedInventory","selectedSeed","discoveredFlowers","decorInventory","decorations"];
+    if(!known.some(k=>Object.prototype.hasOwnProperty.call(s,k)))return false;
+    if(s.savedAt!==undefined&&(!Number.isFinite(s.savedAt)||s.savedAt<=0))return false;
+    if(s.plots!==undefined&&(!s.plots||typeof s.plots!=="object"||Array.isArray(s.plots)))return false;
+    if(s.leaves!==undefined&&!Number.isFinite(s.leaves))return false;
+    if(s.cat!==undefined&&(!s.cat||typeof s.cat!=="object"||Array.isArray(s.cat)))return false;
+    if(s.catName!==undefined&&typeof s.catName!=="string")return false;
+    if(s.letterOpened!==undefined&&typeof s.letterOpened!=="boolean")return false;
+    for(const key of ["seedInventory","discoveredFlowers","decorInventory","decorations"]){
+      if(s[key]!==undefined&&!Array.isArray(s[key]))return false;
+    }
+    if(s.selectedSeed!==undefined&&!Number.isInteger(s.selectedSeed))return false;
+    return true;
+  }
+  function chooseNewestSave(indexedSave,fallbackSave){
+    const indexedValid=isValidSaveSnapshot(indexedSave),fallbackValid=isValidSaveSnapshot(fallbackSave);
+    if(!indexedValid)return fallbackValid?fallbackSave:null;
+    if(!fallbackValid)return indexedSave;
+    const indexedTime=Number.isFinite(indexedSave.savedAt)?indexedSave.savedAt:0;
+    const fallbackTime=Number.isFinite(fallbackSave.savedAt)?fallbackSave.savedAt:0;
+    return fallbackTime>indexedTime?fallbackSave:indexedSave;
+  }
   function applySave(s){
     if(!s||typeof s!=="object"||Array.isArray(s)||s.schemaVersion>1)return false;
     const hasKnownField=["plots","leaves","cat","catName","letterOpened"].some(k=>Object.prototype.hasOwnProperty.call(s,k));
@@ -335,7 +360,7 @@
     return saveQueue;
   }
   async function load(){
-    let indexedSave=null;
+    let indexedSave=null,fallbackSave=null;
     try{
       const db=await openSaveDB();
       if(db)indexedSave=await new Promise((resolve,reject)=>{
@@ -343,17 +368,18 @@
         request.onsuccess=()=>resolve(request.result||null);
         request.onerror=()=>reject(request.error||new Error("Kayıt okunamadı"));
       });
-    }catch(error){console.warn("IndexedDB okunamadı; eski kayıt deneniyor.",error)}
-    if(indexedSave&&applySave(indexedSave))return;
+    }catch(error){console.warn("IndexedDB okunamadı; yerel yedek deneniyor.",error)}
+    try{fallbackSave=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}
+    catch(error){console.warn("Yerel yedek okunamadı.",error)}
+    const selectedSave=chooseNewestSave(indexedSave,fallbackSave);
+    if(!selectedSave||!applySave(selectedSave))return;
+    const recoveredSnapshot=saveSnapshot();
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(recoveredSnapshot))}
+    catch(error){console.warn("Yerel yedek güncellenemedi; mevcut kopya korunuyor.",error)}
     try{
-      const legacy=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
-      if(legacy&&applySave(legacy)){
-        try{
-          const db=await openSaveDB();
-          if(db)await writeSave(db,saveSnapshot());
-        }catch(error){console.warn("Kayıt taşınamadı; localStorage kaydı korunuyor.",error)}
-      }
-    }catch(error){console.warn("Kayıt verisi okunamadı.",error)}
+      const db=await openSaveDB();
+      if(db)await writeSave(db,recoveredSnapshot);
+    }catch(error){console.warn("Kayıt eşitlenemedi; seçilen yerel kopya korunuyor.",error)}
   }
   const activePointers=new Map();
   let gesture=null;
