@@ -139,4 +139,5 @@ rainState.plots["8,10"] = { planted: true, type: 2, plantedAt: now, wateredAt: n
 assert.equal(applyRain(), false, "Sunny weather must not water crops.");
 assert.ok(source.includes('window.addEventListener("pageshow",()=>{clock();draw()})'),
   "BFCache/pageshow resume must recalculate local time and weather.");
-\nconsole.log("Büyüme, clock rollback/forward, deterministic weather, rain idempotence and resume tests passed.");
+
+console.log("Büyüme, clock rollback/forward, deterministic weather, rain idempotence and resume tests passed.");
