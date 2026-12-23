@@ -191,7 +191,7 @@ try {
   await page.locator("#letter-edit").tap();
   await page.locator("#letter-editor-text").fill(privateLetter);
   await page.locator("#letter-editor-save").tap();
-  await page.waitForFunction(() => localStorage.getItem("little-garden-private-letter-v1")?.includes("Garden QA"));
+  await page.waitForFunction(() => localStorage.getItem("little-garden-private-letter-v1")?.startsWith("Sevgilim,"));
   assert.match(await page.locator("#letter-state").textContent(), /Garden QA/, "The private letter should replace the cat-name token.");
   await page.reload({ waitUntil: "networkidle" });
   await page.locator("#letter-modal").evaluate(element => element.classList.remove("hidden"));
