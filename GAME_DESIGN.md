@@ -113,7 +113,7 @@ Single currency: **Yaprak**.
 Potential earn sources:
 - First-time discovery of a flower species.
 - Harvests, with sensible limits to prevent farming exploits.
-- Gentle milestones/achievements.
+- One-time collection milestone bonuses: +2 Yaprak at 1 unique species, +8 at 3 and +16 at 6. Reward IDs persist in local saves/backups so they cannot be claimed twice.
 - Cat and world discoveries.
 
 Potential spend sources:
