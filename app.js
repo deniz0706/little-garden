@@ -412,7 +412,7 @@
         if(state.weather==="rainy"&&Math.hypot(c.x-8.1,c.y-6.25)<.65){
           c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;return;
         }
-        const nearbyCatItem=state.decorations.find(item=>DECORATIONS[item.type]?.catAction&&Math.hypot(c.x-item.x,c.y-item.y)<.65);
+        const nearbyCatItem=(state.decorations||[]).find(item=>DECORATIONS[item.type]?.catAction&&Math.hypot(c.x-item.x,c.y-item.y)<.65);
         if(nearbyCatItem){
           c.moving=false;
           if(DECORATIONS[nearbyCatItem.type].catAction==="sleep"){
@@ -435,7 +435,7 @@
         }
       }
       const planted=Object.entries(state.plots).filter(([,plot])=>plot?.planted);
-      const catItems=state.decorations.filter(item=>DECORATIONS[item.type]?.catAction);
+      const catItems=(state.decorations||[]).filter(item=>DECORATIONS[item.type]?.catAction);
       if(state.weather==="rainy"&&Math.random()<.6){
         c.targetX=8.1;c.targetY=6.25;
       }else if(state.weather==="sunny"&&hour>=8&&hour<18&&Math.random()<.3){
