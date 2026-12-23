@@ -15,12 +15,12 @@ const sanitizeBackupCat = vm.runInNewContext(
 const imported = sanitizeBackupCat({
   x: 2.5, y: 3.5, targetX: 12.5, targetY: 7.5,
   phase: 1.25, moving: true, pets: 42, heartUntil: 123,
-  mood: "sleep", moodUntil: 456, nextMoodAt: 789
+  mood: "meow", moodUntil: 456, nextMoodAt: 789
 });
 assert.deepEqual(JSON.parse(JSON.stringify(imported)), {
   x: 2.5, y: 3.5, targetX: 12.5, targetY: 7.5,
   phase: 1.25, moving: true, pets: 42, heartUntil: 123,
-  mood: "sleep", moodUntil: 456, nextMoodAt: 789
+  mood: "meow", moodUntil: 456, nextMoodAt: 789
 }, "Yedekteki kedi durumu eksiksiz geri yüklenmeli.");
 
 const malformed = sanitizeBackupCat({
