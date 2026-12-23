@@ -58,23 +58,21 @@ const interact = vm.runInNewContext(
 );
 
 interact(13, 12);
-assert.deepEqual(JSON.parse(JSON.stringify(state.decorations)), [{ x: 8, y: 12, type: 0 }]);
+assert.deepEqual(JSON.parse(JSON.stringify(state.decorations)), [{ x: 13, y: 12, type: 0 }]);
 assert.equal(state.decorInventory[0], 0, "Placing consumes exactly one item.");
 assert.equal(saves, 1, "Placing is saved.");
 
 state.tool = "move";
 interact(13, 12);
 assert.deepEqual(JSON.parse(JSON.stringify(state.pendingDecorationMove)), { x: 13, y: 12 });
-interact(5, 10);
-assert.deepEqual(JSON.parse(JSON.stringify(state.decorations[0])), original, "A designated planting bed must not accept a moved decoration.");
-assert.deepEqual(JSON.parse(JSON.stringify(state.pendingDecorationMove)), { x: 13, y: 12 }, "A planting bed must be rejected without cancelling the move.");
-interact(5, 10);
-assert.deepEqual(JSON.parse(JSON.stringify(state.decorations[0])), original, "A designated planting bed must not accept a moved decoration.");
-assert.deepEqual(JSON.parse(JSON.stringify(state.pendingDecorationMove)), { x: 13, y: 12 }, "A planting bed must be rejected without cancelling the move.");
 assert.match(notices.at(-1), /boş kareye dokun/);
-
 const original = { ...state.decorations[0] };
 const savesBeforeInvalid = saves;
+
+interact(5, 10);
+assert.deepEqual(JSON.parse(JSON.stringify(state.decorations[0])), original, "A designated planting bed must not accept a moved decoration.");
+assert.deepEqual(JSON.parse(JSON.stringify(state.pendingDecorationMove)), { x: 13, y: 12 }, "A planting bed must be rejected without cancelling the move.");
+
 interact(7, 9);
 assert.deepEqual(JSON.parse(JSON.stringify(state.decorations[0])), original, "Reserved destination must not move the item.");
 assert.deepEqual(JSON.parse(JSON.stringify(state.pendingDecorationMove)), { x: 13, y: 12 }, "Invalid destination keeps the selection.");
