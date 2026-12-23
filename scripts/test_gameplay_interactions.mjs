@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const start = source.indexOf("  function interact(");
-const end = source.indexOf("  function updateCounts(", start);
+const end = source.indexOf("\n  function petCat(", start);
 assert.notEqual(start, -1, "Etkileşim fonksiyonu bulunamadı.");
 assert.notEqual(end, -1, "Etkileşim fonksiyonunun sonu bulunamadı.");
 const hour = 60 * 60 * 1000, now = 10 * hour;
