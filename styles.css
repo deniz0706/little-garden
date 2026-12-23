@@ -29,3 +29,5 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{sc
 }
 
 .install-toggle{background:#e8efdf;color:#587650;border-color:#d4e1ca}#install-toggle[hidden]{display:none}.install-steps{margin:0 0 16px;padding-left:22px;color:#667861;font-size:12px;line-height:1.8}.install-steps li{padding-left:3px;margin:5px 0}
+
+.milestone-heading{margin:18px 0 8px;color:#71816b;font-size:11px;font-weight:700;letter-spacing:.7px}.milestone-list{display:grid;gap:7px}.milestone-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid #e7e9dc;border-radius:12px;background:#fffdf5;opacity:.62}.milestone-row.unlocked{opacity:1;background:#f1f5e9;border-color:#dce7d3}.milestone-marker{width:22px;height:22px;display:grid;place-items:center;flex:none;border-radius:50%;background:#edf0e7;color:#83917b;font-size:12px;font-weight:700}.milestone-row.unlocked .milestone-marker{background:#dce9d2;color:#56734e}.milestone-info{display:grid;gap:2px}.milestone-info strong{font:600 12px Georgia,serif;color:#53664e}.milestone-info small{font-size:10px;color:#98a18f}
