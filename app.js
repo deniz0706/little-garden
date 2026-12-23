@@ -61,6 +61,16 @@
   function diamond(x,y,w,h,fill,stroke){ctx.beginPath();ctx.moveTo(x,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x,y+h/2);ctx.lineTo(x-w/2,y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
   function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
   function worldToScreen(x,y){const p=iso(x,y),w=canvas.clientWidth,h=canvas.clientHeight,z=state.camera.zoom;return{x:p.x*z+state.camera.x+w/2,y:p.y*z+state.camera.y+h*.43}}
+  function screenToWorld(px,py){
+    const w=canvas.clientWidth,h=canvas.clientHeight,z=state.camera.zoom;
+    const sx=(px-state.camera.x-w/2)/z,sy=(py-state.camera.y-h*.43)/z;
+    const a=sx/(TILE_W/2),b=sy/(TILE_H/2);
+    return{x:(a+b)/2,y:(b-a)/2};
+  }
+  function cameraForPinch(anchor,midpoint,zoom){
+    const p=iso(anchor.x,anchor.y),w=canvas.clientWidth,h=canvas.clientHeight;
+    return{x:midpoint.x-w/2-p.x*zoom,y:midpoint.y-h*.43-p.y*zoom,zoom};
+  }
   function drawWorldSprite(id,x,y,scale=1,animate=true){
     const asset=spriteAssets.get(id);if(!asset)return false;
     const z=state.camera.zoom*scale,p=worldToScreen(x,y),count=asset.frame.count;
@@ -324,10 +334,59 @@
       }
     }catch(error){console.warn("Kayıt verisi okunamadı.",error)}
   }
-  let pointer=null;
-  canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};$("hint").classList.add("hide")});
-  canvas.addEventListener("pointermove",e=>{if(!pointer)return;const dx=e.clientX-pointer.lastX,dy=e.clientY-pointer.lastY;if(Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>5)pointer.moved=true;if(pointer.moved){state.camera.x+=dx;state.camera.y+=dy;draw()}pointer.lastX=e.clientX;pointer.lastY=e.clientY});
-  canvas.addEventListener("pointerup",e=>{if(!pointer)return;if(!pointer.moved){const r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,mp=worldToScreen(6.1,7.7),cp=worldToScreen(state.cat.x,state.cat.y);if(Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter()}else if(Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){state.cat.pets=(state.cat.pets||0)+1;state.cat.heartUntil=Date.now()+1250;state.cat.mood="sit";state.cat.moodUntil=Date.now()+3500;notify((state.catName||"Minik dostun")+" mırlıyor. ♡ ("+state.cat.pets+")");playSound("cat");save();draw()}else{const t=nearestTile(px,py);if(t)interact(t.x,t.y)}}pointer=null});
+  const activePointers=new Map();
+  let gesture=null;
+  function canvasPoint(event){const rect=canvas.getBoundingClientRect();return{x:event.clientX-rect.left,y:event.clientY-rect.top}}
+  function pointDistance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+  function pointMidpoint(a,b){return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
+  function beginPinch(){
+    const points=[...activePointers.values()].slice(0,2),midpoint=pointMidpoint(points[0],points[1]);
+    gesture={type:"pinch",initialDistance:Math.max(1,pointDistance(points[0],points[1])),initialZoom:state.camera.zoom,anchor:screenToWorld(midpoint.x,midpoint.y)};
+  }
+  function handleCanvasTap(px,py){
+    const mp=worldToScreen(6.1,7.7),cp=worldToScreen(state.cat.x,state.cat.y);
+    if(Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter()}
+    else if(Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){
+      state.cat.pets=(state.cat.pets||0)+1;state.cat.heartUntil=Date.now()+1250;state.cat.mood="sit";state.cat.moodUntil=Date.now()+3500;
+      notify((state.catName||"Minik dostun")+" mırlıyor. ♡ ("+state.cat.pets+")");playSound("cat");save();draw();
+    }else{const tile=nearestTile(px,py);if(tile)interact(tile.x,tile.y)}
+  }
+  function releasePointer(event,cancelled=false){
+    const point=canvasPoint(event);
+    if(activePointers.has(event.pointerId))activePointers.set(event.pointerId,point);
+    if(!cancelled&&gesture?.type==="tap"&&gesture.pointerId===event.pointerId&&!gesture.moved&&activePointers.size===1)handleCanvasTap(point.x,point.y);
+    activePointers.delete(event.pointerId);
+    if(activePointers.size===1){
+      const [pointerId,remaining]=[...activePointers.entries()][0];
+      gesture={type:"pan",pointerId,start:remaining,last:remaining,moved:true};
+    }else if(activePointers.size===0)gesture=null;
+  }
+  canvas.addEventListener("pointerdown",event=>{
+    canvas.setPointerCapture(event.pointerId);
+    const point=canvasPoint(event);activePointers.set(event.pointerId,point);$("hint").classList.add("hide");
+    if(activePointers.size===1)gesture={type:"tap",pointerId:event.pointerId,start:point,last:point,moved:false};
+    else if(activePointers.size===2)beginPinch();
+    else if(activePointers.size>2)gesture={type:"pinch",moved:true};
+  });
+  canvas.addEventListener("pointermove",event=>{
+    if(!activePointers.has(event.pointerId))return;
+    const point=canvasPoint(event);activePointers.set(event.pointerId,point);
+    if(activePointers.size>=2){
+      if(gesture?.type!=="pinch"||!gesture.initialDistance)beginPinch();
+      const points=[...activePointers.values()].slice(0,2),midpoint=pointMidpoint(points[0],points[1]);
+      const distance=pointDistance(points[0],points[1]);
+      const zoom=Math.max(.65,Math.min(1.5,gesture.initialZoom*distance/gesture.initialDistance));
+      state.camera=cameraForPinch(gesture.anchor,midpoint,zoom);draw();
+    }else if(gesture&&gesture.pointerId===event.pointerId){
+      const dx=point.x-gesture.last.x,dy=point.y-gesture.last.y;
+      if(pointDistance(point,gesture.start)>5)gesture.moved=true;
+      if(gesture.moved){gesture.type="pan";state.camera.x+=dx;state.camera.y+=dy;draw()}
+      gesture.last=point;
+    }
+  });
+  canvas.addEventListener("pointerup",event=>releasePointer(event,false));
+  canvas.addEventListener("pointercancel",event=>releasePointer(event,true));
+  canvas.addEventListener("lostpointercapture",event=>{if(activePointers.has(event.pointerId))releasePointer(event,true)});
   canvas.addEventListener("wheel",e=>{e.preventDefault();state.camera.zoom=Math.max(.65,Math.min(1.5,state.camera.zoom*(e.deltaY>0?.92:1.08)));draw()},{passive:false});
   document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tool").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));state.tool=b.dataset.tool;notify(({select:"Bahçeyi keşfet",hoe:"Toprağı hazırlamak için dokun",seed:"Tohum ekmek için toprağa dokun",water:"Sulamak için çiçeğe dokun",cat:"Kediyi göndermek için bir yere dokun",decor:"Dekorasyonu yerleştirmek için boş bir kareye dokun"})[state.tool])}));
   $("camera-home").addEventListener("click",()=>{state.camera={x:0,y:0,zoom:1};draw()});
