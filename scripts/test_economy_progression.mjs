@@ -185,7 +185,7 @@ try {
   await page.waitForSelector("#garden");
   await panGardenUp();
 
-  const beds = [[6,10],[7,10],[8,10],[6,11],[7,11],[8,11]];
+  const beds = [[6,10],[7,10],[8,10],[7,11],[8,11],[8,12]];
   for (let type = 0; type < FLOWERS.length; type++) {
     const [x, y] = beds[type];
     await page.locator('.tool[data-tool="hoe"]').tap();
