@@ -21,7 +21,7 @@ const sanitizeBackupCat=vm.runInNewContext(
   {MAP_W:15}
 );
 const sanitizeSavePlots=vm.runInNewContext(
-  `(${extract("  function sanitizeSavePlots(","  function applySave(")})`,
+  `(${extract("  function sanitizeSavePlots(","  function isValidSaveSnapshot(")})`,
   {MAP_W:15,MAP_H:15,FLOWERS}
 );
 const applySave=vm.runInNewContext(
