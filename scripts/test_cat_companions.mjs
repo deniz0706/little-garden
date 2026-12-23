@@ -90,6 +90,7 @@ const applySave = vm.runInNewContext(
     state: saveState,
     FLOWERS: Array(6).fill({}),
     DECORATIONS,
+    COLLECTION_MILESTONES: [{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],
     MAP_W: 15,
     MAP_H: 15,
     sanitizeSavePlots: plots => plots || {},
