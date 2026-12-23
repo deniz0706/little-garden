@@ -68,24 +68,24 @@ try {
   await page.waitForFunction(() => document.querySelector("#plant-count")?.textContent.includes("0 çiçek"));
 
   await page.locator('.tool[data-tool="hoe"]').tap();
-  await tapTile(8, 8);
+  await tapTile(6, 10);
   await waitForToast("Toprak hazırlandı");
 
   await page.locator('.tool[data-tool="seed"]').tap();
-  await tapTile(8, 8);
+  await tapTile(6, 10);
   await waitForToast("ektin");
 
   await page.locator('.tool[data-tool="water"]').tap();
-  await tapTile(8, 8);
+  await tapTile(6, 10);
   await page.waitForFunction(() => /sulandı|zaten aktif/.test(document.querySelector("#toast")?.textContent || ""));
   const watered = await page.evaluate(() => JSON.parse(localStorage.getItem("little-garden-save-v1")));
-  assert.ok(Number.isFinite(watered.plots["8,8"].wateredAt), "Watering or daily rain must be recorded.");
+  assert.ok(Number.isFinite(watered.plots["6,10"].wateredAt), "Watering or daily rain must be recorded.");
 
   await page.waitForFunction(async () => {
     const raw = localStorage.getItem("little-garden-save-v1");
     if (!raw) return false;
     const save = JSON.parse(raw);
-    return save.plots?.["8,8"]?.planted === true && save.seedInventory?.[0] === 1;
+    return save.plots?.["6,10"]?.planted === true && save.seedInventory?.[0] === 1;
   });
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForFunction(() => document.querySelector("#plant-count")?.textContent.includes("1 çiçek"));
@@ -94,8 +94,8 @@ try {
     const key = "little-garden-save-v1";
     const snapshot = JSON.parse(localStorage.getItem(key));
     snapshot.savedAt = Date.now() + 5000;
-    snapshot.plots["8,8"].plantedAt = Date.now() - 6 * 60 * 60 * 1000;
-    snapshot.plots["8,8"].wateredAt = null;
+    snapshot.plots["6,10"].plantedAt = Date.now() - 6 * 60 * 60 * 1000;
+    snapshot.plots["6,10"].wateredAt = null;
     localStorage.setItem(key, JSON.stringify(snapshot));
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open("little-garden", 1);
@@ -115,11 +115,11 @@ try {
   await page.waitForFunction(() => document.querySelector("#plant-count")?.textContent.includes("1 çiçek"));
 
   await page.locator('.tool[data-tool="select"]').tap();
-  await tapTile(8, 8);
+  await tapTile(6, 10);
   await waitForToast("keşfedildi");
   await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("4 yaprak"));
-  await tapTile(8, 8);
-  await tapTile(8, 8);
+  await tapTile(6, 10);
+  await tapTile(6, 10);
   await page.waitForTimeout(250);
   assert.match(await page.locator("#leaf-count").textContent(), /4 yaprak/, "Repeated harvest taps must not duplicate rewards.");
 
