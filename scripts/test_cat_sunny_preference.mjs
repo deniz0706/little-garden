@@ -12,8 +12,12 @@ function createCat(weather, hour) {
   const state = {
     weather,
     plots: {},
+    discoveredFlowers: [],
+    decorations: [],
     cat: { x: 7.3, y: 7.2, targetX: 7.3, targetY: 7.2, moving: false, phase: 0 }
   };
+  const hasButterflyVisitor=vm.runInNewContext("("+source.slice(source.indexOf("  function hasButterflyVisitor("),source.indexOf("\\n  function butterflyPosition(")).trim()+")",{state});
+  const butterflyPosition=vm.runInNewContext("("+source.slice(source.indexOf("  function butterflyPosition("),source.indexOf("\\n  function drawButterfly(")).trim()+")");
   const fixedMath = Object.create(Math);
   fixedMath.random = () => 0;
   class TestDate extends Date {
@@ -23,7 +27,7 @@ function createCat(weather, hour) {
   }
   const moveCat = vm.runInNewContext(
     "(" + source.slice(start, end).trim() + ")",
-    { state, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate }
+    { state, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition }
   );
   return { state, moveCat };
 }
