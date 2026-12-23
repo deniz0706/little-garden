@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+function extract(startMarker,endMarker){
+  const start=source.indexOf(startMarker),end=source.indexOf(endMarker,start);
+  assert.notEqual(start,-1,`Kod bulunamadı: ${startMarker}`);
+  assert.notEqual(end,-1,`Kod sonu bulunamadı: ${endMarker}`);
+  return source.slice(start,end).trim();
+}
+const FLOWERS=Array.from({length:6},()=>({}));
+const DECORATIONS=Array.from({length:4},()=>({}));
+const state={
+  plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0},
+  catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,
+  discoveredFlowers:[],decorInventory:[1,0,0,0],decorations:[]
+};
+const sanitizeBackupCat=vm.runInNewContext(
+  `(${extract("  function sanitizeBackupCat(","  function validateBackup(")})`,
+  {MAP_W:15}
+);
+const sanitizeSavePlots=vm.runInNewContext(
+  `(${extract("  function sanitizeSavePlots(","  function applySave(")})`,
+  {MAP_W:15,MAP_H:15,FLOWERS}
+);
+const applySave=vm.runInNewContext(
+  `(${extract("  function applySave(","  function writeSave(")})`,
+  {state,FLOWERS,DECORATIONS,MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots}
+);
+
+const valid={
+  schemaVersion:1,
+  plots:{
+    "1,2":{planted:false,tilled:true},
+    "2,3":{planted:true,type:0,plantedAt:100,wateredAt:200}
+  },
+  leaves:42.9,
+  cat:{x:3,y:4,targetX:5,targetY:6,moving:true,pets:7},
+  catName:"Minik",
+  seedInventory:[1,2,3,4,5,6],
+  selectedSeed:2,
+  discoveredFlowers:[0,2],
+  decorInventory:[1,2,3,4],
+  decorations:[{x:8,y:8,type:1}]
+};
+assert.equal(applySave(valid),true,"Geçerli kayıt yüklenmeli.");
+assert.deepEqual(JSON.parse(JSON.stringify(state.plots)),{
+  "1,2":{planted:false,tilled:true},
+  "2,3":{planted:true,type:0,plantedAt:100,wateredAt:200}
+},"Geçerli tarla verileri ve büyüme zamanları aynen korunmalı.");
+assert.equal(state.leaves,42,"Yaprak bakiyesi tam sayıya çevrilmeli.");
+assert.equal(state.cat.pets,7,"Kedi etkileşim sayısı korunmalı.");
+
+const corrupted={
+  schemaVersion:1,
+  plots:{
+    "4,4":{planted:true,type:1,plantedAt:300,wateredAt:350},
+    "15,4":{planted:false,tilled:true},
+    "bad-key":{planted:false,tilled:true},
+    "5,5":{planted:true,type:99,plantedAt:400},
+    "6,6":{planted:true,type:2,plantedAt:0},
+    "7,7":{planted:false,tilled:false},
+    "8,8":null
+  },
+  leaves:999999999,
+  cat:{x:999,y:-5,targetX:"bad",targetY:NaN,pets:-10,mood:"flying"},
+  seedInventory:[-3,100000,2,3,4,5],
+  decorInventory:[-1,100000,2,3],
+  decorations:[{x:8,y:8,type:1}]
+};
+assert.equal(applySave(corrupted),true,"Şeması tanınan bozuk kayıt güvenli biçimde yüklenebilmeli.");
+assert.deepEqual(JSON.parse(JSON.stringify(state.plots)),{
+  "4,4":{planted:true,type:1,plantedAt:300,wateredAt:350}
+},"Geçersiz veya sınır dışı tarlalar atlanmalı, geçerli tarla korunmalı.");
+assert.equal(state.leaves,1000000,"Yaprak miktarı güvenli üst sınırda tutulmalı.");
+assert.equal(state.cat.x,14,"Kedi koordinatları harita içinde sınırlandırılmalı.");
+assert.equal(state.cat.y,0,"Negatif kedi koordinatları sıfıra çekilmeli.");
+assert.equal(state.cat.pets,0,"Geçersiz kedi sayacı temizlenmeli.");
+assert.equal(state.cat.mood,"idle","Bilinmeyen kedi davranışı idle durumuna dönmeli.");
+assert.equal(state.seedInventory[0],0,"Negatif tohum stoğu sıfırlanmalı.");
+assert.equal(state.seedInventory[1],9999,"Tohum stoğu üst sınırı uygulanmalı.");
+assert.equal(state.decorInventory[0],0,"Negatif dekor stoğu sıfırlanmalı.");
+assert.equal(state.decorInventory[1],9999,"Dekor stoğu üst sınırı uygulanmalı.");
+assert.equal(applySave({schemaVersion:2,plots:{},leaves:0}),false,
+  "Desteklenmeyen yeni kayıt şeması reddedilmeli.");
+
+console.log("Kayıt temizleme, sınır doğrulama ve eski kayıt uyumluluğu testleri başarılı.");
