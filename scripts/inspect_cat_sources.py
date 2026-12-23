@@ -66,7 +66,8 @@ for name, (zip_name, suffix) in SHEETS.items():
         "suggested_old_grid": "3x2 overlay shown in preview; verify visually"
     })
 (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-print(json.dumps(report, indent=2))\n
+print(json.dumps(report, indent=2))
+
 # Build the exact production atlases and export animated previews. This lets us
 # inspect frame order, transparency, and baseline stability before any art changes.
 spec = importlib.util.spec_from_file_location("prepare_cat_sprites", ROOT / "scripts" / "prepare_cat_sprites.py")
