@@ -32,7 +32,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           path: preview-source
-      - name: Görsel paketlerini aç ve manifest dosyalarını doğrula
+      - name: Görsel paketlerini iki sürüm için de aç
         run: |
           set -euo pipefail
           for source in main-source preview-source; do
@@ -42,35 +42,6 @@ jobs:
               exit 1
             fi
             unzip -oq "$bundle" -d "$source"
-            python - "$source" <<'PY'
-          import json
-          import pathlib
-          import sys
-
-          root = pathlib.Path(sys.argv[1])
-          manifest_path = root / "assets/asset-manifest.json"
-          if not manifest_path.is_file():
-              raise SystemExit(f"::error::Manifest bulunamadı: {manifest_path}")
-          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-          assets = manifest.get("assets")
-          if not isinstance(assets, list):
-              raise SystemExit(f"::error::Manifest assets listesi geçersiz: {manifest_path}")
-          missing = []
-          for asset in assets:
-              src = asset.get("src") if isinstance(asset, dict) else None
-              if not isinstance(src, str) or not src:
-                  missing.append(f"<invalid src> ({asset!r})")
-                  continue
-              path = (root / src).resolve()
-              if root.resolve() not in path.parents or not path.is_file():
-                  missing.append(src)
-          if missing:
-              print("Eksik manifest varlıkları:")
-              for item in missing:
-                  print(f" - {item}")
-              raise SystemExit(1)
-          print(f"{root.name}: {len(assets)} manifest varlığı doğrulandı.")
-          PY
           done
       - name: Python ortamını hazırla
         uses: actions/setup-python@v5
@@ -87,6 +58,41 @@ jobs:
           python main-source/scripts/prepare_cat_sprites.py
           python preview-source/scripts/build_pwa_icons.py
           python preview-source/scripts/prepare_cat_sprites.py
+
+      - name: Hazırlanan bütün manifest varlıklarını doğrula
+        run: |
+          set -euo pipefail
+          for source in main-source preview-source; do
+            python - "$source" <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          root = pathlib.Path(sys.argv[1]).resolve()
+          manifest_path = root / "assets/asset-manifest.json"
+          if not manifest_path.is_file():
+              raise SystemExit(f"::error::Manifest bulunamadı: {manifest_path}")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          assets = manifest.get("assets")
+          if not isinstance(assets, list):
+              raise SystemExit(f"::error::Manifest assets listesi geçersiz: {manifest_path}")
+          missing = []
+          for asset in assets:
+              src = asset.get("src") if isinstance(asset, dict) else None
+              if not isinstance(src, str) or not src:
+                  missing.append(f"<invalid src> ({asset!r})")
+                  continue
+              path = (root / src).resolve()
+              if root not in path.parents or not path.is_file():
+                  missing.append(src)
+          if missing:
+              print("Eksik manifest varlıkları:")
+              for item in missing:
+                  print(f" - {item}")
+              raise SystemExit(1)
+          print(f"{root.name}: {len(assets)} manifest varlığı doğrulandı.")
+          PY
+          done
 
           mkdir -p public
           cp -a main-source/. public/
