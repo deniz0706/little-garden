@@ -16,7 +16,7 @@ function extract(startMarker, endMarker) {
   return source.slice(start, end).trim();
 }
 const waterPlant = vm.runInNewContext(
-  `(${extract("  function waterPlant(", "  function getGrowth(")})`,
+  `(${extract("  function waterPlant(", "  function waterRainPlants(")})`,
   { Date: TestDate }
 );
 const state = { weather: "rainy", plots: {} };
