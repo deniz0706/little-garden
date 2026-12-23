@@ -14,7 +14,7 @@ function createMoveCat(weather){
   const butterflyPosition=vm.runInNewContext("("+source.slice(source.indexOf("  function butterflyPosition("),source.indexOf("\n  function drawButterfly(")).trim()+")");
   const fixedMath=Object.create(Math);fixedMath.random=()=>0;
   class TestDate extends Date {static now(){return 1000}}
-  const moveCat=vm.runInNewContext("("+source.slice(start,end).trim()+")",{state,MAP_W:18,MAP_H:18,Math:fixedMath,Date:TestDate,hasButterflyVisitor,butterflyPosition});
+  const moveCat=vm.runInNewContext("("+source.slice(start,end).trim()+")",{state,MAP_W:18,MAP_H:18,Math:fixedMath,Date:TestDate,hasButterflyVisitor,butterflyPosition,isCatWalkableAt:()=>true});
   return {state,moveCat};
 }
 
