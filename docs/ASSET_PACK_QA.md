@@ -1,7 +1,7 @@
 # First Generated Asset Pack: QA Inventory
 
-**Status:** review candidate, not runtime-integrated  
-**Review date:** 2026-12-22  
+**Status:** selected assets runtime-integrated; visual acceptance still pending  
+**Audit date:** 2026-12-23  
 **Source:** 14 exported 2720×1530 JPG sheets supplied for Little Garden
 
 ## Inventory
@@ -45,7 +45,7 @@ The current renderer already exposes these IDs:
 - Cat: `cat_idle`, `cat_walk`, `cat_sit`, `cat_sleep`
 - Flowers: `flower_<species>_stage_<0-4>`
 
-The current runtime manifest is intentionally empty. Do not copy `asset-review-manifest.json` over `assets/asset-manifest.json`: its fields and provisional IDs do not match the runtime schema.
+The runtime manifest is now populated with the selected production candidates, including all 30 flower stages, cat state atlases, cottage, ground, environment and selected props. Do not copy `asset-review-manifest.json` over `assets/asset-manifest.json`: its fields and provisional IDs do not match the runtime schema.
 
 ## Next steps
 
@@ -65,7 +65,7 @@ The current runtime manifest is intentionally empty. Do not copy `asset-review-m
 - The first WebP archive contained one zero-byte effect file; this was caught and corrected by rebuilding the archive from the PNG sources.
 - Corrected archive: `Little_Garden_WebP_Import_Bundle_v2.zip` (98 WebP files, 15,181,349 bytes compressed; ZIP integrity test passed).
 - The archive contains an `assets/` directory and `IMPORT_INDEX.json` with dimensions and file sizes.
-- This validates packaging only. It does not approve camera consistency, anchors, growth-stage order or runtime integration.
+- This validates packaging only. Selected assets have since been mapped into the runtime manifest and renderer; packaging validation still does not approve camera consistency, anchors, alpha edges or in-game visual quality.
 
 ## Visual QA: flower stage order and cat poses
 
