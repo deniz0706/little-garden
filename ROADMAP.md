@@ -28,7 +28,7 @@ Implemented in `main`:
 Still not release-approved:
 - Full phone/tablet visual acceptance of the art pack: scale, anchors, alpha edges, composition and depth overlap. Some procedural fallbacks remain and must not be removed until visual QA passes.
 - The first 98-sprite pack is not fully integrated; selected assets are active, while remaining fences, props and effects still need evaluation.
-- Two-finger pinch zoom is being integrated into the current main branch in PR #99; automated tests are pending and MatePad touch QA is still required.
+- Two-finger pinch zoom is implemented in PR #99 on the current main branch candidate; regression checks are being rerun and MatePad touch QA is still required.
 - Some planned cat interactions (butterflies, bed/toys and sunny/veranda preference), decoration moving, broader achievements/progression and future-area unlocks remain unimplemented.
 - Final private letter wording must be supplied/configured locally; do not commit personal text publicly.
 - Offline cold launch, cached-update migration, clean-install/update-install and real-device gameplay acceptance remain manual release gates.
@@ -53,63 +53,63 @@ A merged PR or green CI run is not proof of visual or touch acceptance. Keep imp
 **Acceptance:** the complete scene reads as one coherent hand-painted isometric game at phone and tablet sizes. No mismatched assets, placeholder geometry, opaque cutout backgrounds or visible halos.
 
 ### P0-B: Garden gameplay
-1. Establish a clear tool/action flow: prepare soil, plant, water, wait, harvest.
+1. [x] Establish the tool/action flow: prepare soil, plant, water, wait and harvest.
 2. [x] Six flower types and five mapped growth stages are implemented.
-3. Growth uses elapsed timestamps, so it progresses while the PWA is closed.
-4. Watering gives a modest growth bonus (target 10–15%); rain may water exposed beds.
-5. Neglect may cause mild droop only. Plants never die and recover when cared for.
-6. Harvest rewards Yaprak and records discoveries in the collection.
+3. [x] Growth uses elapsed timestamps, so it progresses while the PWA is closed.
+4. [x] Watering gives a bounded growth bonus; rain waters exposed beds once per day.
+5. [~] Plants do not die; a complete mild-droop/recovery visual loop is still missing.
+6. [x] Harvest rewards Yaprak and records first-time flower discoveries.
 7. [x] Seed inventory, seed shop and basic decoration shop are implemented.
 8. [~] Placement and removal are implemented; moving an already placed decoration is not yet supported.
 **Acceptance:** every action works by touch, has clear feedback, persists after reload and cannot duplicate rewards through repeated taps/reloads.
 
 ### P0-C: Cat and ambient life
-1. First-run naming prompt; the girlfriend chooses the cat's name.
-2. Cat is an autonomous world character, not an avatar or static decoration.
-3. Idle/breathing, roaming, sitting, sleeping, tail motion and tap reaction.
+1. [x] First-run naming prompt; the player chooses the cat's name.
+2. [x] Cat is an autonomous world character, not an avatar or static decoration.
+3. [~] Roaming, sit/sleep and tap reactions are implemented; dedicated idle breathing/tail-motion polish remains.
 4. [~] Cat can approach a tapped location and visit planted flowers; butterfly, toy, bed and bowl interactions remain.
 5. Sunny-place and veranda preference remains to be implemented.
-6. Persist location/behavior safely; restore to a valid garden position after reload.
-7. No hunger, illness, death or punishment for not attending to the cat.
+6. [x] Persist location/behavior safely; restore to a valid garden position after reload.
+7. [x] No hunger, illness, death or punishment for not attending to the cat.
 **Acceptance:** cat remains visually consistent across states, never blocks core controls and behaves calmly rather than constantly wandering.
 
 ### P0-D: World, time and weather
-1. One medium Home Garden: cottage/veranda at center, pond to west, flower beds east, entrance/path south, future meadow gate north.
+1. [~] One Home Garden with cottage, pond, beds, path and gate is in place; final scene composition/visual acceptance remains.
 2. [~] Fixed isometric camera and one-finger pan are implemented; pinch zoom is pending PR #99 and device QA.
-3. Spring is the starting season.
-4. Weather is selected randomly from sunny, cloudy, rainy and foggy; avoid rapid changes and persist the day's selection.
-5. Day/night follows the device's real local time. Periods: morning 06:00–11:59, afternoon 12:00–16:59, evening 17:00–20:59, night 21:00–05:59.
+3. [~] Spring is the art direction; a season-state system is not implemented.
+4. [x] Weather is selected once per local day from sunny, cloudy, rainy and foggy.
+5. [~] Local time is read for status/ambience; full day/night lighting acceptance remains.
 6. [~] Local time labels/ambience exist; complete day/night visual review remains.
-7. Future areas are visible as discoverable/unlockable boundaries, not empty buttons.
+7. [~] A decorative gate hints at a future area; discovery unlock logic is not implemented.
 **Acceptance:** clock/weather survive app suspension and return without requiring a background process.
 
 ### P0-E: Collection, economy and progression
-1. One currency: Yaprak.
-2. Earn through first-time flower discoveries, harvesting, gentle achievements and cat/world discoveries.
-3. Spend on seeds, pots, benches, lamps, garden decoration and cat toys/bed.
-4. Do not sell progression unlocks for currency. New areas unlock through collection/discovery milestones.
-5. No daily login streaks, energy timers, paid currency or grind loops in MVP.
+1. [x] One currency: Yaprak.
+2. [~] First-time flower discoveries and harvests award Yaprak; achievements and cat/world rewards remain.
+3. [~] Seeds and selected garden decorations are purchasable; cat toys/bed are not yet available.
+4. Future-area discovery unlocks remain unimplemented; no pay-to-unlock economy is present.
+5. [x] No daily login streaks, energy timers, paid currency or grind loops.
 6. [~] Flower species discovery is recorded and revisitable; cat/world discoveries and broader progression remain.
 **Acceptance:** reward sources and costs are visible, balanced for a short cozy experience and saved atomically with the action that earns/spends them.
 
 ### P0-F: Letter and personal touch
-1. Mailbox near the cottage is the discovery point.
-2. Opening it triggers a small paper/letter reveal.
-3. The letter is a private, authored message, not a generic memory archive.
-4. Do not fabricate the message. Use a clearly marked local configuration/content slot until the owner supplies the final text.
-5. Allow rereading after first discovery.
+1. [x] Mailbox near the cottage is the discovery point.
+2. [x] Opening it triggers a letter modal/reveal.
+3. [x] The mailbox presents a personal-style letter, not a memory archive.
+4. [~] Final owner-authored private wording still needs to be supplied/configured locally; no private text may be committed publicly.
+5. [x] Allow rereading after first discovery.
 **Acceptance:** letter opens reliably on touch, text is legible, private content is absent from public source/history and modal can be closed accessibly.
 
 ### P0-G: PWA, persistence and offline
-1. Keep the current lightweight HTML/CSS/JavaScript + Canvas 2D stack; no framework migration during the deadline.
-2. Migrate localStorage prototype state to IndexedDB with a versioned schema and migration path.
-3. Save on meaningful state changes and recover safely after interruption.
+1. [x] Keep the lightweight HTML/CSS/JavaScript + Canvas 2D stack.
+2. [x] Migrate localStorage prototype state to IndexedDB with a versioned schema and migration path.
+3. [x] Save on meaningful state changes and recover safely after interruption.
 4. [x] JSON export/import includes schema validation and overwrite confirmation.
 5. [x] Generate 192px/512px regular and maskable PNG icons from the SVG masters during CI and Pages deployment; manifest and offline cache include them.
 6. [x] Add platform-aware install entry: native prompt where supported and Safari Add to Home Screen instructions on iOS.
 7. [x] Service worker precaches the app shell and manifest-listed local assets.
 8. [~] Versioned cache invalidation is implemented; installed-device update acceptance remains pending.
-9. No server/account requirement; no external asset dependency after first load.
+9. [x] No server/account requirement; runtime art is local and precached.
 **Acceptance:** after one successful online load/install, the app launches offline, keeps progress after reload/update and can export/import a backup.
 
 ### P1: Polish and release readiness
