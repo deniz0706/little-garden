@@ -9,12 +9,12 @@ function extract(startMarker,endMarker){
   assert.notEqual(end,-1,`Kod sonu bulunamadı: ${endMarker}`);
   return source.slice(start,end).trim();
 }
-const FLOWERS=Array.from({length:6},()=>({}));
+const FLOWERS=Array.from({length:7},()=>({}));
 const DECORATIONS=Array.from({length:6},()=>({}));
 const state={
   plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0},
   catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,
-  discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0],decorations:[]
+  discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0,0],decorations:[]
 };
 const sanitizeBackupCat=vm.runInNewContext(
   `(${extract("  function sanitizeBackupCat(","  function validateBackup(")})`,
