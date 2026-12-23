@@ -61,6 +61,11 @@ interact(13, 12);
 assert.deepEqual(JSON.parse(JSON.stringify(state.decorations)), [{ x: 13, y: 12, type: 0 }]);
 assert.equal(state.decorInventory[0], 0, "Placing consumes exactly one item.");
 assert.equal(saves, 1, "Placing is saved.");
+state.decorInventory[0] = 1;
+interact(5, 10);
+assert.equal(state.decorations.length, 1, "Initial placement must reject a designated planting bed.");
+assert.equal(state.decorInventory[0], 1, "Rejected placement must not consume inventory.");
+state.decorInventory[0] = 0;
 
 state.tool = "move";
 interact(13, 12);
