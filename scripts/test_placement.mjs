@@ -15,7 +15,7 @@ const areas = vm.runInNewContext(
   `(${source.slice(start + "  const RESERVED_DECOR_AREAS=".length, end)})`
 );
 const functionStart = source.indexOf("  function isReservedDecorTile(");
-const functionEnd = source.indexOf("  function interact(", functionStart);
+const functionEnd = source.indexOf("  let selectedPlotTile=", functionStart);
 assert.notEqual(functionStart, -1, "Yerleşim kontrol fonksiyonu bulunamadı.");
 assert.notEqual(functionEnd, -1, "Yerleşim kontrol fonksiyonu sonu bulunamadı.");
 const isReservedDecorTile = vm.runInNewContext(
