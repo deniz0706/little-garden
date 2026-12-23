@@ -75,7 +75,7 @@ assert.ok(validator.includes("frame.x + frame.width > info.width")
   "CI atlas kırpmasının kaynak görsel sınırlarını aşmasını engellemeli.");
 assert.ok(sw.includes("[...new Set(manifest.assets.map(asset=>{"),
   "Service worker aynı atlas dosyasını önbelleğe yalnızca bir kez eklemeli.");
-assert.ok(sw.includes('const CACHE_NAME="little-garden-v25"'),
+assert.ok(sw.includes('const CACHE_NAME="little-garden-v26"'),
   "Atlas önbellek davranışı için service worker sürümü artırılmalı.");
 
 console.log("İzometrik sprite atlas testleri başarılı.");

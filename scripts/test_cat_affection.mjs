@@ -15,8 +15,9 @@ const petCat=vm.runInNewContext("("+source.slice(start,end).trim()+")",sandbox);
 
 petCat();
 assert.equal(state.cat.pets,1);
-assert.equal(state.cat.mood,"sit");
+assert.equal(state.cat.mood,"meow","Kediyi severken meleme animasyonu başlamalı.");
 assert.equal(state.cat.heartUntil,2250);
+assert.equal(state.cat.moodUntil,3200);
 assert.match(messages.at(-1),/Pofuduk mutlu mutlu mırlıyor/);
 assert.equal(updates,1,"Sevgi sayacı anında yenilenmeli.");
 assert.equal(saves,1);

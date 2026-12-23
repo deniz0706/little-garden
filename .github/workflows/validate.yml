@@ -31,6 +31,7 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check cairosvg
           python scripts/build_pwa_icons.py
+          python scripts/prepare_cat_sprites.py
       - name: JavaScript sözdizimini denetle
         run: |
           node --check app.js
@@ -43,6 +44,8 @@ jobs:
         run: node scripts/test_mailbox_letter.mjs
       - name: Kedi sevgi tepkilerini test et
         run: node scripts/test_cat_affection.mjs
+      - name: Kedi sprite ve animasyon bağlantılarını test et
+        run: node scripts/test_cat_sprite_mapping.mjs
       - name: Kedinin ekili çiçekleri ziyaret etmesini test et
         run: node scripts/test_cat_garden_visits.mjs
       - name: Kedinin yağmurda kulübeye sığınmasını test et
