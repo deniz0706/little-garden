@@ -116,6 +116,12 @@ try {
   await page.locator('.tool[data-tool="decor"]').tap();
   await tapTile(3, 3);
   await tapTile(3, 3);
+  // The second tap correctly opens the shop because the only item was consumed.
+  // Dismiss it before continuing the rapid-removal scenario.
+  if (await page.locator("#decor-modal").isVisible()) {
+    await page.locator("#decor-close").click({ force: true });
+    await page.locator("#decor-modal").waitFor({ state: "hidden" });
+  }
   saved = await readSave();
   assert.deepEqual(saved.decorations, [{ x: 3, y: 3, type: 0 }],
     "Rapid repeated placement taps must not duplicate a world object.");
