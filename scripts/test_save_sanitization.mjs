@@ -122,6 +122,10 @@ assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,savedAt:300,plots:{},l
   "Sayısal olmayan bakiye içeren kayıt reddedilmeli.");
 assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,savedAt:300,plots:{},catName:42}),oldIndexed,
   "Geçersiz kedi adı içeren kayıt reddedilmeli.");
+assert.equal(isValidSaveSnapshot({schemaVersion:2,savedAt:300,seedInventory:[1,2,3]}),false,
+  "Tek başına yüklenemeyen bir alan içeren kısmi kayıt geçerli sayılmamalı.");
+assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:2,savedAt:300,seedInventory:[1,2,3]}),oldIndexed,
+  "Daha yeni görünen kısmi kayıt sağlam eski yedeğin önüne geçmemeli.");
 assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:2,savedAt:300,seedInventory:[1,2,3]}),oldIndexed,
   "Tek başına yüklenemeyen bir envanter alanı, sağlam kaydın yerini almamalı.");
 
