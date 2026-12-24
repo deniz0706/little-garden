@@ -196,7 +196,7 @@
       const isHidden=dialog.classList.contains("hidden");
       if(wasHidden&&!isHidden){
         const active=document.activeElement;
-        const opener=active&&!dialog.contains(active)?active:
+        const opener=active&&active!==document.body&&active!==document.documentElement&&!dialog.contains(active)?active:
           lastDialogOpener?.isConnected&&!dialog.contains(lastDialogOpener)&&!lastDialogOpener.closest(".hidden")?lastDialogOpener:document.body;
         if(!dialogReturnFocus.has(dialog))dialogReturnFocus.set(dialog,opener);
         if(!dialog.contains(active))dialogFocusables(dialog)[0]?.focus();
