@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const start = source.indexOf("  const WORLD_DISCOVERIES=");
 const end = source.indexOf(";\n  const HOME_GARDEN_PLOT_TILES=", start);
 assert.notEqual(start, -1, "Dünya keşif kayıtları bulunamadı.");
@@ -51,7 +52,7 @@ assert.ok(source.includes(firstPurrCall), "İlk sevgi etkileşimi pet akışına
 for (const id of ["flower-visit", "butterfly-play", "bed-nap", "yarn-play", "water-bowl", "rain-shelter"]) {
   assert.ok(source.includes('recordWorldDiscovery("' + id + '")'), id + " gerçek companion etkileşimine bağlanmalı.");
 }
-assert.ok(source.includes('id="world-discovery-list"'), "Bahçe anıları koleksiyon ekranında görünmeli.");
+assert.ok(html.includes('id="world-discovery-list"'), "Bahçe anıları koleksiyon ekranında görünmeli.");
 
 
 const saveSnapshotStart = source.indexOf("  function saveSnapshot(");
