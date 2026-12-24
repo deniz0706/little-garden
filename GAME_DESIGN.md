@@ -11,7 +11,7 @@ Little Garden is a quiet, personal, cozy garden game gifted to the user's girlfr
 - Tone: calm, intimate, natural, warm and gently playful.
 - No failure state for absence. The garden waits for the player.
 
-## 2. First launch
+## 2. First launch and first few minutes
 
 1. App opens directly into the garden after the welcome flow.
 2. The fluffy cream-white cat is introduced.
@@ -19,10 +19,13 @@ Little Garden is a quiet, personal, cozy garden game gifted to the user's girlfr
 4. A brief interaction hint explains tap/drag/tools without a long tutorial.
 5. Mailbox is visible near the cottage but the letter remains a discoverable interaction.
 6. No account, permissions or personal data collection is required.
+7. First visit should gently point toward one useful action (for example preparing the first plot) without a long tutorial or blocking overlay.
+8. Interaction hints for tap, camera movement and tools are brief, dismissible and do not replay on every visit.
+9. The mailbox is visible as a discoverable world object but does not interrupt the opening flow.
 
 ## 3. Garden map
 
-**Decided:** one medium-sized Home Garden for the first release. The map should feel composed, not sprawling.
+**Decided:** one medium-sized Home Garden for the gift scope. The map should feel composed, not sprawling.
 
 - Center: cottage with door/veranda and nearby mailbox.
 - West: pond with natural bank, reeds and small water details.
@@ -31,34 +34,36 @@ Little Garden is a quiet, personal, cozy garden game gifted to the user's girlfr
 - North: a gate/edge hinting at a future meadow area.
 - Around the garden: trees, shrubs, grass, small stones and natural transitions.
 
-Camera: fixed 2D isometric angle, pan and zoom; no rotation in MVP. Logical ground tile target is 64x32 (2:1 diamond), with art rendered at higher resolution. Exact camera scale and tile dimensions are implementation values to tune after asset integration.
+Camera: fixed 2D isometric angle, pan and zoom; no rotation in current gift scope. Logical ground tile target is 64x32 (2:1 diamond), with art rendered at higher resolution. Exact camera scale and tile dimensions are implementation values to tune after asset integration.
 
 The existing garden gate opens after six unique flower discoveries and reveals a small meadow corner with three additional planting beds. This is a lightweight extension of the single Home Garden, not a separate large region; it is earned through collection, never bought with Yaprak.
 
-### Plantable ground contract
+## 4. Garden plots and soil lifecycle
 
-- The Home Garden has exactly twelve designated planting cells: world-grid coordinates x=5–8 and y=10–12 (a 4×3 group just beyond the garden arch).
-- No other empty map cell can be newly hoed or planted.
-- The meadow adds exactly three cells at (6,3), (7,3) and (8,3), available only after six unique flower species are discovered.
-- Designated planting cells are reserved for gardening and cannot be occupied by decorations, even while empty.
-- Existing saved plots outside these designated cells are grandfathered for their current lifecycle. A planted legacy flower remains waterable and harvestable; prepared legacy soil may be planted once. After harvest removes that plot record, the cell is no longer plantable.
-- This rule is logical gameplay validation only. It does not authorize new bed artwork, terrain tiles, transitions or autotiling; all visual production remains deferred.
+**Decided direction:** gardening is limited to explicit prepared beds, not arbitrary world cells. The Home Garden has its defined initial beds; the existing six-flower discovery opens exactly three additional meadow beds.
 
-### Soil lifecycle and watering
+Plot lifecycle:
+1. Empty valid bed.
+2. Prepared soil.
+3. Seeded plant.
+4. Growing plant (five elapsed-time stages).
+5. Bloom/harvest-ready.
+6. Harvested bed, reusable for the next planting.
 
-- Natural bed: no plot record. A designated bed can be prepared with the hoe.
-- Prepared soil: stored as an empty tilled plot. Repeated hoe taps are harmless and explain that the bed is already ready.
-- Planted: a seed consumes one inventory item and records its planting timestamp.
-- Growing / harvest-ready: readiness is derived from elapsed time; the player can inspect progress and watering status by tapping the plot.
-- Harvest: a designated bed returns to prepared soil, so it can be replanted without hoeing again. A grandfathered legacy plot outside the designated set is removed after harvest and cannot be reopened.
-- Reset: the Select tool clears only an empty prepared plot. It cannot remove a growing or harvest-ready flower. The bed returns to natural ground.
-- Watering: the first successful hand-watering or rain event consumes the same single wateredAt benefit. It cannot stack. The growth bonus applies only to time after the watering timestamp.
-- The compact plot status explains growth, whether the one-time watering support has been used, and that rain does not grant a second bonus. Watering is optional; no moisture meter or attendance requirement exists.
-- These rules reuse existing plot fields and timestamps. No new persistent field or IndexedDB version migration is introduced.
+- Only valid bed cells accept hoe, seed, water and harvest actions.
+- Paths, pond, structures, mailbox access, reserved interaction zones and decorations are not plantable.
+- Empty prepared soil can be reset/cleared. A reset action must never remove a growing plant accidentally.
+- Harvest returns the bed to its defined reusable state.
+- Existing planted plots must survive any world-rule/save migration.
+- Hand watering and rain share one bounded growth-support rule. No stacking exploit, repeated mandatory watering or moisture meter.
+- The player should be able to tell whether watering support has already been applied.
+- Plants never die, rot, disappear or lose progress because the player was absent.
 
-## 4. Seasons, clock and weather
+The exact cell map and tool affordances are implementation details tracked in #145 and #146. Terrain tile art/autotiling is deferred to the final visual phase.
 
-- Starting season: spring.
+## 5. Seasons, clock and weather
+
+- Season simulation is undecided and deferred. Do not implement an automatic calendar, seasonal state or season-specific gameplay until the owner explicitly chooses a scope.
 - Weather preference: random, from sunny, cloudy, rainy and foggy.
 - Weather should feel atmospheric and natural, not like a frequent gameplay penalty.
 - Day/night uses the device's real local clock, not accelerated game time.
@@ -67,9 +72,9 @@ The existing garden gate opens after six unique flower discoveries and reveals a
 - Rain may water exposed plants. This is a gentle convenience, not a requirement.
 - The garden's elapsed growth is calculated from timestamps when the app resumes; do not rely on guaranteed background execution.
 
-Open for later releases: seasonal calendar duration and whether the world changes season automatically. Spring is the launch season; do not invent a complex year simulation for MVP.
+Season scope remains undecided. Complete the existing local-time and weather behavior only; do not introduce a spring default or seasonal simulation without an explicit decision.
 
-## 5. Flowers and growth
+## 6. Flowers and growth
 
 Initial species and target base growth durations:
 
@@ -86,13 +91,12 @@ Each species has five stages: seed, sprout, young plant, bud and bloom. Growth i
 
 - Watering gives a modest growth bonus; target 10–15% faster, subject to balancing.
 - Rain may count as watering for exposed beds.
-- Neglect may cause mild drooping, but plants never die or permanently disappear.
-- Watering/care restores appearance.
+- Plants never die, rot, droop, disappear or lose progress because the player was absent.
 - Harvest is available at bloom stage.
 - The exact timing curve between the five stages is an implementation choice; all stages must be visually distinguishable at phone scale.
 - Do not let watering stack without limit or create a repetitive chore.
 
-## 6. Cat companion
+## 7. Cat companion
 
 **Decided appearance:** fluffy cream-white long-haired cat, soft warm shadows, pink nose and inner ears, gentle eyes. The girlfriend names the cat on first launch.
 
@@ -113,7 +117,7 @@ Exact behavior probabilities and animation frame rates are tuning details, not f
 
 Cat affection: **Implemented prototype behavior**. Tapping the cat directly triggers a brief heart/purr response and increments a persistent pet count. This is a gentle interaction counter, not a care meter and has no penalties.
 
-## 7. Gameplay loop
+## 8. Gameplay loop
 
 1. Select a soil plot and prepare it.
 2. Choose a seed and plant.
@@ -127,7 +131,7 @@ Cat affection: **Implemented prototype behavior**. Tapping the cat directly trig
 
 The loop must be understandable without a long tutorial. Avoid menus that make a simple action take many taps.
 
-## 8. Economy and collection
+## 9. Economy and collection
 
 Single currency: **Yaprak**.
 
@@ -143,11 +147,11 @@ Potential spend sources:
 - Benches, lamps and garden decorations.
 - Cat bed and toys.
 
-No premium currency, real-money purchase, energy meter or daily streak system in MVP. Area unlocks come from collection/discovery, not currency. Exact prices and rewards remain balancing values to test in play.
+No premium currency, real-money purchase, energy meter or daily streak system in current gift scope. Area unlocks come from collection/discovery, not currency. Exact prices and rewards remain balancing values to test in play.
 
-Collection book should show discovered flower species and meaningful garden/cat discoveries. It is a compact game collection, not a memory archive.
+Collection book should show the six flower species and only selected meaningful garden/cat/world discoveries. It is a compact game collection, not a memory archive. Not every ambient visitor or animation needs a collectible entry. Discovered entries should be revisitable, and any associated reward must be one-time and persisted against duplicate claims. Harvested flowers feed this collection and the Yaprak loop by default; do not add bouquet crafting, flower selling or another currency in this project scope.
 
-## 9. Decoration
+## 10. Decoration
 
 Player can place selected decorations in valid garden positions. Decorations should:
 - Snap to sensible ground anchors/grid positions.
@@ -156,15 +160,19 @@ Player can place selected decorations in valid garden positions. Decorations sho
 - Be movable or removable without losing the item.
 - Render in correct isometric draw order.
 
-Prototype currently includes a free starter pot, a bench, a lantern and stepping stone. Items are bought with Yaprak, placed on available grid cells and returned to inventory when removed. This is a functional first pass; final art, collision regions, visual preview and isometric depth sorting still require polish. Exact prices are balancing values.
+Prototype currently includes a free starter pot, a bench, a lantern and stepping stone. Items are bought with Yaprak, placed on available grid cells and returned to inventory when removed. This is a functional first pass; final art is deferred. Placement preview, collision/validity feedback and isometric depth sorting still need gameplay-quality validation. Exact prices are balancing values.
 
-## 10. Letter and mailbox
+## 11. Letter and mailbox
 
 Mailbox sits near the cottage. Tapping it opens a short paper/letter reveal and allows rereading.
 
 Important content rule: the letter is a personal gift message. The actual owner-authored wording is not part of this public specification. A local-only editor stores the message in browser localStorage under a private key; it is deliberately excluded from game saves and JSON backups. The owner enters the final wording on the target device. Do not commit private text to the public repository. The `{kedi}` token is replaced with the chosen cat name.
 
-## 11. Audio and interface
+## 12. Ambient garden life
+
+The garden may occasionally host small, non-demanding moments such as birds near the pond, pollinators visiting flowers or fireflies in the evening. These are planned additions, not implemented promises. They must be infrequent, lightweight, non-blocking and never require the player to respond. The cat may notice selected visitors or points of interest. Only a few meaningful first-time moments enter the collection; ordinary animations do not. Weather/time can influence these moments, but core gardening remains available regardless of weather or visit time. Keep the active build procedural until the final visual phase.
+
+## 13. Audio and interface
 
 - App-like full-screen presentation, not a conventional website layout.
 - Calm, minimal interface that leaves the garden as the focus.
@@ -172,8 +180,8 @@ Important content rule: the letter is a personal gift message. The actual owner-
 - Optional short sound effects are implemented as original Web Audio tones; sound is off by default, can be toggled, and never plays before an explicit user gesture.
 - Background music remains a separate optional art/audio deliverable. Do not autoplay or synthesize a looping substitute.
 - Touch interactions must work without hover.
-- Reduced-motion and readable contrast are desirable release polish.
+- Reduced-motion and readable contrast are desirable comfort and accessibility polish.
 
-## 12. Explicit non-goals
+## 14. Explicit non-goals
 
-No 3D, multiplayer, accounts, cloud save, social feed, public sharing, competitive ranking, real-money purchases, daily chores, pet survival simulation or plant death in the first release.
+No 3D, multiplayer, accounts, cloud save, social feed, public sharing, competitive ranking, real-money purchases, daily chores, pet survival simulation or plant death in the gift scope.
