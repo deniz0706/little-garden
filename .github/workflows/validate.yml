@@ -102,6 +102,8 @@ jobs:
         run: node scripts/test_browser_storage_failures.mjs
       - name: İlk tohumdan altı çiçek ve çayır açılımına ekonomi akışını test et
         run: node scripts/test_economy_progression.mjs
+      - name: Yetersiz bakiye, bozuk yedek envanteri ve yeniden yükleme sınırlarını test et
+        run: node scripts/test_purchase_rejections.mjs
       - name: PWA çevrimdışı soğuk açılış ve yeniden yüklemeyi test et
         run: node scripts/test_offline_pwa.mjs
       - name: Manifest JSON kontrolü
