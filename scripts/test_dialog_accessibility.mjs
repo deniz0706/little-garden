@@ -144,8 +144,14 @@ try {
   await assertTouchTarget("#letter-editor-save");
   await page.keyboard.press("Escape");
   await page.locator("#letter-editor-modal").waitFor({ state: "hidden" });
-  assert.equal(await focusIs("#letter-edit"), true,
-    "Closing the nested editor must restore focus to the letter action.");
+  await page.waitForTimeout(100);
+  const restoredLetterFocus = await page.evaluate(() => ({
+    id: document.activeElement?.id || "",
+    tag: document.activeElement?.tagName || "",
+    insideLetter: document.querySelector("#letter-modal")?.contains(document.activeElement) || false
+  }));
+  assert.equal(restoredLetterFocus.id, "letter-edit",
+    "Closing the nested editor must restore focus to the letter action; got " + JSON.stringify(restoredLetterFocus));
   await page.keyboard.press("Escape");
   await page.locator("#letter-modal").waitFor({ state: "hidden" });
 
