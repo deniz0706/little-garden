@@ -12,6 +12,7 @@
   const RESERVED_DECOR_AREAS=[[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
   // Artwork is intentionally procedural in this gameplay-first phase.
   const state={camera:{x:0,y:0,zoom:1},tool:"select",plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0,heartUntil:0},lastTime:Date.now(),weather:"sunny",catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0,0],selectedDecor:0,decorations:[],worldDiscoveries:[],pendingDecorationMove:null,decorationPreview:null,plants:[],drag:null,toastTimer:0};
+  let ambientCatReactionCooldownUntil=0;
   const key=(x,y)=>x+","+y;
   const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
   function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
@@ -112,6 +113,18 @@
     if(hour>=11&&hour<17&&weather==="sunny")return "flower-pollinator";
     if(hour>=17||hour<5)return "fireflies";
     return null;
+  }
+  function getAmbientCatReaction(moment,catX,catY,plots){
+    if(!moment||!Number.isFinite(catX)||!Number.isFinite(catY))return null;
+    let targets=[];
+    if(moment==="pond-birds")targets=[[3.55,7.05]];
+    else if(moment==="flower-pollinator"){
+      const planted=Object.entries(plots||{}).find(([,plot])=>plot?.planted);
+      const [x,y]=planted?planted[0].split(",").map(Number):[11.5,3.2];
+      targets=[[x,y]];
+    }else if(moment==="fireflies")targets=[[5.2,8.1],[10.8,6.7],[9.6,10.1],[12.1,4.2]];
+    else return null;
+    return targets.some(([x,y])=>Math.hypot(catX-x,catY-y)<.9)?moment:null;
   }
   function drawAmbientMoment(moment,at=Date.now()){
     if(!moment)return;
@@ -602,7 +615,17 @@
     $("weather-label").textContent=state.weather==="sunny"?"Güneşli":state.weather==="cloudy"?"Bulutlu":state.weather==="rainy"?"Yağmurlu":"Sisli";
     $("weather-icon").textContent=state.weather==="sunny"?"☀":state.weather==="cloudy"?"☁":state.weather==="rainy"?"☂":"☁";
   }
-  function moveCat(){const c=state.cat,now=Date.now(),hour=new Date().getHours();if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.mood==="sleep"&&c.moodUntil&&now>=c.moodUntil){c.mood="stretch";c.moodUntil=now+1600;c.moving=false;return}if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"||c.mood==="drink"||c.mood==="stretch"||c.mood==="meow"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(c.mood==="leap"&&c.heartUntil>now){c.moving=false;c.phase+=.03;return}if(!c.moving&&now>=c.nextMoodAt){const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return}if(!c.targetX||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
+  function moveCat(){const c=state.cat,now=Date.now(),hour=new Date().getHours();if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.mood==="sleep"&&c.moodUntil&&now>=c.moodUntil){c.mood="stretch";c.moodUntil=now+1600;c.moving=false;return}if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"||c.mood==="drink"||c.mood==="stretch"||c.mood==="meow"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(c.mood==="leap"&&c.heartUntil>now){c.moving=false;c.phase+=.03;return}if(!c.moving&&now>=c.nextMoodAt){
+      const ambientMoment=getAmbientMoment(hour,state.weather,now%1800000,Math.floor(now/1800000));
+      const ambientReaction=getAmbientCatReaction(ambientMoment,c.x,c.y,state.plots);
+      if(ambientReaction&&now>=ambientCatReactionCooldownUntil){
+        ambientCatReactionCooldownUntil=now+45000;c.moving=false;
+        if(ambientReaction==="fireflies"){c.mood="leap";c.moodUntil=now+1300;c.heartUntil=now+900}
+        else{c.mood="sit";c.moodUntil=now+2600}
+        c.nextMoodAt=now+5000;return;
+      }
+      const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return
+    }if(!c.targetX||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
       if(c.moving){
         if(state.weather==="rainy"&&Math.hypot(c.x-8.1,c.y-6.25)<.65){
           c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;recordWorldDiscovery("rain-shelter");return;
