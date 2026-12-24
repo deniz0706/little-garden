@@ -107,6 +107,24 @@ try {
   assert.deepEqual(saved.decorations, [], "Repeated taps on an empty cell must not duplicate removal.");
   assert.equal(saved.decorInventory[0], 1, "Repeated empty-cell taps must not refund extra items.");
 
+  await page.locator('.tool[data-tool="decor"]').tap();
+  await tapTile(3, 3);
+  await tapTile(3, 3);
+  saved = await readSave();
+  assert.deepEqual(saved.decorations, [{ x: 3, y: 3, type: 0 }],
+    "Rapid repeated placement taps must not duplicate a world object.");
+  assert.equal(saved.decorInventory[0], 0,
+    "Rapid repeated placement taps must consume at most one item.");
+
+  await page.locator('.tool[data-tool="select"]').tap();
+  await tapTile(3, 3);
+  await tapTile(3, 3);
+  saved = await readSave();
+  assert.deepEqual(saved.decorations, [],
+    "Rapid repeated removal taps must remove only the existing world object.");
+  assert.equal(saved.decorInventory[0], 1,
+    "Rapid repeated removal taps must return exactly one item.");
+
   await page.reload({ waitUntil: "networkidle" });
   saved = await readSave();
   assert.deepEqual(saved.decorations, [], "Removed objects must remain absent after reload.");
