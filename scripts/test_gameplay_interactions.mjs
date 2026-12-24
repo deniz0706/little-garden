@@ -26,7 +26,7 @@ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 assert.ok(html.includes('id="plot-status" role="status" aria-live="polite"'),"Plot status must be visible and accessible.");
 const statusElement={textContent:"",hidden:true};
 const statusState={plots:{},discoveredFlowers:[]};
-const updatePlotStatus=vm.runInNewContext("("+source.slice(source.indexOf("  function updatePlotStatus("),source.indexOf("\n  function interact(")).trim()+")",{
+const updatePlotStatus=vm.runInNewContext("("+source.slice(source.indexOf("  function updatePlotStatus("),source.indexOf("\n  function recordWorldDiscovery(")).trim()+")",{
   state:statusState,key,isMeadowPlotTile,isMeadowUnlocked,isPlantablePlotTile,FLOWERS,
   getGrowth:()=>({progress:.5,ready:false}),$:()=>statusElement
 });
