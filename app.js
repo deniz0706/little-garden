@@ -209,8 +209,9 @@
   let gardenLoop=null;
   function syncGardenLoop(){
     if(gardenLoop){clearInterval(gardenLoop);gardenLoop=null}
-    if(reducedMotion){state.cat.moving=false;draw();return}
+    if(reducedMotion)state.cat.moving=false;
     if(document.hidden)return;
+    if(reducedMotion){draw();return}
     gardenLoop=setInterval(()=>{moveCat();draw()},33);
   }
   function setReducedMotion(value,persist=true){
