@@ -12,7 +12,7 @@ function extract(startMarker, endMarker) {
 }
 
 const defaultStart = source.indexOf("  const DEFAULT_LETTER_TEXT=");
-const defaultEnd = source.indexOf(";\n  function getLetterText(", defaultStart);
+const defaultEnd = source.indexOf(";\n  function readPrivateLetter(", defaultStart);
 assert.notEqual(defaultStart, -1, "Varsayılan mektup metni bulunamadı.");
 assert.notEqual(defaultEnd, -1, "Varsayılan mektup metninin sonu bulunamadı.");
 const DEFAULT_LETTER_TEXT = vm.runInNewContext(
