@@ -55,7 +55,7 @@ assert.ok(source.includes('id="world-discovery-list"'), "Bahçe anıları koleks
 
 
 const saveSnapshotStart = source.indexOf("  function saveSnapshot(");
-const saveSnapshotEnd = source.indexOf("\\n  function sanitizeSavePlots(", saveSnapshotStart);
+const saveSnapshotEnd = source.indexOf("\n  function sanitizeSavePlots(", saveSnapshotStart);
 assert.notEqual(saveSnapshotStart, -1, "Kayıt anlık görüntüsü işlevi bulunamadı.");
 assert.notEqual(saveSnapshotEnd, -1, "Kayıt anlık görüntüsü sonu bulunamadı.");
 const persistentState = {
@@ -82,7 +82,7 @@ assert.deepEqual(Array.from(snapshot.worldDiscoveries), persistentState.worldDis
   "Save snapshot must include the current world-discovery list without mutating live state.");
 
 const applyStart = source.indexOf("  function applySave(");
-const applyEnd = source.indexOf("\\n  function writeSave(", applyStart);
+const applyEnd = source.indexOf("\n  function writeSave(", applyStart);
 const WORLD_DISCOVERIES_IDS = WORLD_DISCOVERIES.map(item => item.id);
 const FLOWERS = Array.from({ length: 6 }, () => ({}));
 const DECORATIONS = Array.from({ length: 7 }, () => ({}));
@@ -92,11 +92,11 @@ const COLLECTION_MILESTONES = [
   { id: "spring-keeper", required: 6 }
 ];
 const reconcileClaimedMilestones = vm.runInNewContext(
-  "(" + source.slice(source.indexOf("  function reconcileClaimedMilestones("), source.indexOf("\\n  function awardCollectionMilestones(")).trim() + ")",
+  "(" + source.slice(source.indexOf("  function reconcileClaimedMilestones("), source.indexOf("\n  function awardCollectionMilestones(")).trim() + ")",
   { COLLECTION_MILESTONES }
 );
 const sanitizeSavePlots = vm.runInNewContext(
-  "(" + source.slice(source.indexOf("  function sanitizeSavePlots("), source.indexOf("\\n  function isValidSaveSnapshot(")).trim() + ")",
+  "(" + source.slice(source.indexOf("  function sanitizeSavePlots("), source.indexOf("\n  function isValidSaveSnapshot(")).trim() + ")",
   { MAP_W: 15, MAP_H: 15, FLOWERS }
 );
 const sanitizeBackupCat = cat => ({ ...cat });
@@ -124,7 +124,7 @@ assert.deepEqual(Array.from(restoredState.worldDiscoveries), [],
   "A legacy save without world discoveries starts with an empty memory collection.");
 
 const validateStart = source.indexOf("  function validateBackup(");
-const validateEnd = source.indexOf("\\n  async function exportBackup(", validateStart);
+const validateEnd = source.indexOf("\n  async function exportBackup(", validateStart);
 const validateBackup = vm.runInNewContext(
   "(" + source.slice(validateStart, validateEnd).trim() + ")",
   { MAP_W: 15, MAP_H: 15, FLOWERS, DECORATIONS, WORLD_DISCOVERIES, reconcileClaimedMilestones, sanitizeBackupCat }
