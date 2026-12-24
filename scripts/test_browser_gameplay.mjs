@@ -231,12 +231,12 @@ try {
   assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 2, y: 5, type: 4 }, { x: 4, y: 4, type: 5 }, { x: 2, y: 2, type: 6 }], "Cat objects and moved decoration must persist after reload.");
   assert.equal(Object.keys(saved.plots).length, 0, "Harvested plot must remain empty after reload.");
 
-  const privateLetter = "Sevgilim,\n\nBu bahçedeki her çiçek sana küçük bir gülümseme getirsin. {kedi} de sana eşlik etsin.\n\nSeni seviyorum.";
+  const privateLetter = "PRIVATE_LETTER_TEST_SENTINEL_7F3A {kedi}";
   await page.locator("#letter-modal").evaluate(element => element.classList.remove("hidden"));
   await page.locator("#letter-edit").tap();
   await page.locator("#letter-editor-text").fill(privateLetter);
   await page.locator("#letter-editor-save").tap();
-  await page.waitForFunction(() => localStorage.getItem("little-garden-private-letter-v1")?.startsWith("Sevgilim,"));
+  await page.waitForFunction(() => localStorage.getItem("little-garden-private-letter-v1")?.startsWith("PRIVATE_LETTER_TEST_SENTINEL_7F3A"));
   assert.match(await page.locator("#letter-state").textContent(), /Garden QA/, "The private letter should replace the cat-name token.");
   await page.reload({ waitUntil: "networkidle" });
   await page.locator("#letter-modal").evaluate(element => element.classList.remove("hidden"));
@@ -260,6 +260,7 @@ try {
   assert.deepEqual(backupData.discoveredFlowers, [0]);
   assert.deepEqual(backupData.claimedMilestones, ["first-bloom"]);
   assert.equal(Object.hasOwn(backupData, "privateLetter"), false, "Exported JSON must not contain the private letter.");
+  assert.equal(backupJson.includes("PRIVATE_LETTER_TEST_SENTINEL_7F3A"), false, "Exported JSON must not contain the private-letter test sentinel.");
 
   freshContext = await browser.newContext({
     viewport: { width: 390, height: 844 },

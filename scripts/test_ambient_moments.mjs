@@ -9,6 +9,27 @@ assert.notEqual(start, -1, "Hava ve saat olay seçicisi bulunamadı.");
 assert.notEqual(end, -1, "Hava ve saat olay seçicisinin sonu bulunamadı.");
 const getAmbientMoment = vm.runInNewContext("(" + source.slice(start, end).trim() + ")");
 
+// Full weather x local-time acceptance matrix. A single 36-second window
+// appears only in every third 30-minute cycle; rain suppresses all visitors.
+const eventMatrix = {
+  sunny:  { morning: "pond-birds", afternoon: "flower-pollinator", evening: "fireflies", night: "fireflies" },
+  cloudy: { morning: "pond-birds", afternoon: null, evening: "fireflies", night: "fireflies" },
+  rainy:  { morning: null, afternoon: null, evening: null, night: null },
+  foggy:  { morning: "pond-birds", afternoon: null, evening: "fireflies", night: "fireflies" }
+};
+const timeSlots = [
+  ["morning", 8],
+  ["afternoon", 13],
+  ["evening", 18],
+  ["night", 23]
+];
+for (const [weather, slots] of Object.entries(eventMatrix)) {
+  for (const [period, hour] of timeSlots) {
+    assert.equal(getAmbientMoment(hour, weather, 1000, 1), slots[period],
+      `${weather}/${period} event matrix entry must match the design.`);
+  }
+}
+
 for (const weather of ["sunny", "cloudy", "foggy"]) {
   assert.equal(getAmbientMoment(8, weather, 1000, 1), "pond-birds",
     weather + " sabahında gölet kuşları görülebilmeli.");
