@@ -120,15 +120,21 @@ assert.throws(() => blockedSavePrivateLetter("Bu metin depolanamayacak kadar uzu
 // The editor must still open with the default template when the private key is unreadable.
 const editorElements = {
   "letter-editor-text": { value: "", focus() {} },
-  "letter-editor-modal": { classList: { remove() {} } }
+  "letter-editor-modal": { dataset: {}, classList: { remove() {} } },
+  "letter-edit": { id: "letter-edit" }
 };
+const editorFocusReturn = new Map();
 const blockedEditor = vm.runInNewContext(
   "(" + extract("  function openLetterEditor(){", "\n  $(") + ")",
-  { $: id => editorElements[id], readPrivateLetter: blockedRead, DEFAULT_LETTER_TEXT }
+  { $: id => editorElements[id], dialogReturnFocus: editorFocusReturn, readPrivateLetter: blockedRead, DEFAULT_LETTER_TEXT }
 );
 blockedEditor();
 assert.equal(editorElements["letter-editor-text"].value, DEFAULT_LETTER_TEXT,
   "The editor must use the default template when stored text cannot be read.");
+assert.equal(editorElements["letter-editor-modal"].dataset.returnFocusId, "letter-edit",
+  "The nested editor must retain its explicit focus-return target.");
+assert.equal(editorFocusReturn.get(editorElements["letter-editor-modal"]), editorElements["letter-edit"],
+  "The nested editor must register its opener for focus restoration.");
 
 // Exercise the actual reset handler's catch path, not just the mocked storage method.
 const resetStart = source.indexOf('  $("letter-editor-reset").addEventListener("click",()=>{');
