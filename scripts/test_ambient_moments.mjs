@@ -55,5 +55,11 @@ assert.ok(source.includes("const t=(reducedMotion?0:Date.now())/90"),
   "Azaltılmış harekette yağmur çizgileri sabitlenmeli.");
 assert.ok(source.includes("function getAmbientMoment") && source.includes("function drawAmbientMoment"),
   "Ambient olay seçimi ve çizimi ayrı tutulmalı.");
+assert.ok(source.includes("const now=Date.now(),moment=getAmbientMoment(h,state.weather,now%1800000,Math.floor(now/1800000))"),
+  "Ambient olay seçimi her çizimde güncel yerel saat ve zaman penceresinden hesaplanmalı.");
+assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{if(!document.hidden){clock();moveCat();draw()}})'),
+  "Uygulama görünür olduğunda yerel saat, kedi davranışı ve dünya yeniden hesaplanmalı.");
+assert.ok(source.includes('window.addEventListener("pageshow",()=>{clock();moveCat();draw()})'),
+  "BFCache/pageshow dönüşünde yerel saat ve ambient dünya yeniden hesaplanmalı.");
 
 console.log("Hava/saat ambient olay matrisi, seyrek gösterim ve reduced-motion testleri başarılı.");
