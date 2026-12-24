@@ -99,8 +99,16 @@ try {
     "Onboarding must not add persistent save fields or require a schema migration.");
 
   await page.reload({ waitUntil: "networkidle" });
-  await page.waitForFunction(() => document.querySelector("#plant-count")?.textContent.includes("1 çiçek"));
-  assert.equal(await page.locator("#cat-name-modal").isVisible(), false,
+  await page.waitForSelector("#garden");
+  await page.waitForTimeout(500);
+  const returningState = await page.evaluate(() => ({
+    count: document.querySelector("#plant-count")?.textContent || null,
+    nameModalHidden: document.querySelector("#cat-name-modal")?.classList.contains("hidden"),
+    fallback: JSON.parse(localStorage.getItem("little-garden-save-v1") || "null")
+  }));
+  assert.match(returningState.count || "", /1 çiçek/,
+    "Returning visit must restore the planted flower; diagnostic state: " + JSON.stringify(returningState));
+  assert.equal(returningState.nameModalHidden, true,
     "Returning players must not see the cat-naming introduction again.");
   assert.equal(await page.locator("#hint").isVisible(), false,
     "A completed first-plant hint must not replay on a returning visit.");
