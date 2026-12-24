@@ -2,6 +2,8 @@
   "use strict";
   const canvas=document.getElementById("garden"),ctx=canvas.getContext("2d");
   const $=id=>document.getElementById(id);
+  function safeStorageGet(name){try{return window.localStorage.getItem(name)}catch{return null}}
+  function safeStorageSet(name,value){try{window.localStorage.setItem(name,value);return true}catch{return false}}
   const TILE_W=76,TILE_H=38,MAP_W=15,MAP_H=15;
   const DECORATIONS=[{name:"Saksı",icon:"🪴",cost:0},{name:"Ahşap bank",icon:"🪑",cost:8},{name:"Bahçe feneri",icon:"🏮",cost:6},{name:"Basamak taşı",icon:"🪨",cost:3},{name:"Kedi yatağı",icon:"🧺",cost:12,catAction:"sleep"},{name:"Yün top",icon:"🧶",cost:10,catAction:"play"},{name:"Su kabı",icon:"🥣",cost:8,catAction:"drink"}];
   const FLOWERS=[{name:"Lale",color:"#e9a5aa",hours:4,cost:2},{name:"Papatya",color:"#fff1d4",hours:6,cost:3},{name:"Lavanta",color:"#aa92c4",hours:8,cost:4},{name:"Gül",color:"#d98591",hours:12,cost:5},{name:"Şakayık",color:"#edb3c1",hours:18,cost:7},{name:"Ortanca",color:"#91a9d4",hours:24,cost:8}];
@@ -196,7 +198,7 @@
   $("install-close").addEventListener("click",()=>installModal.classList.add("hidden"));
   installModal.addEventListener("click",event=>{if(event.target===installModal)installModal.classList.add("hidden")});
   const motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
-  const storedMotion=localStorage.getItem("little-garden-motion");
+  const storedMotion=safeStorageGet("little-garden-motion");
   let reducedMotion=storedMotion==="reduce"||(storedMotion!=="full"&&motionQuery.matches);
   function updateMotionButton(){
     const button=$("motion-toggle");if(!button)return;
@@ -212,12 +214,12 @@
   }
   function setReducedMotion(value,persist=true){
     reducedMotion=!!value;
-    if(persist)localStorage.setItem("little-garden-motion",reducedMotion?"reduce":"full");
+    if(persist&&!safeStorageSet("little-garden-motion",reducedMotion?"reduce":"full"))notify("Hareket tercihi bu oturum için değiştirildi ancak tarayıcıya kaydedilemedi.");
     document.documentElement.classList.toggle("reduce-motion",reducedMotion);
     updateMotionButton();syncGardenLoop();
   }
   document.documentElement.classList.toggle("reduce-motion",reducedMotion);
-  let soundEnabled=localStorage.getItem("little-garden-sound")==="on";
+  let soundEnabled=safeStorageGet("little-garden-sound")==="on";
   let audioContext=null;
   function updateSoundButton(){
     const button=$("sound-toggle");if(!button)return;
@@ -567,7 +569,7 @@
   document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tool").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));state.pendingDecorationMove=null;state.decorationPreview=null;state.tool=b.dataset.tool;draw();notify(({select:"Bahçeyi keşfet",hoe:"Toprağı hazırlamak için dokun",seed:"Tohum ekmek için toprağa dokun",water:"Sulamak için çiçeğe dokun",cat:"Kediyi göndermek için bir yere dokun",decor:"Dekorasyonu yerleştirmek için boş bir kareye dokun",move:"Dekorasyonu seç, sonra boş bir kareye dokun"})[state.tool])}));
   $("camera-home").addEventListener("click",()=>{state.camera={x:0,y:0,zoom:1};draw()});
   updateMotionButton();$("motion-toggle").addEventListener("click",()=>setReducedMotion(!reducedMotion));
-  motionQuery.addEventListener?.("change",event=>{if(localStorage.getItem("little-garden-motion")===null)setReducedMotion(event.matches,false)});
+  motionQuery.addEventListener?.("change",event=>{if(safeStorageGet("little-garden-motion")===null)setReducedMotion(event.matches,false)});
   document.addEventListener("keydown",event=>{
     const dialog=document.querySelector('[role="dialog"]:not(.hidden)');
     if(!dialog)return;
@@ -581,7 +583,7 @@
     }
   });
   document.querySelectorAll(".tool").forEach(button=>button.setAttribute("aria-pressed",String(button.classList.contains("active"))));
-  updateSoundButton();$("sound-toggle").addEventListener("click",()=>{soundEnabled=!soundEnabled;localStorage.setItem("little-garden-sound",soundEnabled?"on":"off");updateSoundButton();if(soundEnabled)playSound("tap")});
+  updateSoundButton();$("sound-toggle").addEventListener("click",()=>{soundEnabled=!soundEnabled;const saved=safeStorageSet("little-garden-sound",soundEnabled?"on":"off");updateSoundButton();if(soundEnabled)playSound("tap");if(!saved)notify("Ses tercihi bu oturum için değiştirildi ancak tarayıcıya kaydedilemedi.")});
   function getLocalDayKey(date){
     return [date.getFullYear(),date.getMonth()+1,date.getDate()].join("-");
   }
@@ -593,8 +595,8 @@
   function clock(){
     const d=new Date(),hr=d.getHours(),dayKey=getLocalDayKey(d);
     state.weather=weatherForDayKey(dayKey);
-    localStorage.setItem("little-garden-weather-date",dayKey);
-    localStorage.setItem("little-garden-weather",state.weather);
+    safeStorageSet("little-garden-weather-date",dayKey);
+    safeStorageSet("little-garden-weather",state.weather);
     if(waterRainPlants(Date.now()))save();
     if(selectedPlotTile)updatePlotStatus(selectedPlotTile.x,selectedPlotTile.y);
     $("date-label").textContent=d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
@@ -840,8 +842,11 @@ Yeni yılın; huzur, güzel sürprizler ve filizlenen umutlarla dolsun. Ne zaman
 
 Sevgiyle,
 Little Garden ♡`;
+  function readPrivateLetter(){
+    try{return localStorage.getItem(PRIVATE_LETTER_KEY)}catch{return null}
+  }
   function getLetterText(){
-    const custom=localStorage.getItem(PRIVATE_LETTER_KEY),template=typeof custom==="string"&&custom.trim()?custom:DEFAULT_LETTER_TEXT;
+    const custom=readPrivateLetter(),template=typeof custom==="string"&&custom.trim()?custom:DEFAULT_LETTER_TEXT;
     return template.replaceAll("{kedi}",state.catName||"minik dostun");
   }
   function savePrivateLetter(text){
@@ -853,7 +858,7 @@ Little Garden ♡`;
     return getLetterText();
   }
   function openLetterEditor(){
-    $("letter-editor-text").value=localStorage.getItem(PRIVATE_LETTER_KEY)||DEFAULT_LETTER_TEXT;
+    $("letter-editor-text").value=readPrivateLetter()||DEFAULT_LETTER_TEXT;
     $("letter-editor-modal").classList.remove("hidden");
     $("letter-editor-text").focus();
   }
@@ -865,7 +870,12 @@ Little Garden ♡`;
     catch(error){notify(error.message||"Mektup kaydedilemedi.")}
   });
   $("letter-editor-reset").addEventListener("click",()=>{
-    localStorage.removeItem(PRIVATE_LETTER_KEY);$("letter-editor-text").value=DEFAULT_LETTER_TEXT;$("letter-state").textContent=getLetterText();notify("Varsayılan mektup geri yüklendi.");
+    try{
+      localStorage.removeItem(PRIVATE_LETTER_KEY);
+      $("letter-editor-text").value=DEFAULT_LETTER_TEXT;
+      $("letter-state").textContent=getLetterText();
+      notify("Varsayılan mektup geri yüklendi.");
+    }catch(error){notify("Tarayıcı mektup ayarını değiştirmeye izin vermedi.");}
   });
   function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=getLetterText();state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
