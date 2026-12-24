@@ -10,6 +10,13 @@ assert.notEqual(decorEnd, -1, "Dekorasyon tanımlarının sonu bulunamadı.");
 const DECORATIONS = vm.runInNewContext(
   "(" + source.slice(decorStart + "  const DECORATIONS=".length, decorEnd) + ")"
 );
+const ambientTargetStart = source.indexOf("  function getAmbientCatVisitorTarget(");
+const ambientTargetEnd = source.indexOf("\\n  function drawAmbientMoment", ambientTargetStart);
+assert.notEqual(ambientTargetStart, -1, "Ambient ziyaretçi hedef seçicisi bulunamadı.");
+assert.notEqual(ambientTargetEnd, -1, "Ambient ziyaretçi hedef seçicisinin sonu bulunamadı.");
+const getAmbientCatVisitorTarget = vm.runInNewContext(
+  "(" + source.slice(ambientTargetStart, ambientTargetEnd).trim() + ")"
+);
 const bedIndex = DECORATIONS.findIndex(item => item.catAction === "sleep");
 const toyIndex = DECORATIONS.findIndex(item => item.catAction === "play");
 assert.notEqual(bedIndex, -1, "Kedi yatağı bulunamadı.");
@@ -22,7 +29,7 @@ const moveEnd = source.indexOf("\n  function sanitizeBackupCat", moveStart);
 assert.notEqual(moveStart, -1, "Kedi hareket işlevi bulunamadı.");
 assert.notEqual(moveEnd, -1, "Kedi hareket işlevinin sonu bulunamadı.");
 
-function createCat(itemType, weather = "cloudy", itemX = 9, itemY = 11) {
+function createCat(itemType, weather = "cloudy", itemX = 9, itemY = 11, moment = null) {
   const item = { x: itemX, y: itemY, type: itemType };
   const state = {
     weather,
@@ -43,7 +50,7 @@ function createCat(itemType, weather = "cloudy", itemX = 9, itemY = 11) {
   }
   const moveCat = vm.runInNewContext(
     "(" + source.slice(moveStart, moveEnd).trim() + ")",
-    { state, DECORATIONS, recordWorldDiscovery: (id) => { if (state.worldDiscoveries.includes(id)) return false; state.worldDiscoveries.push(id); return true; }, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition, isCatWalkableAt:()=>true }
+    { state, DECORATIONS, catVisitorTarget: null, catVisitorReaction: null, getAmbientMoment: () => moment, getAmbientCatVisitorTarget, recordWorldDiscovery: (id) => { if (state.worldDiscoveries.includes(id)) return false; state.worldDiscoveries.push(id); return true; }, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition, isCatWalkableAt:()=>true }
   );
   return { state, moveCat };
 }
@@ -80,6 +87,22 @@ rain.state.cat.y = 6.25;
 rain.moveCat();
 assert.equal(rain.state.cat.mood, "sit", "Rain shelter must win over a colocated cat bed.");
 assert.equal(rain.state.cat.moodUntil, 10000);
+
+for (const moment of ["pond-birds", "flower-pollinator", "fireflies"]) {
+  const visitor = createCat(-1, "sunny", 9, 11, moment);
+  const originalCatKeys = Object.keys(visitor.state.cat).sort();
+  visitor.moveCat();
+  const target = getAmbientCatVisitorTarget(moment, visitor.state.plots, 7.3, 7.2);
+  assert.equal(visitor.state.cat.targetX, target.x, `${moment}: kedi ziyaretçiye yaklaşmalı.`);
+  assert.equal(visitor.state.cat.targetY, target.y);
+  visitor.state.cat.x = target.x;
+  visitor.state.cat.y = target.y;
+  visitor.moveCat();
+  assert.equal(visitor.state.cat.moving, false, `${moment}: ziyaretçiye ulaşınca durmalı.`);
+  assert.equal(visitor.state.cat.mood, "sit", `${moment}: ziyaretçiyi kısa süre izlemeli.`);
+  assert.deepEqual(Array.from(visitor.state.worldDiscoveries), [], `${moment}: yeni keşif/ödül üretmemeli.`);
+  assert.deepEqual(Object.keys(visitor.state.cat).sort(), originalCatKeys, `${moment}: kalıcı kedi kayıt şemasını değiştirmemeli.`);
+}
 
 const applyStart = source.indexOf("  function applySave(");
 const applyEnd = source.indexOf("\n  function writeSave(", applyStart);
