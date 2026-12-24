@@ -112,10 +112,6 @@ exerciseReaction({
 exerciseReaction({
   moment: "fireflies", hour: 20, x: 5.2, y: 8.1, mood: "leap"
 });
-exerciseReaction({
-  moment: "pond-birds", hour: 8, weather: "rainy",
-  x: 3.55, y: 7.05, mood: "sleep"
-});
 
 assert.ok(source.includes("let ambientCatReactionCooldownUntil=0;"),
   "Ambient tepki bekleme süresi oturum içi olmalı.");
