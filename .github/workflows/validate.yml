@@ -78,6 +78,8 @@ jobs:
         run: node scripts/test_backup_cat.mjs
       - name: Kayıt temizleme ve depolar arası kurtarmayı test et
         run: node scripts/test_save_sanitization.mjs
+      - name: Serileştirilmiş kayıt kuyruğu ve depolama hatalarını test et
+        run: node scripts/test_save_queue.mjs
       - name: Azaltılmış hareket yenilemesini test et
         run: node scripts/test_reduced_motion.mjs
       - name: Playwright ve Chromium'u kur
