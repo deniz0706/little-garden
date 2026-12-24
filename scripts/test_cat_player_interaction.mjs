@@ -73,7 +73,7 @@ try {
         discoveredFlowers: [],
         claimedMilestones: [],
         decorInventory: [1, 0, 0, 0, 0, 0, 0],
-        decorations: [],
+        decorations: [{ x: 5, y: 5, type: 5 }],
         worldDiscoveries: []
       }));
     }
@@ -111,6 +111,17 @@ try {
   assert.equal(saved.cat.targetY, 4);
   assert.match(await page.locator("#toast").textContent(), /Cat QA sana doğru geliyor/,
     "The player must receive clear, non-blocking feedback that the cat is coming.");
+
+  await tapTile(5, 5);
+  await page.waitForFunction(() => document.querySelector("#toast")?.textContent.includes("sana doğru geliyor"));
+  saved = await readSave();
+  assert.equal(saved.cat.targetX, 5,
+    "The player must be able to direct the cat to the placed yarn toy to initiate play.");
+  assert.equal(saved.cat.targetY, 5);
+  assert.equal(saved.cat.moving, true,
+    "Directing the cat to the yarn toy must not block the garden interaction.");
+  assert.ok(saved.decorations.some(item => item.x === 5 && item.y === 5 && item.type === 5),
+    "The player-directed play target must be the placed yarn toy.");
   assert.deepEqual(errors, [], "Cat interaction must not emit uncaught browser errors.");
 
   console.log("Player petting, first-purr discovery deduplication and reload persistence passed.");
