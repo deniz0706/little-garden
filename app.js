@@ -2,6 +2,8 @@
   "use strict";
   const canvas=document.getElementById("garden"),ctx=canvas.getContext("2d");
   const $=id=>document.getElementById(id);
+  function safeStorageGet(name){try{return window.localStorage.getItem(name)}catch{return null}}
+  function safeStorageSet(name,value){try{window.localStorage.setItem(name,value);return true}catch{return false}}
   const TILE_W=76,TILE_H=38,MAP_W=15,MAP_H=15;
   const DECORATIONS=[{name:"Saksı",icon:"🪴",cost:0},{name:"Ahşap bank",icon:"🪑",cost:8},{name:"Bahçe feneri",icon:"🏮",cost:6},{name:"Basamak taşı",icon:"🪨",cost:3},{name:"Kedi yatağı",icon:"🧺",cost:12,catAction:"sleep"},{name:"Yün top",icon:"🧶",cost:10,catAction:"play"},{name:"Su kabı",icon:"🥣",cost:8,catAction:"drink"}];
   const FLOWERS=[{name:"Lale",color:"#e9a5aa",hours:4,cost:2},{name:"Papatya",color:"#fff1d4",hours:6,cost:3},{name:"Lavanta",color:"#aa92c4",hours:8,cost:4},{name:"Gül",color:"#d98591",hours:12,cost:5},{name:"Şakayık",color:"#edb3c1",hours:18,cost:7},{name:"Ortanca",color:"#91a9d4",hours:24,cost:8}];
@@ -165,6 +167,69 @@
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const isAndroid=/android/i.test(navigator.userAgent);
   let appInstalled=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  // Dialog focus management uses guarded storage helpers from the integration base.
+  function dialogFocusables(dialog){
+    return [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(element=>element.getClientRects().length>0);
+  }
+  function topmostOpenDialog(){
+    return [...document.querySelectorAll('[role="dialog"]')]
+      .filter(dialog=>!dialog.classList.contains("hidden"))
+      .sort((a,b)=>(Number.parseInt(getComputedStyle(a).zIndex,10)||0)-(Number.parseInt(getComputedStyle(b).zIndex,10)||0))
+      .at(-1)||null;
+  }
+  let lastDialogOpener=null;
+  function rememberDialogOpener(event){
+    const trigger=event.target.closest?.('button,a[href],[role="button"]');
+    if(trigger)lastDialogOpener=trigger;
+  }
+  document.addEventListener("pointerdown",rememberDialogOpener,true);
+  document.addEventListener("click",rememberDialogOpener,true);
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){
+      const trigger=document.activeElement?.closest?.('button,a[href],[role="button"]');
+      if(trigger)lastDialogOpener=trigger;
+    }
+  },true);
+  const dialogReturnFocus=new WeakMap();
+  const dialogFocusObserver=new MutationObserver(records=>{
+    for(const record of records){
+      const dialog=record.target;
+      if(!dialog.matches?.('[role="dialog"]'))continue;
+      const wasHidden=(record.oldValue||"").split(/\s+/).includes("hidden");
+      const isHidden=dialog.classList.contains("hidden");
+      if(wasHidden&&!isHidden){
+        const active=document.activeElement;
+        const opener=active&&active!==document.body&&active!==document.documentElement&&!dialog.contains(active)?active:
+          lastDialogOpener?.isConnected&&!dialog.contains(lastDialogOpener)&&!lastDialogOpener.closest(".hidden")?lastDialogOpener:document.body;
+        const explicitReturnTarget=dialog.dataset.returnFocusId?$(dialog.dataset.returnFocusId):null;
+        if(explicitReturnTarget)dialogReturnFocus.set(dialog,explicitReturnTarget);
+        else if(!dialogReturnFocus.has(dialog))dialogReturnFocus.set(dialog,opener);
+        if(!dialog.contains(active))dialogFocusables(dialog)[0]?.focus();
+      }else if(!wasHidden&&isHidden){
+        const returnTarget=dialog.dataset.returnFocusId?$(dialog.dataset.returnFocusId):dialogReturnFocus.get(dialog);
+        const remainingTopDialog=topmostOpenDialog();
+        const returnTargetDialog=returnTarget?.closest?.('[role="dialog"]')||null;
+        if(returnTarget?.isConnected&&!returnTarget.closest(".hidden")&&(!remainingTopDialog||remainingTopDialog===returnTargetDialog))returnTarget.focus();
+        dialogReturnFocus.delete(dialog);
+      }
+    }
+  });
+  dialogFocusObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"],attributeOldValue:true});
+  document.addEventListener("keydown",event=>{
+    const dialog=topmostOpenDialog();if(!dialog)return;
+    if(event.key==="Escape"){
+      event.preventDefault();
+      const returnTarget=dialog.dataset.returnFocusId?$(dialog.dataset.returnFocusId):dialogReturnFocus.get(dialog);
+      dialog.classList.add("hidden");
+      if(returnTarget?.isConnected&&!returnTarget.closest(".hidden"))returnTarget.focus();
+      return;
+    }
+    if(event.key!=="Tab")return;
+    const focusables=dialogFocusables(dialog);if(!focusables.length){event.preventDefault();return}
+    const first=focusables[0],last=focusables[focusables.length-1];
+    if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus()}
+    else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus()}
+  });
   function updateInstallButton(){if(installButton)installButton.hidden=appInstalled}
   function showInstallGuide(){
     const steps=$("install-steps");steps.replaceChildren();
@@ -196,7 +261,7 @@
   $("install-close").addEventListener("click",()=>installModal.classList.add("hidden"));
   installModal.addEventListener("click",event=>{if(event.target===installModal)installModal.classList.add("hidden")});
   const motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
-  const storedMotion=localStorage.getItem("little-garden-motion");
+  const storedMotion=safeStorageGet("little-garden-motion");
   let reducedMotion=storedMotion==="reduce"||(storedMotion!=="full"&&motionQuery.matches);
   function updateMotionButton(){
     const button=$("motion-toggle");if(!button)return;
@@ -207,17 +272,19 @@
   let gardenLoop=null;
   function syncGardenLoop(){
     if(gardenLoop){clearInterval(gardenLoop);gardenLoop=null}
-    if(reducedMotion){state.cat.moving=false;draw();return}
+    if(reducedMotion)state.cat.moving=false;
+    if(document.hidden)return;
+    if(reducedMotion){draw();return}
     gardenLoop=setInterval(()=>{moveCat();draw()},33);
   }
   function setReducedMotion(value,persist=true){
     reducedMotion=!!value;
-    if(persist)localStorage.setItem("little-garden-motion",reducedMotion?"reduce":"full");
+    if(persist&&!safeStorageSet("little-garden-motion",reducedMotion?"reduce":"full"))notify("Hareket tercihi bu oturum için değiştirildi ancak tarayıcıya kaydedilemedi.");
     document.documentElement.classList.toggle("reduce-motion",reducedMotion);
     updateMotionButton();syncGardenLoop();
   }
   document.documentElement.classList.toggle("reduce-motion",reducedMotion);
-  let soundEnabled=localStorage.getItem("little-garden-sound")==="on";
+  let soundEnabled=safeStorageGet("little-garden-sound")==="on";
   let audioContext=null;
   function updateSoundButton(){
     const button=$("sound-toggle");if(!button)return;
@@ -416,10 +483,10 @@
   function isValidSaveSnapshot(s){
     if(!s||typeof s!=="object"||Array.isArray(s))return false;
     if(s.schemaVersion!==undefined&&(!Number.isInteger(s.schemaVersion)||s.schemaVersion<0||s.schemaVersion>2))return false;
-    const known=["plots","leaves","cat","catName","letterOpened","seedInventory","selectedSeed","discoveredFlowers","claimedMilestones","decorInventory","decorations","worldDiscoveries"];
-    if(!known.some(k=>Object.prototype.hasOwnProperty.call(s,k)))return false;
+    // Keep legacy plot-only snapshots compatible, but reject optional-only fragments
+    // (for example, a newer catName-only object) that could replace garden progress.
+    if(!s.plots||typeof s.plots!=="object"||Array.isArray(s.plots))return false;
     if(s.savedAt!==undefined&&(!Number.isFinite(s.savedAt)||s.savedAt<=0))return false;
-    if(s.plots!==undefined&&(!s.plots||typeof s.plots!=="object"||Array.isArray(s.plots)))return false;
     if(s.leaves!==undefined&&!Number.isFinite(s.leaves))return false;
     if(s.cat!==undefined&&(!s.cat||typeof s.cat!=="object"||Array.isArray(s.cat)))return false;
     if(s.catName!==undefined&&typeof s.catName!=="string")return false;
@@ -474,12 +541,14 @@
       if(db)await writeSave(db,snapshot);
       else if(!fallbackSaved)throw new Error("Hiçbir yerel kayıt deposu kullanılamıyor.");
       saveWarningShown=false;
+      return true;
     }).catch(error=>{
       if(!saveWarningShown){
         notify(fallbackSaved?"IndexedDB kullanılamıyor; yerel yedek korunuyor.":"Kayıt alanı kullanılamıyor. İlerlemen güvenle kaydedilemedi.");
         saveWarningShown=true;
       }
       console.warn("Kayıt deposu hatası.",error);
+      return fallbackSaved;
     });
     return saveQueue;
   }
@@ -489,8 +558,12 @@
       const db=await openSaveDB();
       if(db)indexedSave=await new Promise((resolve,reject)=>{
         const tx=db.transaction("state","readonly"),request=tx.objectStore("state").get("current");
-        request.onsuccess=()=>resolve(request.result||null);
+        let result=null;
+        request.onsuccess=()=>{result=request.result||null};
         request.onerror=()=>reject(request.error||new Error("Kayıt okunamadı"));
+        tx.oncomplete=()=>resolve(result);
+        tx.onerror=()=>reject(tx.error||new Error("Kayıt işlemi başarısız"));
+        tx.onabort=()=>reject(tx.error||new Error("Kayıt okuma işlemi iptal edildi"));
       });
     }catch(error){console.warn("IndexedDB okunamadı; yerel yedek deneniyor.",error)}
     try{fallbackSave=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}
@@ -567,21 +640,9 @@
   document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tool").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));state.pendingDecorationMove=null;state.decorationPreview=null;state.tool=b.dataset.tool;draw();notify(({select:"Bahçeyi keşfet",hoe:"Toprağı hazırlamak için dokun",seed:"Tohum ekmek için toprağa dokun",water:"Sulamak için çiçeğe dokun",cat:"Kediyi göndermek için bir yere dokun",decor:"Dekorasyonu yerleştirmek için boş bir kareye dokun",move:"Dekorasyonu seç, sonra boş bir kareye dokun"})[state.tool])}));
   $("camera-home").addEventListener("click",()=>{state.camera={x:0,y:0,zoom:1};draw()});
   updateMotionButton();$("motion-toggle").addEventListener("click",()=>setReducedMotion(!reducedMotion));
-  motionQuery.addEventListener?.("change",event=>{if(localStorage.getItem("little-garden-motion")===null)setReducedMotion(event.matches,false)});
-  document.addEventListener("keydown",event=>{
-    const dialog=document.querySelector('[role="dialog"]:not(.hidden)');
-    if(!dialog)return;
-    if(event.key==="Escape"){event.preventDefault();const close=dialog.querySelector("button:not([disabled])");dialog.classList.add("hidden");close?.blur();return}
-    if(event.key==="Tab"){
-      const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
-      if(!focusable.length)return;
-      const first=focusable[0],last=focusable[focusable.length-1];
-      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
-      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
-    }
-  });
+  motionQuery.addEventListener?.("change",event=>{if(safeStorageGet("little-garden-motion")===null)setReducedMotion(event.matches,false)});
   document.querySelectorAll(".tool").forEach(button=>button.setAttribute("aria-pressed",String(button.classList.contains("active"))));
-  updateSoundButton();$("sound-toggle").addEventListener("click",()=>{soundEnabled=!soundEnabled;localStorage.setItem("little-garden-sound",soundEnabled?"on":"off");updateSoundButton();if(soundEnabled)playSound("tap")});
+  updateSoundButton();$("sound-toggle").addEventListener("click",()=>{soundEnabled=!soundEnabled;const saved=safeStorageSet("little-garden-sound",soundEnabled?"on":"off");updateSoundButton();if(soundEnabled)playSound("tap");if(!saved)notify("Ses tercihi bu oturum için değiştirildi ancak tarayıcıya kaydedilemedi.")});
   function getLocalDayKey(date){
     return [date.getFullYear(),date.getMonth()+1,date.getDate()].join("-");
   }
@@ -593,8 +654,8 @@
   function clock(){
     const d=new Date(),hr=d.getHours(),dayKey=getLocalDayKey(d);
     state.weather=weatherForDayKey(dayKey);
-    localStorage.setItem("little-garden-weather-date",dayKey);
-    localStorage.setItem("little-garden-weather",state.weather);
+    safeStorageSet("little-garden-weather-date",dayKey);
+    safeStorageSet("little-garden-weather",state.weather);
     if(waterRainPlants(Date.now()))save();
     if(selectedPlotTile)updatePlotStatus(selectedPlotTile.x,selectedPlotTile.y);
     $("date-label").textContent=d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
@@ -733,8 +794,15 @@
       if(file.size>2*1024*1024)throw new Error("Yedek dosyası 2 MB sınırını aşıyor.");
       const parsed=JSON.parse(await file.text()),backup=validateBackup(parsed);
       if(!confirm("Bu yedek mevcut bahçenin yerini alacak. Devam edilsin mi?"))return;
+      const previousSnapshot=saveSnapshot();
       if(!applySave(backup))throw new Error("Yedek uygulanamadı.");
-      await save();updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
+      const persisted=await save();
+      if(!persisted){
+        applySave(previousSnapshot);
+        updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
+        throw new Error("Yedek kaydedilemedi; mevcut bahçe bu oturum için geri yüklendi.");
+      }
+      updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
       notify("Bahçen yedekten geri yüklendi. 🌱");
     }catch(error){notify(error.message||"Yedek dosyası okunamadı.");}
     finally{e.target.value=""}
@@ -840,8 +908,11 @@ Yeni yılın; huzur, güzel sürprizler ve filizlenen umutlarla dolsun. Ne zaman
 
 Sevgiyle,
 Little Garden ♡`;
+  function readPrivateLetter(){
+    try{return localStorage.getItem(PRIVATE_LETTER_KEY)}catch{return null}
+  }
   function getLetterText(){
-    const custom=localStorage.getItem(PRIVATE_LETTER_KEY),template=typeof custom==="string"&&custom.trim()?custom:DEFAULT_LETTER_TEXT;
+    const custom=readPrivateLetter(),template=typeof custom==="string"&&custom.trim()?custom:DEFAULT_LETTER_TEXT;
     return template.replaceAll("{kedi}",state.catName||"minik dostun");
   }
   function savePrivateLetter(text){
@@ -853,7 +924,9 @@ Little Garden ♡`;
     return getLetterText();
   }
   function openLetterEditor(){
-    $("letter-editor-text").value=localStorage.getItem(PRIVATE_LETTER_KEY)||DEFAULT_LETTER_TEXT;
+    $("letter-editor-modal").dataset.returnFocusId="letter-edit";
+    dialogReturnFocus.set($("letter-editor-modal"),$("letter-edit"));
+    $("letter-editor-text").value=readPrivateLetter()||DEFAULT_LETTER_TEXT;
     $("letter-editor-modal").classList.remove("hidden");
     $("letter-editor-text").focus();
   }
@@ -865,10 +938,15 @@ Little Garden ♡`;
     catch(error){notify(error.message||"Mektup kaydedilemedi.")}
   });
   $("letter-editor-reset").addEventListener("click",()=>{
-    localStorage.removeItem(PRIVATE_LETTER_KEY);$("letter-editor-text").value=DEFAULT_LETTER_TEXT;$("letter-state").textContent=getLetterText();notify("Varsayılan mektup geri yüklendi.");
+    try{
+      localStorage.removeItem(PRIVATE_LETTER_KEY);
+      $("letter-editor-text").value=DEFAULT_LETTER_TEXT;
+      $("letter-state").textContent=getLetterText();
+      notify("Varsayılan mektup geri yüklendi.");
+    }catch(error){notify("Tarayıcı mektup ayarını değiştirmeye izin vermedi.");}
   });
   function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=getLetterText();state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
-  await load();updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){clock();moveCat();draw()}});window.addEventListener("pageshow",()=>{clock();moveCat();draw()});
+  await load();updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();moveCat();draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();moveCat();draw()});
   if("serviceWorker"in navigator&&location.protocol!=="file:"){const registerServiceWorker=()=>navigator.serviceWorker.register("./sw.js").catch(()=>{});if(document.readyState==="complete")registerServiceWorker();else window.addEventListener("load",registerServiceWorker,{once:true})}
 })();

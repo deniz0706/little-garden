@@ -65,7 +65,7 @@ assert.deepEqual(queued.writes, [1, 2], "Serileştirilmiş yazılar çağrı sı
 // IndexedDB absence is acceptable when the localStorage fallback is available.
 const localOnly = createHarness({ indexed: false, local: true });
 localOnly.state.value = 7;
-await localOnly.save();
+assert.equal(await localOnly.save(), true, "localStorage fallback is a successful save.");
 assert.deepEqual(localOnly.localValue, { value: 7 });
 assert.equal(localOnly.writes.length, 0);
 assert.equal(localOnly.notices.length, 0, "Çalışan yerel yedek varken gereksiz hata gösterilmemeli.");
@@ -73,9 +73,9 @@ assert.equal(localOnly.notices.length, 0, "Çalışan yerel yedek varken gereksi
 // If IndexedDB fails, a successful localStorage write must remain available and warn only once.
 const degraded = createHarness({ write: async () => { throw new Error("simulated IndexedDB failure"); } });
 degraded.state.value = 8;
-await degraded.save();
+assert.equal(await degraded.save(), true, "A failed IndexedDB write remains successful when localStorage saved the snapshot.");
 degraded.state.value = 9;
-await degraded.save();
+assert.equal(await degraded.save(), true, "The newer fallback snapshot remains a successful save.");
 assert.deepEqual(degraded.localValue, { value: 9 }, "IndexedDB hatası yerel yedeği silmemeli.");
 assert.equal(degraded.notices.length, 1, "Sürekli depolama hatası toast yağmuruna dönüşmemeli.");
 assert.match(degraded.notices[0], /yerel yedek korunuyor/);
@@ -84,7 +84,7 @@ assert.equal(degraded.warnings.length, 2, "Teknik hata ayrıntıları geliştiri
 // If both storage options fail, the player must be told that progress was not saved.
 const noStorage = createHarness({ indexed: false, local: false });
 noStorage.state.value = 10;
-await noStorage.save();
+assert.equal(await noStorage.save(), false, "Both unavailable stores must report a failed save to callers.");
 assert.equal(noStorage.localValue, null);
 assert.equal(noStorage.notices.length, 1);
 assert.match(noStorage.notices[0], /güvenle kaydedilemedi/);
@@ -92,7 +92,7 @@ assert.match(noStorage.notices[0], /güvenle kaydedilemedi/);
 // An IndexedDB success is sufficient when localStorage is unavailable.
 const indexedOnly = createHarness({ indexed: true, local: false });
 indexedOnly.state.value = 11;
-await indexedOnly.save();
+assert.equal(await indexedOnly.save(), true, "IndexedDB alone is a successful save when localStorage is unavailable.");
 assert.deepEqual(indexedOnly.writes, [11]);
 assert.equal(indexedOnly.notices.length, 0);
 
@@ -125,5 +125,54 @@ async function exerciseTransaction(outcome) {
 await exerciseTransaction("complete");
 await exerciseTransaction("error");
 await exerciseTransaction("abort");
+
+// A readonly request success is not a completed transaction: abort must fall back to localStorage.
+const loadStart = source.indexOf("  async function load(){");
+const loadEnd = source.indexOf("\n  const activePointers", loadStart);
+assert.notEqual(loadStart, -1, "load() bulunamadı.");
+assert.notEqual(loadEnd, -1, "load() sonu bulunamadı.");
+const loadSource = source.slice(loadStart, loadEnd).trim();
+const fallbackSnapshot = { schemaVersion: 2, savedAt: 20, catName: "local-fallback" };
+let appliedSnapshot = null, syncedSnapshot = null;
+let readTransaction;
+const readRequest = { result: { schemaVersion: 2, savedAt: 30, catName: "aborted-indexeddb" } };
+readTransaction = {
+  objectStore: () => ({ get: key => {
+    assert.equal(key, "current");
+    queueMicrotask(() => {
+      readRequest.onsuccess?.();
+      queueMicrotask(() => {
+        readTransaction.error = new Error("simulated readonly abort after request success");
+        readTransaction.onabort?.();
+      });
+    });
+    return readRequest;
+  } })
+};
+const loadDB = { transaction: (store, mode) => {
+  assert.equal(store, "state");
+  assert.equal(mode, "readonly");
+  return readTransaction;
+} };
+let fallbackValue = JSON.stringify(fallbackSnapshot);
+const loadHarness = {
+  SAVE_KEY: "little-garden-save-v1",
+  openSaveDB: async () => loadDB,
+  localStorage: {
+    getItem: key => { assert.equal(key, "little-garden-save-v1"); return fallbackValue; },
+    setItem: (key, value) => { assert.equal(key, "little-garden-save-v1"); fallbackValue = value; }
+  },
+  chooseNewestSave: (indexed, fallback) => indexed || fallback,
+  applySave: snapshot => { appliedSnapshot = snapshot; return true; },
+  saveSnapshot: () => ({ schemaVersion: 2, savedAt: 40, catName: "recovered-local" }),
+  writeSave: async (_db, snapshot) => { syncedSnapshot = snapshot; },
+  console: { warn: () => {} }
+};
+const load = vm.runInNewContext("(" + loadSource + ")", loadHarness);
+await load();
+assert.equal(appliedSnapshot.catName, "local-fallback",
+  "An IndexedDB transaction aborted after request success must not be treated as a valid read.");
+assert.equal(syncedSnapshot.catName, "recovered-local",
+  "The valid fallback must be synchronized after recovery.");
 
 console.log("Serileştirilmiş kayıt kuyruğu, yedek depolar, hata bildirimi ve IndexedDB transaction sonuçları başarılı.");

@@ -97,6 +97,40 @@ try {
     { timeout: 5000 }
   );
   assert.equal(await bothUnavailable.page.evaluate(() => localStorage.getItem("little-garden-save-v1")), null);
+
+  // A backup import must not claim success or leave imported state in memory when both stores fail.
+  await bothUnavailable.page.locator("#backup-open").tap();
+  const unpersistableBackup = {
+    schemaVersion: 2,
+    plots: {},
+    leaves: 42,
+    seedInventory: [1, 1, 1, 1, 1, 1],
+    selectedSeed: 0,
+    cat: { x: 7, y: 7, targetX: 7, targetY: 7, phase: 0, moving: false, pets: 0 },
+    catName: "Imported-but-not-saved",
+    letterOpened: false,
+    discoveredFlowers: [],
+    claimedMilestones: [],
+    decorInventory: [1, 0, 0, 0, 0, 0, 0],
+    decorations: [],
+    worldDiscoveries: []
+  };
+  const importConfirm = bothUnavailable.page.waitForEvent("dialog");
+  await bothUnavailable.page.locator("#backup-import").setInputFiles({
+    name: "unpersistable-backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(unpersistableBackup))
+  });
+  await (await importConfirm).accept();
+  await bothUnavailable.page.waitForFunction(
+    () => document.querySelector("#toast")?.textContent.includes("Yedek kaydedilemedi"),
+    undefined,
+    { timeout: 5000 }
+  );
+  assert.match(await bothUnavailable.page.locator("#leaf-count").textContent(), /0 yaprak/,
+    "A failed backup save must roll the imported state back in memory.");
+  assert.equal(await bothUnavailable.page.evaluate(() => localStorage.getItem("little-garden-save-v1")), null,
+    "A failed backup import must not leave a false localStorage success.");
   await bothUnavailable.context.close();
 
   // Abort the first real IndexedDB write, reload, and verify recovery from the immediate localStorage snapshot.
