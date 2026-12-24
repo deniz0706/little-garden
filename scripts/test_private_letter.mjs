@@ -26,9 +26,13 @@ const localStorage = {
   removeItem(key) { local.delete(key); }
 };
 const state = { catName: "Pofuduk" };
+const readPrivateLetter = vm.runInNewContext(
+  "(" + extract("  function readPrivateLetter(", "\n  function getLetterText(") + ")",
+  { localStorage, PRIVATE_LETTER_KEY }
+);
 const getLetterText = vm.runInNewContext(
   "(" + extract("  function getLetterText(", "\n  function savePrivateLetter(") + ")",
-  { localStorage, state, PRIVATE_LETTER_KEY, DEFAULT_LETTER_TEXT }
+  { readPrivateLetter, state, DEFAULT_LETTER_TEXT }
 );
 const savePrivateLetter = vm.runInNewContext(
   "(" + extract("  function savePrivateLetter(", "\n  function openLetterEditor(") + ")",
@@ -85,4 +89,27 @@ assert.equal(Object.hasOwn(backup, "privateLetter"), false, "JSON backup must ex
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 assert.ok(html.includes('id="letter-edit"'), "Letter modal should expose its local editor.");
 assert.ok(html.includes('id="letter-editor-text"'), "Letter editor textarea should exist.");
-console.log("Yerel özel mektup, kedi adı yer tutucusu ve yedeklerden gizlilik testleri başarılı.");
+
+// Storage restrictions must never prevent the default mailbox letter from opening.
+const blockedStorage = {
+  getItem() { throw new Error("SecurityError"); },
+  setItem() { throw new Error("QuotaExceededError"); },
+  removeItem() { throw new Error("SecurityError"); }
+};
+const blockedRead = vm.runInNewContext(
+  "(" + extract("  function readPrivateLetter(", "\n  function getLetterText(") + ")",
+  { localStorage: blockedStorage, PRIVATE_LETTER_KEY }
+);
+const blockedLetterText = vm.runInNewContext(
+  "(" + extract("  function getLetterText(", "\n  function savePrivateLetter(") + ")",
+  { readPrivateLetter: blockedRead, state, DEFAULT_LETTER_TEXT }
+);
+assert.match(blockedLetterText(), /Sevgili bahçıvan/,
+  "The default letter must remain readable when localStorage access is blocked.");
+assert.match(blockedLetterText(), /Pofuduk/,
+  "The default letter must still personalize the cat name without storage.");
+assert.throws(() => savePrivateLetter("Bu metin depolanamayacak kadar uzun ve anlamlı bir kişisel mektup."),
+  /QuotaExceededError/,
+  "A failed local write must be surfaced to the UI error handler rather than silently reported as saved.");
+
+console.log("Yerel özel mektup, kedi adı yer tutucusu, yedek gizliliği ve depolama hatası geri dönüş testleri başarılı.");
