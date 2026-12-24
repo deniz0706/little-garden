@@ -94,7 +94,7 @@ try {
     }
   }
   assert.ok(paidDecorationCount >= 1, "At least one paid decoration must be available for the rejection test.");
-  const paidDecorBuy = decorRows.locator("button").nth(1).filter({ hasText: "🍃" }).first();
+  const paidDecorBuy = decorRows.locator("button").filter({ hasText: "🍃" }).first();
   await paidDecorBuy.evaluate(button => button.disabled = false);
   await paidDecorBuy.tap();
   assert.deepEqual(comparableSave(await readIndexedSave()), comparableSave(beforePurchases),
