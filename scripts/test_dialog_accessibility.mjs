@@ -25,6 +25,24 @@ async function assertTouchTarget(selector, minimum = 44) {
   assert.ok(size.width >= minimum && size.height >= minimum,
     selector + " must meet the " + minimum + "px touch target; got " + JSON.stringify(size));
 }
+async function assertContrast(selector, backgroundSelector) {
+  const result = await page.locator(selector).evaluate((element, parentSelector) => {
+    const foreground = getComputedStyle(element).color.match(/[\\d.]+/g).slice(0, 3).map(Number);
+    const backgroundElement = parentSelector ? element.closest(parentSelector) || document.querySelector(parentSelector) : element;
+    const background = getComputedStyle(backgroundElement).backgroundColor.match(/[\\d.]+/g).slice(0, 3).map(Number);
+    const luminance = channels => {
+      const linear = channels.map(value => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+    };
+    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+    return { ratio: (values[0] + 0.05) / (values[1] + 0.05), foreground: getComputedStyle(element).color, background: getComputedStyle(backgroundElement).backgroundColor };
+  }, backgroundSelector);
+  assert.ok(result.ratio >= 4.5,
+    selector + " must meet 4.5:1 text contrast; got " + JSON.stringify(result));
+}
 
 try {
   await page.addInitScript(() => {
@@ -51,6 +69,23 @@ try {
   await assertTouchTarget('.tool[data-tool="select"]');
 
   await page.locator("#shop-open").tap();
+  await assertContrast("#shop-open");
+  await assertContrast(".name-card p", ".name-card");
+  await assertContrast(".seed-intro", ".seed-card");
+  await assertContrast(".seed-info small", ".seed-row");
+  await assertContrast(".seed-actions button", null);
+  await assertContrast("#seed-close", null);
+  await assertContrast(".backup-card p:not(.backup-kicker)", ".backup-card");
+  await assertContrast(".backup-card>button", null);
+  await assertContrast(".collection-intro", ".collection-card");
+  await assertContrast("#collection-close", null);
+  await assertContrast(".letter-paper .letter-actions .letter-edit", null);
+  await assertContrast("#letter-close", null);
+  await assertContrast(".letter-editor-note", ".letter-editor-card");
+  await assertContrast(".letter-editor-actions button:first-child", null);
+  await assertContrast(".tool", ".toolbar");
+
+
   await page.locator("#seed-modal").waitFor({ state: "visible" });
   await page.waitForFunction(() => document.querySelector("#seed-modal")?.contains(document.activeElement));
   const firstSeedButton = page.locator("#seed-list .seed-row").first().locator("button").first();
