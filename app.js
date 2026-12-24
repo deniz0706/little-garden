@@ -106,7 +106,35 @@
     }
     ambient();
   }
-  function ambient(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;let a=0;if(h>=20||h<5.5)a=.34;else if(h>=17)a=.34*(h-17)/3;else if(h<7)a=.34*(7-h)/1.5;else if(h>=5.5&&h<7)a=.34*(7-h)/1.5;if(a>0){ctx.fillStyle=`rgba(28,42,63,${Math.min(.36,a)})`;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);const moonX=canvas.clientWidth*.82,moonY=canvas.clientHeight*.16;ellipse(moonX,moonY,9,9,"#f3edce");ellipse(moonX+4,moonY-3,8,8,"rgba(28,42,63,.9)")}else if(h>=17&&h<20){const glow=ctx.createLinearGradient(0,0,0,canvas.clientHeight);glow.addColorStop(0,"rgba(229,164,130,.13)");glow.addColorStop(1,"rgba(229,164,130,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}if(state.weather==="cloudy"){ctx.fillStyle="rgba(82,100,112,.08)";ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}if(state.weather==="foggy"){const fog=ctx.createLinearGradient(0,0,canvas.clientWidth,canvas.clientHeight);fog.addColorStop(0,"rgba(235,241,224,.16)");fog.addColorStop(.5,"rgba(239,242,231,.34)");fog.addColorStop(1,"rgba(224,234,223,.18)");ctx.fillStyle=fog;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}if(state.weather==="rainy"){const t=Date.now()/90;ctx.strokeStyle="rgba(231,244,239,.55)";ctx.lineWidth=1;for(let i=0;i<34;i++){const x=(i*71+t*1.7)%(canvas.clientWidth+30)-15,y=(i*47+t*3.4)%(canvas.clientHeight+25)-12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+10);ctx.stroke()}}}
+  function getAmbientMoment(hour,weather,phaseMs=0,cycleIndex=1){
+    if(!Number.isFinite(hour)||hour<0||hour>=24||!Number.isFinite(phaseMs)||phaseMs<0||phaseMs>=36000||!Number.isInteger(cycleIndex)||cycleIndex%3!==1||weather==="rainy")return null;
+    if(hour>=5&&hour<11)return "pond-birds";
+    if(hour>=11&&hour<17&&weather==="sunny")return "flower-pollinator";
+    if(hour>=17||hour<5)return "fireflies";
+    return null;
+  }
+  function drawAmbientMoment(moment,at=Date.now()){
+    if(!moment)return;
+    const motionAt=reducedMotion?0:at;
+    ctx.save();
+    if(moment==="pond-birds"){
+      const p=worldToScreen(3.55,7.05),z=state.camera.zoom;
+      ctx.strokeStyle="rgba(75,91,73,.72)";ctx.lineWidth=Math.max(1,z*1.35);ctx.lineCap="round";
+      for(let i=0;i<2;i++){const x=p.x+(i*13-6)*z,y=p.y-13*z+(reducedMotion?0:Math.sin(motionAt/500+i)*1.2*z);ctx.beginPath();ctx.moveTo(x-4*z,y+2*z);ctx.quadraticCurveTo(x,y-3*z,x+4*z,y+2*z);ctx.stroke()}
+    }else if(moment==="flower-pollinator"){
+      const planted=Object.entries(state.plots).find(([,plot])=>plot?.planted);
+      const [x,y]=planted?planted[0].split(",").map(Number):[11.5,3.2];
+      const p=worldToScreen(x,y),z=state.camera.zoom,bob=reducedMotion?0:Math.sin(motionAt/260)*2*z;
+      ctx.translate(p.x+10*z,p.y-20*z+bob);ctx.rotate(reducedMotion?0:Math.sin(motionAt/340)*.22);
+      ctx.fillStyle="rgba(244,238,211,.82)";ellipse(-3*z,0,3*z,2*z,"rgba(244,238,211,.82)");ellipse(3*z,0,3*z,2*z,"rgba(244,238,211,.82)");
+      ctx.fillStyle="#d7a65d";ellipse(0,0,1.8*z,2.8*z,"#d7a65d");
+    }else if(moment==="fireflies"){
+      const spots=[[5.2,8.1],[10.8,6.7],[9.6,10.1],[12.1,4.2]];
+      spots.forEach(([x,y],i)=>{const p=worldToScreen(x,y),z=state.camera.zoom,pulse=reducedMotion?.58:.38+.24*(.5+.5*Math.sin(motionAt/420+i*1.7));ctx.globalAlpha=pulse;ellipse(p.x,p.y-12*z,4*z,4*z,"#e9df9b");ctx.globalAlpha=1;ellipse(p.x,p.y-12*z,1.5*z,1.5*z,"#fff4b2")});
+    }
+    ctx.restore();
+  }
+  function ambient(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;let a=0;if(h>=20||h<5.5)a=.34;else if(h>=17)a=.34*(h-17)/3;else if(h<7)a=.34*(7-h)/1.5;else if(h>=5.5&&h<7)a=.34*(7-h)/1.5;if(a>0){ctx.fillStyle=`rgba(28,42,63,${Math.min(.36,a)})`;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);const moonX=canvas.clientWidth*.82,moonY=canvas.clientHeight*.16;ellipse(moonX,moonY,9,9,"#f3edce");ellipse(moonX+4,moonY-3,8,8,"rgba(28,42,63,.9)")}else if(h>=17&&h<20){const glow=ctx.createLinearGradient(0,0,0,canvas.clientHeight);glow.addColorStop(0,"rgba(229,164,130,.13)");glow.addColorStop(1,"rgba(229,164,130,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}if(state.weather==="cloudy"){ctx.fillStyle="rgba(82,100,112,.08)";ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}if(state.weather==="foggy"){const fog=ctx.createLinearGradient(0,0,canvas.clientWidth,canvas.clientHeight);fog.addColorStop(0,"rgba(235,241,224,.16)");fog.addColorStop(.5,"rgba(239,242,231,.34)");fog.addColorStop(1,"rgba(224,234,223,.18)");ctx.fillStyle=fog;ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight)}if(state.weather==="rainy"){const t=(reducedMotion?0:Date.now())/90;ctx.strokeStyle="rgba(231,244,239,.55)";ctx.lineWidth=1;for(let i=0;i<34;i++){const x=(i*71+t*1.7)%(canvas.clientWidth+30)-15,y=(i*47+t*3.4)%(canvas.clientHeight+25)-12;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-4,y+10);ctx.stroke()}}const now=Date.now(),moment=getAmbientMoment(h,state.weather,now%1800000,Math.floor(now/1800000));drawAmbientMoment(moment,now)}
   function waterPlant(plant,at=Date.now()){
     if(!plant||!plant.planted||!Number.isFinite(plant.plantedAt)||!Number.isFinite(at)||at<plant.plantedAt)return false;
     if(Number.isFinite(plant.wateredAt)&&plant.wateredAt>=plant.plantedAt)return false;
