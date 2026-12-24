@@ -77,6 +77,9 @@ try {
   const firstSeedBuy = seedRows.nth(0).locator("button").nth(1);
   await firstSeedBuy.evaluate(button => button.disabled = false);
   await firstSeedBuy.tap();
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("0 yaprak"));
+  assert.match(await seedRows.nth(0).textContent(), /0 adet/,
+    "Rejected seed purchase must leave the visible seed inventory unchanged.");
   assert.deepEqual(comparableSave(await readIndexedSave()), comparableSave(beforePurchases),
     "The seed purchase handler must reject an insufficient balance even if the UI disabled state is bypassed.");
   await page.locator("#seed-close").tap();
@@ -98,7 +101,12 @@ try {
   assert.ok(paidDecorationCount >= 1, "At least one paid decoration must be available for the rejection test.");
   const paidDecorBuy = decorRows.locator("button").filter({ hasText: "🍃" }).first();
   await paidDecorBuy.evaluate(button => button.disabled = false);
+  const paidDecorName = await paidDecorBuy.evaluate(button => button.parentElement.parentElement.querySelector(".seed-info strong").textContent);
   await paidDecorBuy.tap();
+  await page.waitForFunction(() => document.querySelector("#decor-balance")?.textContent.includes("0 yaprak"));
+  const rejectedDecorRow = decorRows.filter({ hasText: paidDecorName }).first();
+  assert.match(await rejectedDecorRow.textContent(), /0 adet/,
+    "Rejected decoration purchase must leave the visible decoration inventory unchanged.");
   assert.deepEqual(comparableSave(await readIndexedSave()), comparableSave(beforePurchases),
     "The decoration purchase handler must reject an insufficient balance even if the UI disabled state is bypassed.");
   await page.locator("#decor-close").tap();
