@@ -16,7 +16,7 @@ const pageErrors = [];
 let freshContext = null;
 page.on("pageerror", error => pageErrors.push(error.message));
 
-async function waitForToast(text) {
+async function waitForToast(text,targetPage=page) {
   try {
     await page.waitForFunction(
       expected => document.querySelector("#toast")?.textContent.includes(expected),
@@ -24,12 +24,12 @@ async function waitForToast(text) {
       { timeout: 5000 }
     );
   } catch (error) {
-    const actual = await page.locator("#toast").textContent();
+    const actual = await targetPage.locator("#toast").textContent();
     throw new Error("Beklenen bildirim bulunamadı: " + text + ". Görülen: " + actual);
   }
 }
-async function tapTile(x, y) {
-  const canvas = page.locator("#garden");
+async function tapTile(x, y,targetPage=page) {
+  const canvas = targetPage.locator("#garden");
   const box = await canvas.boundingBox();
   assert.ok(box, "Garden canvas must be visible.");
   const position = {
@@ -279,6 +279,30 @@ try {
     const raw = localStorage.getItem("little-garden-save-v1");
     return raw && JSON.parse(raw).catName === "Temporary";
   });
+  assert.match(await freshPage.locator("#hint-text").textContent(), /Toprak aracını seç/,
+    "A first-time player should receive the first soil-preparation hint after naming the cat.");
+  assert.equal(await freshPage.locator("#hint-dismiss").isVisible(), true,
+    "The first-visit hint must be dismissible.");
+  await freshPage.locator('.tool[data-tool="hoe"]').tap();
+  assert.match(await freshPage.locator("#hint-text").textContent(), /1\/2/,
+    "Selecting Hoe should clarify the first onboarding action.");
+  await tapTile(6, 10, freshPage);
+  await waitForToast("Toprak hazırlandı", freshPage);
+  assert.match(await freshPage.locator("#hint-text").textContent(), /Tohum aracını seç/,
+    "Preparing soil should advance the guide to seed selection.");
+  await freshPage.locator('.tool[data-tool="seed"]').tap();
+  assert.match(await freshPage.locator("#hint-text").textContent(), /2\/2/,
+    "Selecting Seed should clarify the second onboarding action.");
+  await tapTile(6, 10, freshPage);
+  await waitForToast("ektin", freshPage);
+  assert.match(await freshPage.locator("#hint-text").textContent(), /posta kutusunda mektubunu keşfedebilirsin/,
+    "Completing the first planting should point out optional garden discoveries.");
+  await freshPage.locator("#hint-dismiss").tap();
+  assert.equal(await freshPage.evaluate(() => localStorage.getItem("little-garden-onboarding-v1")), "done",
+    "Dismissing the guide must persist completion outside the game save.");
+  await freshPage.reload({ waitUntil: "networkidle" });
+  assert.equal(await freshPage.locator(".scene-hint.onboarding").count(), 0,
+    "A returning player must not see the onboarding overlay again.");
   await freshPage.waitForTimeout(100);
   const beforeInvalidImport = await readSavedState(freshPage);
   await freshPage.locator("#backup-open").tap();
