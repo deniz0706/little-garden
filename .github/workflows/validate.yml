@@ -98,6 +98,8 @@ jobs:
           exit 1
       - name: Mobil tarayıcıda dokunmatik oynanış ve kayıt akışını test et
         run: node scripts/test_browser_gameplay.mjs
+      - name: Gerçek tarayıcıda depolama kesintisi ve kota hatalarını test et
+        run: node scripts/test_browser_storage_failures.mjs
       - name: İlk tohumdan altı çiçek ve çayır açılımına ekonomi akışını test et
         run: node scripts/test_economy_progression.mjs
       - name: PWA çevrimdışı soğuk açılış ve yeniden yüklemeyi test et
