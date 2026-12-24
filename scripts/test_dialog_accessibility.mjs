@@ -72,8 +72,8 @@ try {
   await assertContrast("#shop-open");
   await assertContrast(".name-card p", ".name-card");
   await assertContrast("#seed-modal .seed-intro", "#seed-modal .seed-card");
-  await assertContrast("#seed-modal .seed-info small", "#seed-modal .seed-row");
-  await assertContrast("#seed-modal .seed-actions button", null);
+  await assertContrast("#seed-modal .seed-row:first-child .seed-info small", "#seed-modal .seed-row:first-child");
+  await assertContrast("#seed-modal .seed-row:first-child .seed-actions button:first-child", null);
   await assertContrast("#seed-close", null);
   await assertContrast("#backup-modal .backup-card p:not(.backup-kicker)", "#backup-modal .backup-card");
   await assertContrast("#backup-export", null);
