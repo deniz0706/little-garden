@@ -104,6 +104,8 @@ jobs:
         run: node scripts/test_economy_progression.mjs
       - name: Yetersiz bakiye, bozuk yedek envanteri ve yeniden yükleme sınırlarını test et
         run: node scripts/test_purchase_rejections.mjs
+      - name: Eski yedeklerden koleksiyon ödülü tekrar kazanılmasını test et
+        run: node scripts/test_backup_reward_replay.mjs
       - name: Dekorasyon yerleştirme, geçersiz taşıma, iptal ve kaldırma işlemlerini test et
         run: node scripts/test_decoration_transactions.mjs
       - name: Oyuncunun kediyle etkileşimini ve ilk mırlama keşfini test et
