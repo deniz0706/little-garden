@@ -13,6 +13,18 @@ const page = await context.newPage();
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
 
+async function tapTile(x, y) {
+  const canvas = page.locator("#garden");
+  const box = await canvas.boundingBox();
+  assert.ok(box, "Garden canvas must be visible.");
+  await canvas.tap({
+    position: {
+      x: box.width / 2 + (x - y) * 38,
+      y: box.height * 0.43 + (x + y) * 19
+    }
+  });
+}
+
 async function tapCat() {
   const canvas = page.locator("#garden");
   const box = await canvas.boundingBox();
@@ -88,6 +100,17 @@ try {
   assert.equal(saved.cat.pets, 2, "Pet count must survive reload.");
   assert.deepEqual(saved.worldDiscoveries, ["first-purr"],
     "The first-purr discovery must survive reload.");
+
+  await page.locator('.tool[data-tool="cat"]').tap();
+  await tapTile(4, 4);
+  await page.waitForFunction(() => document.querySelector("#toast")?.textContent.includes("sana doğru geliyor"));
+  saved = await readSave();
+  assert.equal(saved.cat.moving, true,
+    "Selecting the cat tool and tapping a safe garden tile must start player-directed movement.");
+  assert.equal(saved.cat.targetX, 4);
+  assert.equal(saved.cat.targetY, 4);
+  assert.match(await page.locator("#toast").textContent(), /Cat QA sana doğru geliyor/,
+    "The player must receive clear, non-blocking feedback that the cat is coming.");
   assert.deepEqual(errors, [], "Cat interaction must not emit uncaught browser errors.");
 
   console.log("Player petting, first-purr discovery deduplication and reload persistence passed.");
