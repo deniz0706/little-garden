@@ -105,7 +105,30 @@ try {
   assert.equal(await page.locator("#hint").isVisible(), false,
     "A completed first-plant hint must not replay on a returning visit.");
 
-  await page.locator("#hint-dismiss").count();
+  const dismissContext = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+    serviceWorkers: "block"
+  });
+  const dismissPage = await dismissContext.newPage();
+  await dismissPage.addInitScript(() => {
+    localStorage.setItem("little-garden-save-v1", JSON.stringify({
+      schemaVersion: 2, savedAt: Date.now(), plots: {}, leaves: 0,
+      cat: { x: 7.3, y: 7.2, phase: 0, targetX: 7.3, targetY: 7.2, moving: false, pets: 0 },
+      catName: "Luna", letterOpened: false, seedInventory: [2, 2, 1, 0, 0, 0],
+      selectedSeed: 0, discoveredFlowers: [], claimedMilestones: [],
+      decorInventory: [1, 0, 0, 0, 0, 0, 0], decorations: [], worldDiscoveries: []
+    }));
+  });
+  await dismissPage.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await dismissPage.waitForFunction(() => document.querySelector("#hint")?.classList.contains("hide") === false);
+  await dismissPage.locator("#hint-dismiss").tap();
+  assert.equal(await dismissPage.locator("#hint").isVisible(), false,
+    "The first-visit hint must be dismissible without blocking the garden.");
+  await dismissContext.close();
+
   assert.deepEqual(errors, [], "Onboarding must not emit uncaught browser errors.");
   console.log("First visit, cat naming, dismissible step-by-step planting hints and returning-player suppression passed.");
 } finally {
