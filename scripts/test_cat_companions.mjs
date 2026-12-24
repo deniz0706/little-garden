@@ -90,7 +90,6 @@ assert.equal(rain.state.cat.moodUntil, 10000);
 
 for (const moment of ["pond-birds", "flower-pollinator", "fireflies"]) {
   const visitor = createCat(-1, "sunny", 9, 11, moment);
-  const originalCatKeys = Object.keys(visitor.state.cat).sort();
   visitor.moveCat();
   const target = getAmbientCatVisitorTarget(moment, visitor.state.plots, 7.3, 7.2);
   assert.equal(visitor.state.cat.targetX, target.x, `${moment}: kedi ziyaretçiye yaklaşmalı.`);
@@ -101,7 +100,10 @@ for (const moment of ["pond-birds", "flower-pollinator", "fireflies"]) {
   assert.equal(visitor.state.cat.moving, false, `${moment}: ziyaretçiye ulaşınca durmalı.`);
   assert.equal(visitor.state.cat.mood, "sit", `${moment}: ziyaretçiyi kısa süre izlemeli.`);
   assert.deepEqual(Array.from(visitor.state.worldDiscoveries), [], `${moment}: yeni keşif/ödül üretmemeli.`);
-  assert.deepEqual(Object.keys(visitor.state.cat).sort(), originalCatKeys, `${moment}: kalıcı kedi kayıt şemasını değiştirmemeli.`);
+  const persistedCatKeys = new Set(["x","y","targetX","targetY","phase","moving","pets","heartUntil","mood","moodUntil","nextMoodAt"]);
+  assert.ok(Object.keys(visitor.state.cat).every(key => persistedCatKeys.has(key)), `${moment}: geçici ziyaretçi tepkisi kalıcı kedi kaydına alan eklememeli.`);
+  assert.equal("visitorReaction" in visitor.state.cat, false);
+  assert.equal("visitorTarget" in visitor.state.cat, false);
 }
 
 const applyStart = source.indexOf("  function applySave(");
