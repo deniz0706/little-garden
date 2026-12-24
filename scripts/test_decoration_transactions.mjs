@@ -94,6 +94,9 @@ try {
     "Tapping the selected object again must cancel without moving or duplicating it.");
   assert.equal(saved.decorInventory[0], 0);
 
+  if (await page.locator("#decor-modal").isVisible()) {
+    await page.locator("#decor-close").click({ force: true });
+  }
   await page.locator('.tool[data-tool="select"]').tap();
   await tapTile(3, 3);
   await page.waitForFunction(() => document.querySelector("#toast")?.textContent.includes("Stoğuna döndü"));
