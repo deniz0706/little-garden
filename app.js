@@ -174,6 +174,11 @@
       .sort((a,b)=>(Number.parseInt(getComputedStyle(a).zIndex,10)||0)-(Number.parseInt(getComputedStyle(b).zIndex,10)||0))
       .at(-1)||null;
   }
+  let lastDialogOpener=null;
+  document.addEventListener("click",event=>{
+    const trigger=event.target.closest?.('button,a[href],[role="button"]');
+    if(trigger)lastDialogOpener=trigger;
+  },true);
   const dialogReturnFocus=new WeakMap();
   const dialogFocusObserver=new MutationObserver(records=>{
     for(const record of records){
@@ -182,8 +187,11 @@
       const wasHidden=(record.oldValue||"").split(/\s+/).includes("hidden");
       const isHidden=dialog.classList.contains("hidden");
       if(wasHidden&&!isHidden){
-        dialogReturnFocus.set(dialog,document.activeElement);
-        if(!dialog.contains(document.activeElement))dialogFocusables(dialog)[0]?.focus();
+        const active=document.activeElement;
+        const opener=active&&!dialog.contains(active)?active:
+          lastDialogOpener?.isConnected&&!dialog.contains(lastDialogOpener)&&!lastDialogOpener.closest(".hidden")?lastDialogOpener:document.body;
+        dialogReturnFocus.set(dialog,opener);
+        if(!dialog.contains(active))dialogFocusables(dialog)[0]?.focus();
       }else if(!wasHidden&&isHidden){
         const returnTarget=dialogReturnFocus.get(dialog);
         if(returnTarget?.isConnected&&!returnTarget.closest(".hidden"))returnTarget.focus();
