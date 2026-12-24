@@ -9,6 +9,19 @@ assert.notEqual(start, -1, "Hava ve saat olay seçicisi bulunamadı.");
 assert.notEqual(end, -1, "Hava ve saat olay seçicisinin sonu bulunamadı.");
 const getAmbientMoment = vm.runInNewContext("(" + source.slice(start, end).trim() + ")");
 
+const eventMatrix = {
+  sunny: ["pond-birds", "flower-pollinator", "fireflies", "fireflies"],
+  cloudy: ["pond-birds", null, "fireflies", "fireflies"],
+  rainy: [null, null, null, null],
+  foggy: ["pond-birds", null, "fireflies", "fireflies"]
+};
+const matrixHours = [8, 13, 18, 23];
+for (const [weather, expected] of Object.entries(eventMatrix)) {
+  for (let period = 0; period < matrixHours.length; period++) {
+    assert.equal(getAmbientMoment(matrixHours[period], weather, 1000, 1), expected[period],
+      weather + " hava durumunda saat dilimi " + matrixHours[period] + " için ambient olayı doğru seçilmeli.");
+  }
+}
 for (const weather of ["sunny", "cloudy", "foggy"]) {
   assert.equal(getAmbientMoment(8, weather, 1000, 1), "pond-birds",
     weather + " sabahında gölet kuşları görülebilmeli.");
