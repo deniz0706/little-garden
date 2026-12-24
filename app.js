@@ -198,10 +198,12 @@
         const active=document.activeElement;
         const opener=active&&active!==document.body&&active!==document.documentElement&&!dialog.contains(active)?active:
           lastDialogOpener?.isConnected&&!dialog.contains(lastDialogOpener)&&!lastDialogOpener.closest(".hidden")?lastDialogOpener:document.body;
-        if(!dialogReturnFocus.has(dialog))dialogReturnFocus.set(dialog,opener);
+        const explicitReturnTarget=dialog.dataset.returnFocusId?$(dialog.dataset.returnFocusId):null;
+        if(explicitReturnTarget)dialogReturnFocus.set(dialog,explicitReturnTarget);
+        else if(!dialogReturnFocus.has(dialog))dialogReturnFocus.set(dialog,opener);
         if(!dialog.contains(active))dialogFocusables(dialog)[0]?.focus();
       }else if(!wasHidden&&isHidden){
-        const returnTarget=dialogReturnFocus.get(dialog);
+        const returnTarget=dialog.dataset.returnFocusId?$(dialog.dataset.returnFocusId):dialogReturnFocus.get(dialog);
         const remainingTopDialog=topmostOpenDialog();
         const returnTargetDialog=returnTarget?.closest?.('[role="dialog"]')||null;
         if(returnTarget?.isConnected&&!returnTarget.closest(".hidden")&&(!remainingTopDialog||remainingTopDialog===returnTargetDialog))returnTarget.focus();
@@ -212,7 +214,13 @@
   dialogFocusObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"],attributeOldValue:true});
   document.addEventListener("keydown",event=>{
     const dialog=topmostOpenDialog();if(!dialog)return;
-    if(event.key==="Escape"){event.preventDefault();dialog.classList.add("hidden");return}
+    if(event.key==="Escape"){
+      event.preventDefault();
+      const returnTarget=dialog.dataset.returnFocusId?$(dialog.dataset.returnFocusId):dialogReturnFocus.get(dialog);
+      dialog.classList.add("hidden");
+      if(returnTarget?.isConnected&&!returnTarget.closest(".hidden"))returnTarget.focus();
+      return;
+    }
     if(event.key!=="Tab")return;
     const focusables=dialogFocusables(dialog);if(!focusables.length){event.preventDefault();return}
     const first=focusables[0],last=focusables[focusables.length-1];
@@ -907,6 +915,7 @@ Little Garden ♡`;
     return getLetterText();
   }
   function openLetterEditor(){
+    $("letter-editor-modal").dataset.returnFocusId="letter-edit";
     dialogReturnFocus.set($("letter-editor-modal"),$("letter-edit"));
     $("letter-editor-text").value=localStorage.getItem(PRIVATE_LETTER_KEY)||DEFAULT_LETTER_TEXT;
     $("letter-editor-modal").classList.remove("hidden");
