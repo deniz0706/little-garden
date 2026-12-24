@@ -71,19 +71,19 @@ try {
   await page.locator("#shop-open").tap();
   await assertContrast("#shop-open");
   await assertContrast(".name-card p", ".name-card");
-  await assertContrast(".seed-intro", ".seed-card");
-  await assertContrast(".seed-info small", ".seed-row");
-  await assertContrast(".seed-actions button", null);
+  await assertContrast("#seed-modal .seed-intro", "#seed-modal .seed-card");
+  await assertContrast("#seed-modal .seed-info small", "#seed-modal .seed-row");
+  await assertContrast("#seed-modal .seed-actions button", null);
   await assertContrast("#seed-close", null);
-  await assertContrast(".backup-card p:not(.backup-kicker)", ".backup-card");
-  await assertContrast(".backup-card>button", null);
-  await assertContrast(".collection-intro", ".collection-card");
+  await assertContrast("#backup-modal .backup-card p:not(.backup-kicker)", "#backup-modal .backup-card");
+  await assertContrast("#backup-export", null);
+  await assertContrast("#collection-modal .collection-intro", "#collection-modal .collection-card");
   await assertContrast("#collection-close", null);
-  await assertContrast(".letter-paper .letter-actions .letter-edit", null);
+  await assertContrast("#letter-modal .letter-paper .letter-actions .letter-edit", null);
   await assertContrast("#letter-close", null);
-  await assertContrast(".letter-editor-note", ".letter-editor-card");
-  await assertContrast(".letter-editor-actions button:first-child", null);
-  await assertContrast(".tool", ".toolbar");
+  await assertContrast("#letter-editor-modal .letter-editor-note", "#letter-editor-modal .letter-editor-card");
+  await assertContrast("#letter-editor-save", null);
+  await assertContrast('.tool[data-tool="select"]', ".toolbar");
 
 
   await page.locator("#seed-modal").waitFor({ state: "visible" });
@@ -91,7 +91,7 @@ try {
   const firstSeedButton = page.locator("#seed-list .seed-row").first().locator("button").first();
   assert.equal(await firstSeedButton.evaluate(element => element === document.activeElement), true,
     "Opening a dialog must move focus inside it.");
-  await assertTouchTarget("#seed-list .seed-row button");
+  await assertTouchTarget("#seed-list .seed-row:first-child button:first-child");
   await assertTouchTarget("#seed-close");
 
   await page.keyboard.press("Shift+Tab");
