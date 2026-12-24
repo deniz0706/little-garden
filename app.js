@@ -476,12 +476,14 @@
       if(db)await writeSave(db,snapshot);
       else if(!fallbackSaved)throw new Error("Hiçbir yerel kayıt deposu kullanılamıyor.");
       saveWarningShown=false;
+      return true;
     }).catch(error=>{
       if(!saveWarningShown){
         notify(fallbackSaved?"IndexedDB kullanılamıyor; yerel yedek korunuyor.":"Kayıt alanı kullanılamıyor. İlerlemen güvenle kaydedilemedi.");
         saveWarningShown=true;
       }
       console.warn("Kayıt deposu hatası.",error);
+      return fallbackSaved;
     });
     return saveQueue;
   }
@@ -739,8 +741,15 @@
       if(file.size>2*1024*1024)throw new Error("Yedek dosyası 2 MB sınırını aşıyor.");
       const parsed=JSON.parse(await file.text()),backup=validateBackup(parsed);
       if(!confirm("Bu yedek mevcut bahçenin yerini alacak. Devam edilsin mi?"))return;
+      const previousSnapshot=saveSnapshot();
       if(!applySave(backup))throw new Error("Yedek uygulanamadı.");
-      await save();updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
+      const persisted=await save();
+      if(!persisted){
+        applySave(previousSnapshot);
+        updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
+        throw new Error("Yedek kaydedilemedi; mevcut bahçe bu oturum için geri yüklendi.");
+      }
+      updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
       notify("Bahçen yedekten geri yüklendi. 🌱");
     }catch(error){notify(error.message||"Yedek dosyası okunamadı.");}
     finally{e.target.value=""}
