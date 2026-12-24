@@ -36,6 +36,8 @@ assert.equal(getAmbientMoment(24, "sunny", 1000, 1), null,
   "Geçersiz saat reddedilmeli.");
 assert.ok(source.includes("const motionAt=reducedMotion?0:at"),
   "Azaltılmış harekette ziyaretçi animasyonları sabitlenmeli.");
+assert.ok(source.includes("flap=(reducedMotion?0:Math.abs(Math.sin(Date.now()/125))*3*z)"),
+  "Azaltılmış harekette kelebek kanatları sabitlenmeli.");
 assert.ok(source.includes("const t=(reducedMotion?0:Date.now())/90"),
   "Azaltılmış harekette yağmur çizgileri sabitlenmeli.");
 assert.ok(source.includes("function getAmbientMoment") && source.includes("function drawAmbientMoment"),
