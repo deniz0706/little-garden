@@ -148,7 +148,12 @@ try {
   const restoredLetterFocus = await page.evaluate(() => ({
     id: document.activeElement?.id || "",
     tag: document.activeElement?.tagName || "",
-    insideLetter: document.querySelector("#letter-modal")?.contains(document.activeElement) || false
+    insideLetter: document.querySelector("#letter-modal")?.contains(document.activeElement) || false,
+    letterModalHidden: document.querySelector("#letter-modal")?.classList.contains("hidden"),
+    editorModalHidden: document.querySelector("#letter-editor-modal")?.classList.contains("hidden"),
+    dialogs: [...document.querySelectorAll('[role="dialog"]')].map(dialog => ({
+      id: dialog.id, hidden: dialog.classList.contains("hidden"), zIndex: getComputedStyle(dialog).zIndex
+    }))
   }));
   assert.equal(restoredLetterFocus.id, "letter-edit",
     "Closing the nested editor must restore focus to the letter action; got " + JSON.stringify(restoredLetterFocus));
