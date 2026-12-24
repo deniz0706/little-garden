@@ -9,3 +9,5 @@ This branch validates the combined hidden-tab rendering and storage-hardening ch
 - The storage regression tests and validation workflow come from PR #170.
 
 This is a temporary integration-only branch. It is not a product merge decision. Device acceptance, OS-level process termination, and real browser quota/eviction behavior remain outside automated CI.
+
+CI trigger: documentation-only follow-up commit to ensure the combined validation workflow is scheduled.
