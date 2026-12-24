@@ -179,7 +179,7 @@
     for(const record of records){
       const dialog=record.target;
       if(!dialog.matches?.('[role="dialog"]'))continue;
-      const wasHidden=(record.oldValue||"").split(/\\s+/).includes("hidden");
+      const wasHidden=(record.oldValue||"").split(/\s+/).includes("hidden");
       const isHidden=dialog.classList.contains("hidden");
       if(wasHidden&&!isHidden){
         dialogReturnFocus.set(dialog,document.activeElement);
