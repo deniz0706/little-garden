@@ -12,6 +12,7 @@
   const RESERVED_DECOR_AREAS=[[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
   // Artwork is intentionally procedural in this gameplay-first phase.
   const state={camera:{x:0,y:0,zoom:1},tool:"select",plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0,heartUntil:0},lastTime:Date.now(),weather:"sunny",catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0,0],selectedDecor:0,decorations:[],worldDiscoveries:[],pendingDecorationMove:null,decorationPreview:null,plants:[],drag:null,toastTimer:0};
+  let onboardingHintDismissed=false;
   const key=(x,y)=>x+","+y;
   const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
   function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
@@ -165,6 +166,21 @@
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const isAndroid=/android/i.test(navigator.userAgent);
   let appInstalled=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  function updateOnboardingHint(){
+    const hint=$("hint"),label=$("hint-text");
+    if(!hint||!label)return;
+    const hasPlanted=Object.values(state.plots).some(plot=>plot?.planted);
+    const hasDiscovered=Array.isArray(state.discoveredFlowers)&&state.discoveredFlowers.length>0;
+    if(onboardingHintDismissed||!state.catName||hasPlanted||hasDiscovered){hint.classList.add("hide");return}
+    const hasPrepared=Object.values(state.plots).some(plot=>plot?.tilled&&!plot?.planted);
+    if(hasPrepared){
+      label.textContent=state.tool==="seed"?"Hazır toprağa dokunarak ilk çiçeğini ek.":"İlk çiçeğin için Tohum aracını seç.";
+    }else{
+      label.textContent=state.tool==="hoe"?"Şimdi belirlenmiş ekim yatağına dokun.":"İlk çiçeğin için Toprak aracını seç.";
+    }
+    hint.classList.remove("hide");
+  }
+  $("hint-dismiss").addEventListener("click",()=>{onboardingHintDismissed=true;$("hint").classList.add("hide")});
   function updateInstallButton(){if(installButton)installButton.hidden=appInstalled}
   function showInstallGuide(){
     const steps=$("install-steps");steps.replaceChildren();
@@ -520,7 +536,7 @@
     const mp=worldToScreen(6.1,7.7),cp=worldToScreen(state.cat.x,state.cat.y);
     if(Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter()}
     else if(Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){petCat()}
-    else{const tile=nearestTile(px,py);if(tile){interact(tile.x,tile.y);updatePlotStatus(tile.x,tile.y)}}
+    else{const tile=nearestTile(px,py);if(tile){interact(tile.x,tile.y);updatePlotStatus(tile.x,tile.y);updateOnboardingHint()}}
   }
   function releasePointer(event,cancelled=false){
     const point=canvasPoint(event);
@@ -564,7 +580,7 @@
   canvas.addEventListener("pointercancel",event=>releasePointer(event,true));
   canvas.addEventListener("lostpointercapture",event=>{if(activePointers.has(event.pointerId))releasePointer(event,true)});
   canvas.addEventListener("wheel",event=>{event.preventDefault();state.camera.zoom=Math.max(.65,Math.min(1.5,state.camera.zoom*(event.deltaY>0?.92:1.08)));draw()},{passive:false});
-  document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tool").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));state.pendingDecorationMove=null;state.decorationPreview=null;state.tool=b.dataset.tool;draw();notify(({select:"Bahçeyi keşfet",hoe:"Toprağı hazırlamak için dokun",seed:"Tohum ekmek için toprağa dokun",water:"Sulamak için çiçeğe dokun",cat:"Kediyi göndermek için bir yere dokun",decor:"Dekorasyonu yerleştirmek için boş bir kareye dokun",move:"Dekorasyonu seç, sonra boş bir kareye dokun"})[state.tool])}));
+  document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tool").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));state.pendingDecorationMove=null;state.decorationPreview=null;state.tool=b.dataset.tool;draw();updateOnboardingHint();notify(({select:"Bahçeyi keşfet",hoe:"Toprağı hazırlamak için dokun",seed:"Tohum ekmek için toprağa dokun",water:"Sulamak için çiçeğe dokun",cat:"Kediyi göndermek için bir yere dokun",decor:"Dekorasyonu yerleştirmek için boş bir kareye dokun",move:"Dekorasyonu seç, sonra boş bir kareye dokun"})[state.tool])}));
   $("camera-home").addEventListener("click",()=>{state.camera={x:0,y:0,zoom:1};draw()});
   updateMotionButton();$("motion-toggle").addEventListener("click",()=>setReducedMotion(!reducedMotion));
   motionQuery.addEventListener?.("change",event=>{if(localStorage.getItem("little-garden-motion")===null)setReducedMotion(event.matches,false)});
@@ -821,7 +837,7 @@
       info.append(name,meta);
       const actions=document.createElement("div");actions.className="seed-actions";
       const choose=document.createElement("button");choose.type="button";choose.textContent=state.selectedSeed===i?"Seçili":"Seç";choose.className=state.selectedSeed===i?"seed-selected":"";
-      choose.addEventListener("click",()=>{state.selectedSeed=i;state.tool="seed";document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool==="seed"));$("seed-modal").classList.add("hidden");notify(flower.name+" tohumu seçildi.");save()});
+      choose.addEventListener("click",()=>{state.selectedSeed=i;state.tool="seed";document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool==="seed"));$("seed-modal").classList.add("hidden");updateOnboardingHint();notify(flower.name+" tohumu seçildi.");save()});
       const buy=document.createElement("button");buy.type="button";buy.textContent="+"+flower.cost+" 🍃";buy.disabled=state.leaves<flower.cost;
       buy.addEventListener("click",()=>{if(state.leaves<flower.cost)return;state.leaves-=flower.cost;state.seedInventory[i]=(state.seedInventory[i]||0)+1;updateCounts();renderSeedShop();save();notify(flower.name+" tohumu alındı. 🌱")});
       actions.append(choose,buy);row.append(info,actions);list.append(row);
@@ -869,6 +885,6 @@ Little Garden ♡`;
   });
   function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=getLetterText();state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
-  await load();updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){clock();moveCat();draw()}});window.addEventListener("pageshow",()=>{clock();moveCat();draw()});
+  await load();updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();updateOnboardingHint();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");updateOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{if(!document.hidden){clock();moveCat();draw()}});window.addEventListener("pageshow",()=>{clock();moveCat();draw()});
   if("serviceWorker"in navigator&&location.protocol!=="file:"){const registerServiceWorker=()=>navigator.serviceWorker.register("./sw.js").catch(()=>{});if(document.readyState==="complete")registerServiceWorker();else window.addEventListener("load",registerServiceWorker,{once:true})}
 })();
