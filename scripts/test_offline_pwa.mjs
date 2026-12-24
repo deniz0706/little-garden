@@ -30,6 +30,7 @@ await onlinePage.addInitScript(({ privateLetterText }) => {
 }, { privateLetterText });
 
 async function openMailbox(page) {
+  await page.locator("#cat-name-modal").waitFor({ state: "hidden" });
   const canvas = page.locator("#garden");
   const box = await canvas.boundingBox();
   assert.ok(box, "Garden canvas must be visible before opening the mailbox.");
@@ -38,7 +39,17 @@ async function openMailbox(page) {
     y: box.height * 0.43 + (6.1 + 7.7) * 19 - 22
   };
   await canvas.tap({ position });
-  await page.locator("#letter-modal").waitFor({ state: "visible" });
+  try {
+    await page.locator("#letter-modal").waitFor({ state: "visible", timeout: 5000 });
+  } catch {
+    const debug = await page.evaluate(() => ({
+      catModalHidden: document.querySelector("#cat-name-modal")?.classList.contains("hidden"),
+      canvas: (() => { const r = document.querySelector("#garden").getBoundingClientRect(); return { width:r.width,height:r.height }; })(),
+      toast: document.querySelector("#toast")?.textContent || "",
+      catName: JSON.parse(localStorage.getItem("little-garden-save-v1") || "null")?.catName
+    }));
+    throw new Error("Mailbox tap did not open the letter: " + JSON.stringify({ position, debug }));
+  }
 }
 try {
   const origin = "http://127.0.0.1:4173/";
