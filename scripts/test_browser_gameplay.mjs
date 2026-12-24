@@ -58,7 +58,7 @@ async function cancelPointerAtTile(x, y) {
 async function readSavedState(targetPage = page) {
   return targetPage.evaluate(async () => {
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open("little-garden", 1);
+      const request = indexedDB.open("little-garden");
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -121,7 +121,7 @@ try {
     snapshot.plots["6,10"].wateredAt = null;
     localStorage.setItem(key, JSON.stringify(snapshot));
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open("little-garden", 1);
+      const request = indexedDB.open("little-garden");
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
