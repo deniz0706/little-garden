@@ -104,6 +104,8 @@ jobs:
         run: node scripts/test_economy_progression.mjs
       - name: Yetersiz bakiye, bozuk yedek envanteri ve yeniden yükleme sınırlarını test et
         run: node scripts/test_purchase_rejections.mjs
+      - name: Dekorasyon yerleştirme, geçersiz taşıma, iptal ve kaldırma işlemlerini test et
+        run: node scripts/test_decoration_transactions.mjs
       - name: PWA çevrimdışı soğuk açılış ve yeniden yüklemeyi test et
         run: node scripts/test_offline_pwa.mjs
       - name: Manifest JSON kontrolü
