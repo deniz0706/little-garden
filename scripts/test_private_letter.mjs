@@ -123,7 +123,7 @@ const editorElements = {
   "letter-editor-modal": { classList: { remove() {} } }
 };
 const blockedEditor = vm.runInNewContext(
-  "(" + extract("  function openLetterEditor(){", "\\n  $(\\"letter-edit\\")") + ")",
+  "(" + extract("  function openLetterEditor(){", "\n  $(") + ")",
   { $: id => editorElements[id], readPrivateLetter: blockedRead, DEFAULT_LETTER_TEXT }
 );
 blockedEditor();
