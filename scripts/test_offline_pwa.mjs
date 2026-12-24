@@ -31,24 +31,31 @@ await onlinePage.addInitScript(({ privateLetterText }) => {
 
 async function openMailbox(page) {
   await page.locator("#cat-name-modal").waitFor({ state: "hidden" });
-  const canvas = page.locator("#garden");
-  const box = await canvas.boundingBox();
-  assert.ok(box, "Garden canvas must be visible before opening the mailbox.");
-  const position = {
-    x: box.width / 2 + (6.1 - 7.7) * 38,
-    y: box.height * 0.43 + (6.1 + 7.7) * 19 - 22
-  };
-  await canvas.tap({ position });
+  const target = await page.locator("#garden").evaluate(canvas => {
+    const rect = canvas.getBoundingClientRect();
+    const zoom = 1;
+    const worldX = 6.1, worldY = 7.7;
+    const isoX = (worldX - worldY) * 38;
+    const isoY = (worldX + worldY) * 19;
+    return {
+      x: rect.left + canvas.clientWidth / 2 + isoX,
+      y: rect.top + canvas.clientHeight * 0.43 + isoY - 22 * zoom,
+      rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+    };
+  });
+  // Use a mouse click at the exact centre of the mailbox's hit region. This
+  // avoids touch-coordinate rounding at the edge on mobile emulation.
+  await page.mouse.click(target.x, target.y);
   try {
     await page.locator("#letter-modal").waitFor({ state: "visible", timeout: 5000 });
   } catch {
     const debug = await page.evaluate(() => ({
       catModalHidden: document.querySelector("#cat-name-modal")?.classList.contains("hidden"),
-      canvas: (() => { const r = document.querySelector("#garden").getBoundingClientRect(); return { width:r.width,height:r.height }; })(),
+      canvas: (() => { const r = document.querySelector("#garden").getBoundingClientRect(); return { left:r.left,top:r.top,width:r.width,height:r.height }; })(),
       toast: document.querySelector("#toast")?.textContent || "",
       catName: JSON.parse(localStorage.getItem("little-garden-save-v1") || "null")?.catName
     }));
-    throw new Error("Mailbox tap did not open the letter: " + JSON.stringify({ position, debug }));
+    throw new Error("Mailbox tap did not open the letter: " + JSON.stringify({ target, debug }));
   }
 }
 try {
@@ -84,10 +91,10 @@ try {
   assert.deepEqual(cacheAudit.missing, [], "The complete PWA app shell and install icons must be cached.");
   const cachedLetterAudit = await onlinePage.evaluate(async () => {
     const names = await caches.keys();
-    const cache = await caches.open(names.find(name => /^little-garden-v\\d+$/.test(name)));
+    const cache = await caches.open(names.find(name => /^little-garden-v\d+$/.test(name)));
     const requests = await cache.keys();
     const bodies = await Promise.all(requests.map(async request => (await cache.match(request)).text()));
-    return bodies.join("\\n");
+    return bodies.join("\n");
   });
   assert.equal(cachedLetterAudit.includes(privateLetterText), false,
     "Custom letter wording must never enter the service-worker app-shell cache.");
