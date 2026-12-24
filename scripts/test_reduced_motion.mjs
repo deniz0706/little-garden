@@ -2,11 +2,70 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
-assert.ok(source.includes("setInterval(()=>{clock();updateCounts();draw();save()},15000)"),
-  "Düşük frekanslı durum yenilemesi Canvas'ı da yeniden çizmelidir.");
+assert.ok(source.includes("setInterval(()=>{clock();updateCounts();if(!document.hidden)draw();save()},15000)"),
+  "Gizli sekmede düşük frekanslı yenileme durum ve kaydı korumalı, Canvas'ı yeniden çizmemelidir.");
 assert.ok(source.includes("if(reducedMotion){state.cat.moving=false;draw();return}"),
   "Azaltılmış hareket modunda sürekli kedi hareketi durmalı.");
+assert.ok(source.includes("if(document.hidden)return;"),
+  "Gizli sekmede sürekli bahçe animasyon döngüsü başlatılmamalı.");
+assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();moveCat();draw()}})'),
+  "Sekme görünürlüğü değiştiğinde animasyon döngüsü durdurulup yeniden başlatılmalı.");
+assert.ok(source.includes('window.addEventListener("pageshow",()=>{syncGardenLoop();clock();moveCat();draw()})'),
+  "Sayfaya geri dönüldüğünde animasyon döngüsü güvenli şekilde senkronize edilmeli.");
 assert.ok(source.includes("gardenLoop=setInterval(()=>{moveCat();draw()},33)"),
-  "Normal hareket modunun mevcut animasyon döngüsü korunmalı.");
+  "Görünür ve normal hareket modunda mevcut animasyon döngüsü korunmalı.");
 
-console.log("Azaltılmış hareket görsel yenileme testleri başarılı.");
+const start = source.indexOf("  function syncGardenLoop(){");
+const end = source.indexOf("\n  function setReducedMotion(", start);
+assert.notEqual(start, -1, "Bahçe döngüsü işlevi bulunmalı.");
+assert.notEqual(end, -1, "Bahçe döngüsü işlevinin sonu bulunmalı.");
+const vm = await import("node:vm");
+let hidden = true;
+let intervalCount = 0;
+const cleared = [];
+const state = { cat: { moving: true } };
+let draws = 0;
+const syncGardenLoop = vm.runInNewContext(
+  "(" + source.slice(start, end).trim() + ")",
+  {
+    gardenLoop: null,
+    reducedMotion: false,
+    document: { get hidden() { return hidden; } },
+    state,
+    draw() { draws++; },
+    moveCat() {},
+    setInterval() { intervalCount++; return intervalCount; },
+    clearInterval(id) { cleared.push(id); }
+  }
+);
+syncGardenLoop();
+assert.equal(intervalCount, 0, "Hidden page must not start the 30 FPS garden loop.");
+hidden = false;
+syncGardenLoop();
+assert.equal(intervalCount, 1, "Visible page must start the garden loop.");
+hidden = true;
+syncGardenLoop();
+assert.deepEqual(cleared, [1], "Hiding the page must clear its active garden loop.");
+
+let reducedIntervalCount = 0;
+let reducedDraws = 0;
+const reducedState = { cat: { moving: true } };
+const reducedLoop = vm.runInNewContext(
+  "(" + source.slice(start, end).trim() + ")",
+  {
+    gardenLoop: null,
+    reducedMotion: true,
+    document: { hidden: false },
+    state: reducedState,
+    draw() { reducedDraws++; },
+    moveCat() {},
+    setInterval() { reducedIntervalCount++; return reducedIntervalCount; },
+    clearInterval() {}
+  }
+);
+reducedLoop();
+assert.equal(reducedIntervalCount, 0, "Reduced-motion mode must not start the animation interval.");
+assert.equal(reducedState.cat.moving, false, "Reduced-motion mode must keep autonomous cat movement stopped.");
+assert.equal(reducedDraws, 1, "Reduced-motion mode must still render a static frame.");
+
+console.log("Azaltılmış hareket ve gizli sekme animasyon döngüsü testleri başarılı.");
