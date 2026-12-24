@@ -18,7 +18,7 @@ assert.notEqual(flowersStart, -1);
 assert.notEqual(flowersEnd, -1);
 const FLOWERS = vm.runInNewContext("(" + source.slice(flowersStart + "  const FLOWERS=".length, flowersEnd) + ")");
 const milestonesStart = source.indexOf("  const COLLECTION_MILESTONES=");
-const milestonesEnd = source.indexOf(";\n  const HOME_GARDEN_PLOT_TILES=", milestonesStart);
+const milestonesEnd = source.indexOf(";\n  const WORLD_DISCOVERIES=", milestonesStart);
 assert.notEqual(milestonesStart, -1);
 assert.notEqual(milestonesEnd, -1);
 const COLLECTION_MILESTONES = vm.runInNewContext("(" + source.slice(milestonesStart + "  const COLLECTION_MILESTONES=".length, milestonesEnd) + ")");
