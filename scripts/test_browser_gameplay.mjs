@@ -18,7 +18,7 @@ page.on("pageerror", error => pageErrors.push(error.message));
 
 async function waitForToast(text,targetPage=page) {
   try {
-    await page.waitForFunction(
+    await targetPage.waitForFunction(
       expected => document.querySelector("#toast")?.textContent.includes(expected),
       text,
       { timeout: 5000 }
