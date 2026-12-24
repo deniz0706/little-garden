@@ -70,10 +70,8 @@ try {
   await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("0 yaprak"));
 
   await page.locator('.tool[data-tool="decor"]').tap();
-  await page.locator("#decor-close").tap();
   await tapTile(3, 3);
   await page.waitForFunction(() => JSON.parse(localStorage.getItem("little-garden-save-v1")).decorations.length === 1);
-  await page.locator("#decor-close").tap();
   let saved = await readSave();
   assert.deepEqual(saved.decorations, [{ x: 3, y: 3, type: 0 }]);
   assert.equal(saved.decorInventory[0], 0, "Placement must consume exactly one item.");
