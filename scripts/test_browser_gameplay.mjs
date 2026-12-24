@@ -283,6 +283,10 @@ try {
     "A first-time player should receive the first soil-preparation hint after naming the cat.");
   assert.equal(await freshPage.locator("#hint-dismiss").isVisible(), true,
     "The first-visit hint must be dismissible.");
+  await freshPage.locator("#shop-open").tap();
+  await freshPage.locator("#seed-list .seed-row .seed-actions button:first-child").first().tap();
+  assert.match(await freshPage.locator("#hint-text").textContent(), /2\/2/,
+    "Choosing a seed from the shop must also refresh the onboarding hint.");
   await freshPage.locator('.tool[data-tool="hoe"]').tap();
   assert.match(await freshPage.locator("#hint-text").textContent(), /1\/2/,
     "Selecting Hoe should clarify the first onboarding action.");
