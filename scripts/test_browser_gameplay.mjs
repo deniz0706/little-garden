@@ -295,8 +295,8 @@ try {
   assert.match(await freshPage.locator("#hint-text").textContent(), /Tohum aracını seç/,
     "Preparing soil should advance the guide to seed selection.");
   await freshPage.locator('.tool[data-tool="seed"]').tap();
-  assert.match(await freshPage.locator("#hint-text").textContent(), /Toprak aracını seç/,
-    "Choosing a seed before preparing soil must not skip the first onboarding step.");
+  assert.match(await freshPage.locator("#hint-text").textContent(), /2\/2/,
+    "Selecting Seed after soil preparation should show the planting step.");
   await tapTile(6, 10, freshPage);
   await waitForToast("ektin", freshPage);
   assert.match(await freshPage.locator("#hint-text").textContent(), /posta kutusunda mektubunu keşfedebilirsin/,
