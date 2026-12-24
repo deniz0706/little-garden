@@ -116,4 +116,47 @@ assert.throws(() => blockedSavePrivateLetter("Bu metin depolanamayacak kadar uzu
   /QuotaExceededError/,
   "A failed local write must be surfaced to the UI error handler rather than silently reported as saved.");
 
+
+// The editor must still open with the default template when the private key is unreadable.
+const editorElements = {
+  "letter-editor-text": { value: "", focus() {} },
+  "letter-editor-modal": { classList: { remove() {} } }
+};
+const blockedEditor = vm.runInNewContext(
+  "(" + extract("  function openLetterEditor(){", "\\n  $(\\"letter-edit\\")") + ")",
+  { $: id => editorElements[id], readPrivateLetter: blockedRead, DEFAULT_LETTER_TEXT }
+);
+blockedEditor();
+assert.equal(editorElements["letter-editor-text"].value, DEFAULT_LETTER_TEXT,
+  "The editor must use the default template when stored text cannot be read.");
+
+// Exercise the actual reset handler's catch path, not just the mocked storage method.
+const resetStart = source.indexOf('  $("letter-editor-reset").addEventListener("click",()=>{');
+const resetEnd = source.indexOf("\\n  });", resetStart);
+assert.notEqual(resetStart, -1, "The private-letter reset handler must exist.");
+assert.notEqual(resetEnd, -1, "The private-letter reset handler must be bounded.");
+const resetPrefix = '  $("letter-editor-reset").addEventListener("click",()=>{';
+const resetBody = source.slice(resetStart + resetPrefix.length, resetEnd);
+const resetMessages = [];
+const resetElements = {
+  "letter-editor-text": { value: "" },
+  "letter-state": { textContent: "" }
+};
+const resetHandler = vm.runInNewContext(
+  "() => {" + resetBody + "}",
+  {
+    localStorage: blockedStorage,
+    PRIVATE_LETTER_KEY,
+    DEFAULT_LETTER_TEXT,
+    getLetterText: blockedLetterText,
+    $: id => resetElements[id],
+    notify: message => resetMessages.push(message)
+  }
+);
+resetHandler();
+assert.deepEqual(resetMessages, ["Tarayıcı mektup ayarını değiştirmeye izin vermedi."],
+  "A failed reset must show the storage error instead of claiming success.");
+assert.equal(resetElements["letter-editor-text"].value, "",
+  "A failed reset must not pretend the editor was reset.");
+
 console.log("Yerel özel mektup, kedi adı yer tutucusu, yedek gizliliği ve depolama hatası geri dönüş testleri başarılı.");
