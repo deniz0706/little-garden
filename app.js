@@ -175,9 +175,17 @@
       .at(-1)||null;
   }
   let lastDialogOpener=null;
-  document.addEventListener("click",event=>{
+  function rememberDialogOpener(event){
     const trigger=event.target.closest?.('button,a[href],[role="button"]');
     if(trigger)lastDialogOpener=trigger;
+  }
+  document.addEventListener("pointerdown",rememberDialogOpener,true);
+  document.addEventListener("click",rememberDialogOpener,true);
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){
+      const trigger=document.activeElement?.closest?.('button,a[href],[role="button"]');
+      if(trigger)lastDialogOpener=trigger;
+    }
   },true);
   const dialogReturnFocus=new WeakMap();
   const dialogFocusObserver=new MutationObserver(records=>{
