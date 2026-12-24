@@ -418,12 +418,11 @@
   function isValidSaveSnapshot(s){
     if(!s||typeof s!=="object"||Array.isArray(s))return false;
     if(s.schemaVersion!==undefined&&(!Number.isInteger(s.schemaVersion)||s.schemaVersion<0||s.schemaVersion>2))return false;
-    // A recoverable snapshot must contain both core progress fields.
-    // Optional-only fragments (for example, a newer catName-only object) must not
-    // outrank and replace an older complete garden save.
+    // Keep legacy plot-only snapshots compatible, but reject optional-only fragments
+    // (for example, a newer catName-only object) that could replace garden progress.
     if(!s.plots||typeof s.plots!=="object"||Array.isArray(s.plots))return false;
-    if(!Number.isFinite(s.leaves))return false;
     if(s.savedAt!==undefined&&(!Number.isFinite(s.savedAt)||s.savedAt<=0))return false;
+    if(s.leaves!==undefined&&!Number.isFinite(s.leaves))return false;
     if(s.cat!==undefined&&(!s.cat||typeof s.cat!=="object"||Array.isArray(s.cat)))return false;
     if(s.catName!==undefined&&typeof s.catName!=="string")return false;
     if(s.letterOpened!==undefined&&typeof s.letterOpened!=="boolean")return false;
