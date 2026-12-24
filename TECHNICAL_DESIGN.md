@@ -5,14 +5,14 @@
 - HTML, CSS and vanilla JavaScript.
 - Canvas 2D for the isometric world and game-object rendering.
 - PWA manifest + service worker; GitHub Pages hosting.
-- IndexedDB is the primary persistent store (`little-garden`, version 1); the legacy `little-garden-save-v1` localStorage record is migrated on first load and retained as a fallback.
-- No framework/engine migration during the one-week delivery window.
-- No backend, login or remote database in MVP.
+- IndexedDB is the primary persistent store (`little-garden`, version 2); the legacy `little-garden-save-v1` localStorage record is migrated on first load and retained as a fallback.
+- No framework/engine migration during the personal gift development scope.
+- No backend, login or remote database in current gift scope.
 - All required runtime assets must be local and precached for offline use.
 
 ## 2. Runtime architecture
 
-The current MVP intentionally keeps these responsibilities in a small set of files rather than introducing a framework:
+The current gift scope intentionally keeps these responsibilities in a small set of files rather than introducing a framework:
 - App/bootstrap: DOM setup, lifecycle, error boundary/fallback.
 - Renderer: camera transform, tile/world draw order, sprite draw helpers.
 - World: map bounds, terrain, paths, collision/interaction regions.
@@ -31,7 +31,7 @@ Keep simulation state separate from drawing. Rendering must not mutate game stat
 - Initial logical tile target: 64x32 world units; tune after art import.
 - World coordinates are independent from screen pixels.
 - Camera supports one-finger pan, two-finger pinch zoom anchored beneath the gesture midpoint, mouse-wheel zoom and a reset/home action. Pinch zoom is clamped to 0.65–1.5x and should not jump the scene beneath the fingers.
-- No rotation in MVP.
+- No rotation in current gift scope.
 - Draw world props through a stable back-to-front queue keyed by world-space ground anchor (x + y), with secondary x and explicit order tie-breakers. Grass/edge/path tiles and the pond remain in the terrain pass; cottage, mailbox, trees, planted plots, decorative flowers, placed decorations and the cat participate in the shared object pass. Tall sprite art must keep its logical ground-contact anchor independent from its visual top.
 - Interactive hit testing uses world coordinates and explicit object bounds, not only the visual sprite rectangle.
 - Essential touch targets should be larger than the visible detail where appropriate.
@@ -90,7 +90,19 @@ For an irregular category sheet, an asset may instead define an explicit crop re
 ```
 When either `x` or `y` is present, both must be non-negative integers and `count` must be 1. The rectangle must fit completely inside the source image. Entries may share `src`; each receives its own crop and anchor. Existing grid-based animation records remain unchanged.
 
-## 5. Simulation rules
+## 5. World occupancy and interaction contract
+
+All world systems must use one world-space definition of cell occupancy and validity.
+
+- Cell categories include plantable bed, walkable path, water, structure/reserved area, decoration occupancy and essential interaction hotspot.
+- Gardening tools, decoration preview/commit/move, cat destination selection and hit testing must consult shared rules rather than separate ad hoc checks.
+- Only designated beds are plantable. The three meadow beds become valid only after the existing six-species discovery condition.
+- A decoration preview and its final placement must call the same validation function.
+- Placed decorations must not block mailbox, cottage access, paths, plots or essential touch targets.
+- Cat destinations must be walkable and must not trap the cat behind decorations.
+- Inventory and world occupancy updates must be atomic from the player's perspective; cancel/move/remove cannot duplicate or lose an item.
+
+## 6. Simulation rules
 
 ### Plant data
 Store species, world position, planted timestamp, watered timestamp and plot state. Current prototype also persists seed inventory, selected seed, discovered species, decoration inventory/placements, cat naming/position/pet count and letter-opened state in a single versioned snapshot. Do not store a frame-by-frame growth counter.
@@ -112,11 +124,11 @@ Rain watering should be represented as a timestamp/event so it cannot repeatedly
 ### Cat
 Persist position, facing, a minimal behavior state and a small pet-interaction count. The current prototype increments affection on direct cat taps and shows a short heart response. Transient animation frame/time can reset on reload. Validate position against map bounds on load.
 
-## 6. Persistence and data safety
+## 7. Persistence and data safety
 
-The current implementation uses a single versioned IndexedDB database and one `state` object store containing a complete game snapshot. This is intentionally simple for the MVP and avoids introducing a multi-store migration before release.
+The current implementation uses a single versioned IndexedDB database and one `state` object store containing a complete game snapshot. This is intentionally simple for the current gift scope and avoids introducing a multi-store migration before gift handoff.
 
-- Database name: `little-garden`; database version: 1; object-store key: `current`.
+- Database name: `little-garden`; IndexedDB database version: 2; object-store name: `state`; snapshot schema version: 2. The upgrade handler creates the `state` object store when absent. Keep database version and snapshot schema version distinct.
 - The snapshot contains plots, Yaprak balance, cat state/name/affection, letter-opened state, seed inventory/selection, discovered flowers and decoration inventory/placements.
 - When no valid IndexedDB snapshot exists, the app reads the legacy `little-garden-save-v1` localStorage payload. It writes the migrated snapshot to IndexedDB only after a successful read. The legacy record is retained as a fallback and refreshed during subsequent saves.
 - Saves are serialized through a promise queue to avoid overlapping writes. IndexedDB errors are logged while the localStorage fallback remains available.
@@ -125,7 +137,7 @@ The current implementation uses a single versioned IndexedDB database and one `s
 - Never delete the legacy save during migration or silently accept an unsupported backup version.
 - Future schema changes must increment the IndexedDB version and include an explicit migration. Do not casually change the current snapshot shape.
 
-## 7. PWA and offline
+## 8. PWA and offline
 
 - Manifest: name, short_name, start_url, scope, standalone display, portrait preference, theme/background colors.
 - Provide 192x192 and 512x512 PNG icons; keep SVG as supplementary if desired.
@@ -135,16 +147,16 @@ The current implementation uses a single versioned IndexedDB database and one `s
 - Verify update behavior: user should not remain indefinitely on a mixed old/new asset set.
 - No CDN fonts, remote images or runtime network dependency for core play.
 
-## 8. Security and privacy
+## 9. Security and privacy
 
 - No personal letter body in public source control.
 - No secrets/API keys in frontend code.
-- Do not collect analytics or personal identifiers for MVP.
+- Do not collect analytics or personal identifiers for current gift scope.
 - Imported JSON is untrusted input: validate types, sizes, IDs and allowed values before writing.
 - Avoid HTML injection when rendering player-entered cat name or letter content; use textContent or safe text nodes.
 - PWA is not a secure vault. Do not promise encryption or device-level secrecy.
 
-## 9. Performance and accessibility
+## 10. Performance and accessibility
 
 - Target stable interaction on mid-range mobile devices and the user's tablet.
 - Keep image dimensions/compression appropriate; lazy-load non-critical assets if needed, but precache essential art.
@@ -154,7 +166,7 @@ The current implementation uses a single versioned IndexedDB database and one `s
 - Provide mute controls, readable text, visible focus and reduced-motion option.
 - Do not make important gameplay feedback depend on color alone.
 
-## 10. Testing and release gates
+## 11. Testing and gift checks
 
 Automated:
 - `node --check app.js` (or each JS module).
@@ -176,3 +188,56 @@ Manual:
 - Test narrow phone viewport, tablet viewport, safe areas and reduced motion.
 
 A green CI run validates only the automated checks it actually runs. It does not replace device acceptance testing.
+
+## 12. First-visit and ambient-event implementation notes
+
+- Keep first-run onboarding state separate from transient UI state so hints do not reappear on every visit. Persist only the minimum completion flags needed.
+- Ambient visitors/events must use bounded spawn intervals and deterministic test hooks or injectable clocks/random sources where practical. They must not affect plant growth, currency or progression unless an explicit one-time discovery action is performed.
+- Keep ambient entities lightweight and non-interactive by default. Their hit regions must not steal taps from plots, mailbox, tools or placed decorations.
+- Any discovery/reward, onboarding or plot-state data added to the save snapshot requires an explicit IndexedDB schema migration and JSON backup/import compatibility tests. Do not change the current snapshot shape casually.
+- Preserve all existing valid planted plots and inventory during migration to explicit plantable-cell rules; never silently discard player progress.
+- Keep the flower economy closed and testable: all six species must be reachable without a currency soft-lock, grinding or mandatory daily attendance. Do not add bouquet/crafting state by default.
+- Decoration placement validation should share one world-space validity function between preview and final placement so the preview cannot approve an invalid committed position.
+- Time/season ambience is derived from local time and explicit saved season choice only; do not rely on background timers or silently introduce an automatic season calendar.
+
+
+## 13. Cross-system quality and failure testing
+
+### Persistence and recovery
+- Treat save writes and import replacement as atomic operations from the player's perspective.
+- Test abrupt page close, reload during queued writes, overlapping state changes, storage quota/error conditions and unavailable IndexedDB.
+- Test migration idempotence and recovery from malformed newest snapshots when an older valid fallback exists.
+- Reject unsupported backup versions and invalid values without overwriting the current valid save.
+- Run backup round-trip assertions over every persistent field; keep private letter body excluded.
+- Any new persistent field requires an explicit IndexedDB version migration and JSON backup/import compatibility coverage.
+
+### Inventory and economy transactions
+- Currency changes, inventory counts and world placement/reward claims must commit as one logical operation.
+- Rapid repeated activation must not double-charge, duplicate rewards or place multiple copies.
+- Cancel/move/remove paths must restore exactly one inventory item and preserve the original object if the operation fails.
+- Test empty inventory, insufficient currency, invalid item IDs and boundary values.
+
+### Time-derived simulation
+- Inject clock/random sources in automated tests where practical.
+- Cover local midnight/date rollover, long absence, clock rollback/forward, timezone changes and invalid timestamps.
+- Growth must be deterministic from stored timestamps and bounded against negative/overflow values.
+- Daily weather/rain selection must be deduplicated by an explicit date key; resume handlers recalculate state without relying on background timers.
+- Time changes must not create repeatable currency rewards or punish absence.
+
+### Interaction and accessibility
+- Test world-to-screen hit testing after pan, pinch, zoom, resize and orientation changes.
+- Test pointer cancellation and simultaneous touch so a camera gesture cannot accidentally hoe, plant, harvest or activate a world object.
+- Verify clear success/failure/locked/insufficient-funds feedback, focus/keyboard access where relevant, readable contrast, reduced motion, safe-area insets and non-hover operation.
+- Important state must not be conveyed by color alone.
+
+### Performance and browser/device coverage
+- Profile expected and stress-level counts of plants, decorations and ambient entities.
+- Check animation-loop/timer/listener cleanup when hidden and resumed; avoid idle work that drains battery.
+- Record memory and responsiveness during a long session, not only at startup.
+- Verify phone/tablet viewport changes and supported installed-PWA browser behavior.
+
+### Privacy and handoff
+- Keep the actual letter body local-only; exclude it from game snapshots, JSON exports, repository files, logs and test fixtures.
+- Render owner-entered text as text, never executable HTML.
+- Final handoff verifies clean install, update install, offline cold launch, local letter setup and progress continuity on the target device.
+- Do not claim device acceptance from automated browser tests alone.
