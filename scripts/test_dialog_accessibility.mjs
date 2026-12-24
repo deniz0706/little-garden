@@ -27,9 +27,9 @@ async function assertTouchTarget(selector, minimum = 44) {
 }
 async function assertContrast(selector, backgroundSelector) {
   const result = await page.locator(selector).evaluate((element, parentSelector) => {
-    const foreground = getComputedStyle(element).color.match(/[\\d.]+/g).slice(0, 3).map(Number);
+    const foreground = getComputedStyle(element).color.match(/[\d.]+/g).slice(0, 3).map(Number);
     const backgroundElement = parentSelector ? element.closest(parentSelector) || document.querySelector(parentSelector) : element;
-    const background = getComputedStyle(backgroundElement).backgroundColor.match(/[\\d.]+/g).slice(0, 3).map(Number);
+    const background = getComputedStyle(backgroundElement).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number);
     const luminance = channels => {
       const linear = channels.map(value => {
         const channel = value / 255;
