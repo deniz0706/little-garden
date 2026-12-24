@@ -11,7 +11,7 @@ const DECORATIONS = vm.runInNewContext(
   "(" + source.slice(decorStart + "  const DECORATIONS=".length, decorEnd) + ")"
 );
 const ambientTargetStart = source.indexOf("  function getAmbientCatVisitorTarget(");
-const ambientTargetEnd = source.indexOf("\\n  function drawAmbientMoment", ambientTargetStart);
+const ambientTargetEnd = source.indexOf("\n  function drawAmbientMoment", ambientTargetStart);
 assert.notEqual(ambientTargetStart, -1, "Ambient ziyaretçi hedef seçicisi bulunamadı.");
 assert.notEqual(ambientTargetEnd, -1, "Ambient ziyaretçi hedef seçicisinin sonu bulunamadı.");
 const getAmbientCatVisitorTarget = vm.runInNewContext(
