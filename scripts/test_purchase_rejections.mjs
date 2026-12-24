@@ -40,7 +40,8 @@ function comparableSave(snapshot) {
 
 try {
   await page.addInitScript(() => {
-    localStorage.setItem("little-garden-save-v1", JSON.stringify({
+    if (!localStorage.getItem("little-garden-save-v1")) {
+      localStorage.setItem("little-garden-save-v1", JSON.stringify({
       schemaVersion: 1,
       savedAt: Date.now(),
       plots: {},
@@ -55,7 +56,8 @@ try {
       decorInventory: [1, 0, 0, 0, 0, 0, 0],
       decorations: [],
       worldDiscoveries: []
-    }));
+      }));
+    }
   });
 
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
