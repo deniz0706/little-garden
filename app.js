@@ -165,6 +165,41 @@
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const isAndroid=/android/i.test(navigator.userAgent);
   let appInstalled=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  function dialogFocusables(dialog){
+    return [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(element=>element.getClientRects().length>0);
+  }
+  function topmostOpenDialog(){
+    return [...document.querySelectorAll('[role="dialog"]')]
+      .filter(dialog=>!dialog.classList.contains("hidden"))
+      .sort((a,b)=>(Number.parseInt(getComputedStyle(a).zIndex,10)||0)-(Number.parseInt(getComputedStyle(b).zIndex,10)||0))
+      .at(-1)||null;
+  }
+  const dialogReturnFocus=new WeakMap();
+  const dialogFocusObserver=new MutationObserver(records=>{
+    for(const record of records){
+      const dialog=record.target;
+      if(!dialog.matches?.('[role="dialog"]'))continue;
+      const wasHidden=(record.oldValue||"").split(/\\s+/).includes("hidden");
+      const isHidden=dialog.classList.contains("hidden");
+      if(wasHidden&&!isHidden){
+        dialogReturnFocus.set(dialog,document.activeElement);
+        if(!dialog.contains(document.activeElement))dialogFocusables(dialog)[0]?.focus();
+      }else if(!wasHidden&&isHidden){
+        const returnTarget=dialogReturnFocus.get(dialog);
+        if(returnTarget?.isConnected&&!returnTarget.closest(".hidden"))returnTarget.focus();
+      }
+    }
+  });
+  dialogFocusObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"],attributeOldValue:true});
+  document.addEventListener("keydown",event=>{
+    const dialog=topmostOpenDialog();if(!dialog)return;
+    if(event.key==="Escape"){event.preventDefault();dialog.classList.add("hidden");return}
+    if(event.key!=="Tab")return;
+    const focusables=dialogFocusables(dialog);if(!focusables.length){event.preventDefault();return}
+    const first=focusables[0],last=focusables[focusables.length-1];
+    if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus()}
+    else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus()}
+  });
   function updateInstallButton(){if(installButton)installButton.hidden=appInstalled}
   function showInstallGuide(){
     const steps=$("install-steps");steps.replaceChildren();
