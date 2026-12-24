@@ -863,7 +863,7 @@
       info.append(name,meta);
       const actions=document.createElement("div");actions.className="seed-actions";
       const choose=document.createElement("button");choose.type="button";choose.textContent=state.selectedSeed===i?"Seçili":"Seç";choose.className=state.selectedSeed===i?"seed-selected":"";
-      choose.addEventListener("click",()=>{state.selectedSeed=i;state.tool="seed";document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool==="seed"));$("seed-modal").classList.add("hidden");notify(flower.name+" tohumu seçildi.");save()});
+      choose.addEventListener("click",()=>{state.selectedSeed=i;state.tool="seed";document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool==="seed"));$("seed-modal").classList.add("hidden");renderOnboardingHint();notify(flower.name+" tohumu seçildi.");save()});
       const buy=document.createElement("button");buy.type="button";buy.textContent="+"+flower.cost+" 🍃";buy.disabled=state.leaves<flower.cost;
       buy.addEventListener("click",()=>{if(state.leaves<flower.cost)return;state.leaves-=flower.cost;state.seedInventory[i]=(state.seedInventory[i]||0)+1;updateCounts();renderSeedShop();save();notify(flower.name+" tohumu alındı. 🌱")});
       actions.append(choose,buy);row.append(info,actions);list.append(row);
