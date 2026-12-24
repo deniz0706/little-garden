@@ -54,7 +54,7 @@ try {
 
   // localStorage quota failure: IndexedDB alone must still persist the save.
   const localUnavailable = await openScenario("local");
-  const indexedSnapshot = await localUnavailable.page.waitForFunction(async () => {
+  const indexedSnapshotHandle = await localUnavailable.page.waitForFunction(async () => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open("little-garden");
       request.onsuccess = () => resolve(request.result);
@@ -69,6 +69,7 @@ try {
     db.close();
     return snapshot?.catName === "QA-local" ? snapshot : false;
   }, undefined, { timeout: 5000 });
+  const indexedSnapshot = await indexedSnapshotHandle.jsonValue();
   assert.equal(indexedSnapshot.catName, "QA-local");
   assert.ok(!/güvenle kaydedilemedi/.test(await localUnavailable.page.locator("#toast").textContent()));
   await localUnavailable.context.close();
