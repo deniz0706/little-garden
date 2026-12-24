@@ -132,7 +132,7 @@ assert.equal(editorElements["letter-editor-text"].value, DEFAULT_LETTER_TEXT,
 
 // Exercise the actual reset handler's catch path, not just the mocked storage method.
 const resetStart = source.indexOf('  $("letter-editor-reset").addEventListener("click",()=>{');
-const resetEnd = source.indexOf("\\n  });", resetStart);
+const resetEnd = source.indexOf("\n  });", resetStart);
 assert.notEqual(resetStart, -1, "The private-letter reset handler must exist.");
 assert.notEqual(resetEnd, -1, "The private-letter reset handler must be bounded.");
 const resetPrefix = '  $("letter-editor-reset").addEventListener("click",()=>{';
