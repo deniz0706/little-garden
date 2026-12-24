@@ -380,7 +380,7 @@
   function petCat(){const c=state.cat;c.pets=(c.pets||0)+1;const firstPurr=recordWorldDiscovery("first-purr",false,false);c.heartUntil=Date.now()+1250;c.mood="meow";c.moodUntil=Date.now()+2200;const name=state.catName||"Minik dostun";const message=firstPurr?name+" ile ilk mırlama anınız bahçe günlüğüne eklendi. ♡":c.pets%10===0?name+" sana bayılıyor! "+c.pets+" sevgi biriktirdiniz. 💗":c.pets%5===0?name+" başını eline sürtüyor. ♡ ("+c.pets+")":name+" mırlıyor. ♡ ("+c.pets+")";notify(message);playSound("cat");updateCounts();save();draw()}
   function updateCounts(){const plants=Object.values(state.plots).filter(p=>p.planted);$("plant-count").textContent=plants.length+" çiçek";$("leaf-count").textContent=state.leaves+" yaprak";$("cat-pets").textContent=(state.cat.pets||0)+" sevgi";const ready=plants.filter(p=>getGrowth(p).ready).length;if(ready) $("plant-count").title=ready+" çiçek hasada hazır"}
   const SAVE_KEY="little-garden-save-v1",DB_NAME="little-garden",DB_VERSION=2;
-  let dbPromise=null,saveQueue=Promise.resolve();
+  let dbPromise=null,saveQueue=Promise.resolve(),saveWarningShown=false;
   function openSaveDB(){
     if(!("indexedDB" in window))return Promise.resolve(null);
     if(dbPromise)return dbPromise;
@@ -467,11 +467,20 @@
   }
   function save(){
     const snapshot=saveSnapshot();
-    try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot))}catch(e){}
+    let fallbackSaved=false;
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot));fallbackSaved=true}catch(e){}
     saveQueue=saveQueue.catch(()=>{}).then(async()=>{
       const db=await openSaveDB();
       if(db)await writeSave(db,snapshot);
-    }).catch(error=>console.warn("IndexedDB kayıt hatası; localStorage yedeği korunuyor.",error));
+      else if(!fallbackSaved)throw new Error("Hiçbir yerel kayıt deposu kullanılamıyor.");
+      saveWarningShown=false;
+    }).catch(error=>{
+      if(!saveWarningShown){
+        notify(fallbackSaved?"IndexedDB kullanılamıyor; yerel yedek korunuyor.":"Kayıt alanı kullanılamıyor. İlerlemen güvenle kaydedilemedi.");
+        saveWarningShown=true;
+      }
+      console.warn("Kayıt deposu hatası.",error);
+    });
     return saveQueue;
   }
   async function load(){
