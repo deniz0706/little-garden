@@ -108,7 +108,11 @@ assert.match(blockedLetterText(), /Sevgili bahçıvan/,
   "The default letter must remain readable when localStorage access is blocked.");
 assert.match(blockedLetterText(), /Pofuduk/,
   "The default letter must still personalize the cat name without storage.");
-assert.throws(() => savePrivateLetter("Bu metin depolanamayacak kadar uzun ve anlamlı bir kişisel mektup."),
+const blockedSavePrivateLetter = vm.runInNewContext(
+  "(" + extract("  function savePrivateLetter(", "\\n  function openLetterEditor(") + ")",
+  { localStorage: blockedStorage, state, PRIVATE_LETTER_KEY, DEFAULT_LETTER_TEXT, getLetterText: blockedLetterText }
+);
+assert.throws(() => blockedSavePrivateLetter("Bu metin depolanamayacak kadar uzun ve anlamlı bir kişisel mektup."),
   /QuotaExceededError/,
   "A failed local write must be surfaced to the UI error handler rather than silently reported as saved.");
 
