@@ -130,7 +130,7 @@
       ctx.fillStyle="#d7a65d";ellipse(0,0,1.8*z,2.8*z,"#d7a65d");
     }else if(moment==="fireflies"){
       const spots=[[5.2,8.1],[10.8,6.7],[9.6,10.1],[12.1,4.2]];
-      spots.forEach(([x,y],i)=>{const p=worldToScreen(x,y),z=state.camera.zoom,pulse=reducedMotion?.58:.38+.24*(.5+.5*Math.sin(motionAt/420+i*1.7));ctx.globalAlpha=pulse;ellipse(p.x,p.y-12*z,4*z,4*z,"#e9df9b");ctx.globalAlpha=1;ellipse(p.x,p.y-12*z,1.5*z,1.5*z,"#fff4b2")});
+      spots.forEach(([x,y],i)=>{const p=worldToScreen(x,y),z=state.camera.zoom,pulse=reducedMotion?0.58:0.38+0.24*(0.5+0.5*Math.sin(motionAt/420+i*1.7));ctx.globalAlpha=pulse;ellipse(p.x,p.y-12*z,4*z,4*z,"#e9df9b");ctx.globalAlpha=1;ellipse(p.x,p.y-12*z,1.5*z,1.5*z,"#fff4b2")});
     }
     ctx.restore();
   }
