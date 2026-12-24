@@ -40,10 +40,25 @@ async function tapTile(x, y) {
   assert.ok(position.y > 0 && position.y < box.height, "Tile Y must be inside the canvas.");
   await canvas.tap({ position });
 }
+async function cancelPointerAtTile(x, y) {
+  const canvas = page.locator("#garden");
+  const box = await canvas.boundingBox();
+  assert.ok(box, "Garden canvas must be visible.");
+  const position = {
+    x: box.x + box.width / 2 + (x - y) * 38,
+    y: box.y + box.height * 0.43 + (x + y) * 19
+  };
+  await page.evaluate(({ x, y }) => {
+    const canvas = document.querySelector("#garden");
+    const options = { bubbles: true, pointerId: 77, pointerType: "touch", isPrimary: true, clientX: x, clientY: y };
+    canvas.dispatchEvent(new PointerEvent("pointerdown", options));
+    canvas.dispatchEvent(new PointerEvent("pointercancel", options));
+  }, position);
+}
 async function readSavedState(targetPage = page) {
   return targetPage.evaluate(async () => {
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open("little-garden", 1);
+      const request = indexedDB.open("little-garden");
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -106,7 +121,7 @@ try {
     snapshot.plots["6,10"].wateredAt = null;
     localStorage.setItem(key, JSON.stringify(snapshot));
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open("little-garden", 1);
+      const request = indexedDB.open("little-garden");
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -138,11 +153,21 @@ try {
   assert.match(await page.locator("#leaf-count").textContent(), /6 yaprak/, "Repeated harvest taps must not duplicate rewards.");
 
   await page.locator('.tool[data-tool="decor"]').tap();
+  await cancelPointerAtTile(3, 3);
+  await page.waitForTimeout(100);
+  const afterCancelledPlacement = await page.evaluate(() => JSON.parse(localStorage.getItem("little-garden-save-v1")));
+  assert.equal(afterCancelledPlacement.decorInventory[0], 1, "Pointer cancellation must not consume placement inventory.");
+  assert.equal(afterCancelledPlacement.decorations.length, 0, "Pointer cancellation must not place a decoration.");
   await tapTile(3, 3);
   await waitForToast("yerleştirildi");
   await page.locator('.tool[data-tool="move"]').tap();
   await tapTile(3, 3);
   await waitForToast("Dekorasyon seçildi");
+  await cancelPointerAtTile(4, 3);
+  await page.waitForTimeout(100);
+  const afterCancelledMove = await page.evaluate(() => JSON.parse(localStorage.getItem("little-garden-save-v1")));
+  assert.ok(afterCancelledMove.decorations.some(item => item.x === 3 && item.y === 3), "Pointer cancellation must not commit a decoration move.");
+  assert.ok(!afterCancelledMove.decorations.some(item => item.x === 4 && item.y === 3), "Pointer cancellation must leave the item at its original cell.");
   await tapTile(4, 3);
   await waitForToast("taşındı");
 
@@ -250,7 +275,41 @@ try {
   await freshPage.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   await freshPage.locator("#cat-name-input").fill("Temporary");
   await freshPage.locator("#cat-name-save").tap();
+  await freshPage.waitForFunction(() => {
+    const raw = localStorage.getItem("little-garden-save-v1");
+    return raw && JSON.parse(raw).catName === "Temporary";
+  });
+  await freshPage.waitForTimeout(100);
+  const beforeInvalidImport = await readSavedState(freshPage);
   await freshPage.locator("#backup-open").tap();
+  const invalidBackup = { ...backupData, worldDiscoveries: "corrupt" };
+  await freshPage.locator("#backup-import").setInputFiles({
+    name: "little-garden-invalid.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(invalidBackup))
+  });
+  await freshPage.waitForFunction(
+    () => document.querySelector("#toast")?.textContent.includes("Dünya keşif kaydı geçersiz"),
+    undefined,
+    { timeout: 5000 }
+  );
+  assert.deepEqual(await readSavedState(freshPage), beforeInvalidImport,
+    "Malformed backup import must leave the current IndexedDB save untouched.");
+
+  const beforeCancelledImport = await readSavedState(freshPage);
+  const cancelledDialog = freshPage.waitForEvent("dialog");
+  await freshPage.locator("#backup-import").setInputFiles({
+    name: "little-garden-cancelled.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(backupJson)
+  });
+  const importConfirmation = await cancelledDialog;
+  assert.equal(importConfirmation.type(), "confirm");
+  await importConfirmation.dismiss();
+  await freshPage.waitForTimeout(100);
+  assert.deepEqual(await readSavedState(freshPage), beforeCancelledImport,
+    "Dismissing backup replacement confirmation must preserve the current save.");
+
   freshPage.once("dialog", dialog => dialog.accept());
   await freshPage.locator("#backup-import").setInputFiles({
     name: "little-garden-roundtrip.json",
@@ -263,7 +322,7 @@ try {
     { timeout: 10000 }
   );
   const restored = await readSavedState(freshPage);
-  for (const key of ["plots", "leaves", "seedInventory", "selectedSeed", "discoveredFlowers", "claimedMilestones", "decorInventory", "decorations", "catName", "letterOpened"]) {
+  for (const key of ["plots", "leaves", "seedInventory", "selectedSeed", "discoveredFlowers", "claimedMilestones", "decorInventory", "decorations", "catName", "letterOpened", "worldDiscoveries"]) {
     assert.deepEqual(restored[key], backupData[key], "Fresh-profile backup round-trip must preserve " + key + ".");
   }
   assert.equal(restored.cat.x, backupData.cat.x, "Cat X position must survive backup restore.");

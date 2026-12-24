@@ -24,9 +24,13 @@ const sanitizeSavePlots=vm.runInNewContext(
   `(${extract("  function sanitizeSavePlots(","  function isValidSaveSnapshot(")})`,
   {MAP_W:15,MAP_H:15,FLOWERS}
 );
+const reconcileClaimedMilestones=vm.runInNewContext(
+  `(${extract("  function reconcileClaimedMilestones(","  function awardCollectionMilestones(")})`,
+  {COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}]}
+);
 const applySave=vm.runInNewContext(
   `(${extract("  function applySave(","  function writeSave(")})`,
-  {state,FLOWERS,DECORATIONS,COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots}
+  {state,FLOWERS,DECORATIONS,COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots,reconcileClaimedMilestones}
 );
 
 const valid={
@@ -52,6 +56,10 @@ assert.deepEqual(JSON.parse(JSON.stringify(state.plots)),{
 assert.equal(state.leaves,42,"Yaprak bakiyesi tam sayıya çevrilmeli.");
 assert.equal(state.cat.pets,7,"Kedi etkileşim sayısı korunmalı.");
 assert.deepEqual(Array.from(state.claimedMilestones),["first-bloom"],"Eski kayıt, daha önce açılmış kilometre taşını ödülü yeniden vermeden claimed saymalı.");
+const editedClaims={...valid,claimedMilestones:[]};
+assert.equal(applySave(editedClaims),true);
+assert.deepEqual(Array.from(state.claimedMilestones),["first-bloom"],
+  "An explicitly emptied claim list must not permit a previously earned reward to be paid again.");
 
 const corrupted={
   schemaVersion:1,
@@ -83,8 +91,10 @@ assert.equal(state.seedInventory[0],0,"Negatif tohum stoğu sıfırlanmalı.");
 assert.equal(state.seedInventory[1],9999,"Tohum stoğu üst sınırı uygulanmalı.");
 assert.equal(state.decorInventory[0],0,"Negatif dekor stoğu sıfırlanmalı.");
 assert.equal(state.decorInventory[1],9999,"Dekor stoğu üst sınırı uygulanmalı.");
-assert.equal(applySave({schemaVersion:2,plots:{},leaves:0}),false,
-  "Desteklenmeyen yeni kayıt şeması reddedilmeli.");
+assert.equal(applySave({schemaVersion:2,plots:{},leaves:0}),true,
+  "Güncel schema v2 kayıtları kabul edilmeli.");
+assert.equal(applySave({schemaVersion:3,plots:{},leaves:0}),false,
+  "Desteklenmeyen daha yeni kayıt şeması reddedilmeli.");
 
 console.log("Kayıt temizleme, sınır doğrulama ve eski kayıt uyumluluğu testleri başarılı.");
 
@@ -100,7 +110,7 @@ const oldIndexed={schemaVersion:1,savedAt:100,plots:{},leaves:10};
 const newerFallback={schemaVersion:1,savedAt:200,plots:{},leaves:25};
 assert.equal(chooseNewestSave(oldIndexed,newerFallback),newerFallback,"Yeni localStorage kaydı eski IndexedDB kaydını geçmeli.");
 assert.equal(chooseNewestSave(newerFallback,oldIndexed),newerFallback,"Yeni IndexedDB kaydı korunmalı.");
-const corruptNewer={schemaVersion:2,savedAt:999,plots:{},leaves:999};
+const corruptNewer={schemaVersion:3,savedAt:999,plots:{},leaves:999};
 assert.equal(chooseNewestSave(oldIndexed,corruptNewer),oldIndexed,"Desteklenmeyen şema reddedilmeli.");
 assert.equal(chooseNewestSave({schemaVersion:1,savedAt:NaN,plots:{}},newerFallback),newerFallback,"Geçersiz zaman damgası reddedilmeli.");
 assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,plots:{},leaves:30}),oldIndexed,"Zaman damgasız eski kayıt yeni kayıt yerine seçilmemeli.");
@@ -120,11 +130,11 @@ async function runLoadRecoveryScenario({indexedSave,fallbackSave,writeFails=fals
   const scenarioState={
     plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0},
     catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,
-    discoveredFlowers:[],decorInventory:[1,0,0,0],decorations:[]
+    discoveredFlowers:[],decorInventory:[1,0,0,0],decorations:[],worldDiscoveries:[]
   };
   const scenarioApplySave=vm.runInNewContext(
     `(${extract("  function applySave(","  function writeSave(")})`,
-    {state:scenarioState,FLOWERS,DECORATIONS,COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots}
+    {state:scenarioState,FLOWERS,DECORATIONS,WORLD_DISCOVERIES:[{id:"first-purr"},{id:"flower-visit"},{id:"butterfly-play"},{id:"bed-nap"},{id:"yarn-play"},{id:"water-bowl"},{id:"rain-shelter"}],COLLECTION_MILESTONES:[{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],MAP_W:15,MAP_H:15,sanitizeBackupCat,sanitizeSavePlots,reconcileClaimedMilestones}
   );
   const local={value:fallbackSave===null?null:JSON.stringify(fallbackSave)};
   const localStorage={

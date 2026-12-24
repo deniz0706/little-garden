@@ -38,6 +38,7 @@ assert.notEqual(moveEnd, -1, "Kedi hareket fonksiyonunun sonu bulunamadı.");
 function createCat(itemType, weather = "cloudy", discoveries = [], itemX = 9, itemY = 11) {
   const state = {
     weather,
+    worldDiscoveries: [],
     plots: {},
     discoveredFlowers: discoveries,
     decorations: itemType === null ? [] : [{ x: itemX, y: itemY, type: itemType }],
@@ -59,7 +60,7 @@ function createCat(itemType, weather = "cloudy", discoveries = [], itemX = 9, it
   );
   const moveCat = vm.runInNewContext(
     "(" + source.slice(moveStart, moveEnd).trim() + ")",
-    { state, DECORATIONS, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor: catHasButterflyVisitor, butterflyPosition: catButterflyPosition }
+    { state, DECORATIONS, recordWorldDiscovery: (id) => { if (state.worldDiscoveries.includes(id)) return false; state.worldDiscoveries.push(id); return true; }, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor: catHasButterflyVisitor, butterflyPosition: catButterflyPosition, isCatWalkableAt:()=>true }
   );
   return { state, moveCat };
 }
@@ -73,6 +74,7 @@ bowl.state.cat.y = bowl.state.cat.targetY;
 bowl.moveCat();
 assert.equal(bowl.state.cat.mood, "drink", "Su kabına ulaşınca kısa içme/dinlenme tepkisi vermeli.");
 assert.equal(bowl.state.cat.moodUntil, 4200);
+assert.deepEqual(Array.from(bowl.state.worldDiscoveries), ["water-bowl"], "Su kabı anısı ilk kullanımda kaydedilmeli.");
 
 const rainyBowl = createCat(bowlIndex, "rainy", [], 8.1, 6.25);
 rainyBowl.moveCat();
@@ -86,13 +88,14 @@ assert.equal(rainyBowl.state.cat.mood, "sit", "Yağmur sığınağı, aynı nokt
 const butterfly = createCat(null, "cloudy", [0, 1, 2]);
 const expectedButterfly = butterflyPosition(1000);
 butterfly.moveCat();
-assert.ok(Math.abs(butterfly.state.cat.targetX - expectedButterfly.x) < 0.0001, "Kedi kelebek ziyaret noktasını hedeflemeli.");
-assert.ok(Math.abs(butterfly.state.cat.targetY - expectedButterfly.y) < 0.0001);
+assert.ok(Math.abs(butterfly.state.cat.targetX - (expectedButterfly.x + .45)) < 0.0001, "Kedi ağacın içindeki kelebeğe değil, yanındaki açık alana yaklaşmalı.");
+assert.ok(Math.abs(butterfly.state.cat.targetY - (expectedButterfly.y + .35)) < 0.0001);
 butterfly.state.cat.x = butterfly.state.cat.targetX;
 butterfly.state.cat.y = butterfly.state.cat.targetY;
 butterfly.moveCat();
 assert.equal(butterfly.state.cat.mood, "leap", "Kedi kelebeğe ulaşınca kısa oyun tepkisi vermeli.");
 assert.equal(butterfly.state.cat.heartUntil, 2700);
+assert.deepEqual(Array.from(butterfly.state.worldDiscoveries), ["butterfly-play"], "Kelebek oyunu anısı ilk karşılaşmada kaydedilmeli.");
 
 assert.ok(source.includes('if(hasButterflyVisitor()){const butterfly=butterflyPosition();'), "Butterfly should be rendered only after its discovery threshold.");
 assert.ok(!source.includes("thirst:") && !source.includes("hunger:"), "No hunger or thirst meters may be introduced.");

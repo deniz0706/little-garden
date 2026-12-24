@@ -12,7 +12,7 @@ function extract(startMarker, endMarker) {
 }
 
 const milestoneStart = source.indexOf("  const COLLECTION_MILESTONES=");
-const milestoneEnd = source.indexOf(";\n  const MEADOW_PLOT_TILES=", milestoneStart);
+const milestoneEnd = source.indexOf(";\n  const WORLD_DISCOVERIES=", milestoneStart);
 assert.notEqual(milestoneStart, -1, "Koleksiyon ödül tanımları bulunamadı.");
 assert.notEqual(milestoneEnd, -1, "Koleksiyon ödül tanımlarının sonu bulunamadı.");
 const COLLECTION_MILESTONES = vm.runInNewContext(
@@ -49,12 +49,17 @@ assert.deepEqual(Array.from(awarded, item => item.id), ["spring-keeper"]);
 assert.equal(state.leaves, 30, "Sixth unique species grants +16 leaves.");
 assert.deepEqual(Array.from(state.claimedMilestones), ["first-bloom", "colorful-garden", "spring-keeper"]);
 
+const reconcileClaimedMilestones = vm.runInNewContext(
+  "(" + extract("  function reconcileClaimedMilestones(", "\n  function awardCollectionMilestones(") + ")",
+  { COLLECTION_MILESTONES }
+);
 const FLOWERS = Array.from({ length: 6 }, () => ({}));
 const DECORATIONS = Array.from({ length: 7 }, () => ({}));
+const WORLD_DISCOVERIES = [{id:"first-purr"},{id:"flower-visit"},{id:"butterfly-play"},{id:"bed-nap"},{id:"yarn-play"},{id:"water-bowl"},{id:"rain-shelter"}];
 const sanitizeBackupCat = cat => ({ ...cat });
 const validateBackup = vm.runInNewContext(
   "(" + extract("  function validateBackup(", "\n  async function exportBackup(") + ")",
-  { FLOWERS, DECORATIONS, COLLECTION_MILESTONES, MAP_W: 15, MAP_H: 15, sanitizeBackupCat }
+  { FLOWERS, DECORATIONS, WORLD_DISCOVERIES, COLLECTION_MILESTONES, reconcileClaimedMilestones, MAP_W: 15, MAP_H: 15, sanitizeBackupCat }
 );
 const legacyBackup = {
   schemaVersion: 1,
@@ -77,6 +82,20 @@ const currentBackup = validateBackup({
   claimedMilestones: ["first-bloom", "unknown-milestone"]
 });
 assert.deepEqual(Array.from(currentBackup.claimedMilestones), ["first-bloom"], "Unknown reward IDs must be discarded.");
+const strippedClaimsBackup = validateBackup({
+  ...legacyBackup,
+  claimedMilestones: [],
+  discoveredFlowers: [0]
+});
+assert.deepEqual(Array.from(strippedClaimsBackup.claimedMilestones), ["first-bloom"],
+  "An explicit empty claim list must not let an already-earned reward be claimed again.");
+const forgedClaimsBackup = validateBackup({
+  ...legacyBackup,
+  claimedMilestones: ["spring-keeper"],
+  discoveredFlowers: [0]
+});
+assert.deepEqual(Array.from(forgedClaimsBackup.claimedMilestones), ["first-bloom"],
+  "A save cannot pre-claim an unearned milestone to block its future reward.");
 assert.throws(
   () => validateBackup({ ...legacyBackup, claimedMilestones: "corrupt" }),
   /Koleksiyon ödül kaydı geçersiz/,
@@ -87,6 +106,13 @@ const isValidSaveSnapshot = vm.runInNewContext(
   "(" + extract("  function isValidSaveSnapshot(", "\n  function chooseNewestSave(") + ")"
 );
 assert.equal(isValidSaveSnapshot({ schemaVersion: 1, plots: {}, claimedMilestones: [] }), true);
+assert.equal(isValidSaveSnapshot({ schemaVersion: 2, plots: {}, worldDiscoveries: ["first-purr"] }), true, "Current schema v2 saves must be accepted.");
+assert.equal(isValidSaveSnapshot({ schemaVersion: 2, plots: {}, worldDiscoveries: "bad" }), false, "Malformed world discovery data must be rejected.");
 assert.equal(isValidSaveSnapshot({ schemaVersion: 1, plots: {}, claimedMilestones: "bad" }), false);
 
 console.log("Koleksiyon ödülleri, tek seferlik ödeme, duplicate koruması ve eski yedek uyumluluğu başarılı.");
+
+const currentV2Backup = validateBackup({ ...legacyBackup, schemaVersion: 2, worldDiscoveries: ["first-purr", "unknown", "first-purr"] });
+assert.equal(currentV2Backup.schemaVersion, 2, "Current backups should normalize to schema v2.");
+assert.deepEqual(Array.from(currentV2Backup.worldDiscoveries), ["first-purr"], "Known world discoveries should survive backup restore, with duplicates and unknown IDs removed.");
+assert.deepEqual(Array.from(validateBackup(legacyBackup).worldDiscoveries), [], "Legacy v1 backups should migrate without invented discoveries.");

@@ -26,6 +26,7 @@ function createCat(itemType, weather = "cloudy", itemX = 9, itemY = 11) {
   const item = { x: itemX, y: itemY, type: itemType };
   const state = {
     weather,
+    worldDiscoveries: [],
     plots: {},
     discoveredFlowers: [],
     decorations: [item],
@@ -42,7 +43,7 @@ function createCat(itemType, weather = "cloudy", itemX = 9, itemY = 11) {
   }
   const moveCat = vm.runInNewContext(
     "(" + source.slice(moveStart, moveEnd).trim() + ")",
-    { state, DECORATIONS, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition }
+    { state, DECORATIONS, recordWorldDiscovery: (id) => { if (state.worldDiscoveries.includes(id)) return false; state.worldDiscoveries.push(id); return true; }, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition, isCatWalkableAt:()=>true }
   );
   return { state, moveCat };
 }
@@ -57,6 +58,7 @@ bed.moveCat();
 assert.equal(bed.state.cat.moving, false);
 assert.equal(bed.state.cat.mood, "sleep", "Yatağa ulaşınca kedi uyumalı.");
 assert.equal(bed.state.cat.moodUntil, 15000, "Yatakta kısa süre uyumalı.");
+assert.deepEqual(Array.from(bed.state.worldDiscoveries), ["bed-nap"], "Yatak keşfi ilk kullanımda kaydedilmeli.");
 
 const toy = createCat(toyIndex);
 toy.moveCat();
@@ -67,6 +69,7 @@ toy.moveCat();
 assert.equal(toy.state.cat.moving, false);
 assert.equal(toy.state.cat.mood, "leap", "Yün topa ulaşınca kısa oyun tepkisi vermeli.");
 assert.equal(toy.state.cat.heartUntil, 2700, "Oyun tepkisi kısa kalp geri bildirimi göstermeli.");
+assert.deepEqual(Array.from(toy.state.worldDiscoveries), ["yarn-play"], "Yün top keşfi ilk oyunda kaydedilmeli.");
 
 const rain = createCat(bedIndex, "rainy", 8.1, 6.25);
 rain.moveCat();
@@ -87,17 +90,23 @@ const saveState = {
   seedInventory: [2, 2, 1, 0, 0, 0], selectedSeed: 0,
   discoveredFlowers: [], decorInventory: [1, 0, 0, 0], decorations: []
 };
+const COLLECTION_MILESTONES = [{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}];
+const reconcileClaimedMilestones = vm.runInNewContext(
+  "(" + source.slice(source.indexOf("  function reconcileClaimedMilestones("), source.indexOf("\n  function awardCollectionMilestones(")).trim() + ")",
+  { COLLECTION_MILESTONES }
+);
 const applySave = vm.runInNewContext(
   "(" + source.slice(applyStart, applyEnd).trim() + ")",
   {
     state: saveState,
     FLOWERS: Array(6).fill({}),
     DECORATIONS,
-    COLLECTION_MILESTONES: [{id:"first-bloom",required:1},{id:"colorful-garden",required:3},{id:"spring-keeper",required:6}],
+    COLLECTION_MILESTONES,
     MAP_W: 15,
     MAP_H: 15,
     sanitizeSavePlots: plots => plots || {},
-    sanitizeBackupCat: cat => cat
+    sanitizeBackupCat: cat => cat,
+    reconcileClaimedMilestones
   }
 );
 assert.equal(applySave({

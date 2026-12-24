@@ -42,18 +42,26 @@ jobs:
         run: node scripts/test_cat_affection.mjs
       - name: Kedinin ekili çiçekleri ziyaret etmesini test et
         run: node scripts/test_cat_garden_visits.mjs
+      - name: Ortak dünya doluluk ve kedi hareket kurallarını test et
+        run: node scripts/test_world_occupancy.mjs
       - name: Kedinin yağmurda kulübeye sığınmasını test et
         run: node scripts/test_cat_rain_shelter.mjs
       - name: Kedinin güneşli dinlenme alanı tercihini test et
         run: node scripts/test_cat_sunny_preference.mjs
+      - name: Kedi anılarının tek seferlik keşif ve kayıt akışını test et
+        run: node scripts/test_cat_discoveries.mjs
       - name: Kedi yatağı ve yün top etkileşimlerini test et
         run: node scripts/test_cat_companions.mjs
       - name: Kelebek ziyaretini ve su kabı etkileşimini test et
         run: node scripts/test_cat_butterfly_bowl.mjs
+      - name: Hava ve saate bağlı ambient anları test et
+        run: node scripts/test_ambient_moments.mjs
       - name: Prosedürel çizim ve görsel dosyasız oyun testini çalıştır
         run: node scripts/test_procedural_art.mjs
       - name: İzometrik kamera projeksiyonunu test et
         run: node scripts/test_projection.mjs
+      - name: İzometrik derinlik sıralaması ve zemin bağlantılarını test et
+        run: node scripts/test_isometric_rendering.mjs
       - name: Dokunmatik kaydırma ve pinch zoom test et
         run: node scripts/test_gestures.mjs
       - name: Bahçe dekorasyon yerleşimini test et
@@ -70,6 +78,8 @@ jobs:
         run: node scripts/test_backup_cat.mjs
       - name: Kayıt temizleme ve depolar arası kurtarmayı test et
         run: node scripts/test_save_sanitization.mjs
+      - name: Serileştirilmiş kayıt kuyruğu ve depolama hatalarını test et
+        run: node scripts/test_save_queue.mjs
       - name: Azaltılmış hareket yenilemesini test et
         run: node scripts/test_reduced_motion.mjs
       - name: Playwright ve Chromium'u kur
@@ -88,6 +98,10 @@ jobs:
           exit 1
       - name: Mobil tarayıcıda dokunmatik oynanış ve kayıt akışını test et
         run: node scripts/test_browser_gameplay.mjs
+      - name: Gerçek tarayıcıda depolama kesintisi ve kota hatalarını test et
+        run: node scripts/test_browser_storage_failures.mjs
+      - name: İlk tohumdan altı çiçek ve çayır açılımına ekonomi akışını test et
+        run: node scripts/test_economy_progression.mjs
       - name: PWA çevrimdışı soğuk açılış ve yeniden yüklemeyi test et
         run: node scripts/test_offline_pwa.mjs
       - name: Manifest JSON kontrolü

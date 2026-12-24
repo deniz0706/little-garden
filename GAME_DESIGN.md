@@ -35,6 +35,27 @@ Camera: fixed 2D isometric angle, pan and zoom; no rotation in MVP. Logical grou
 
 The existing garden gate opens after six unique flower discoveries and reveals a small meadow corner with three additional planting beds. This is a lightweight extension of the single Home Garden, not a separate large region; it is earned through collection, never bought with Yaprak.
 
+### Plantable ground contract
+
+- The Home Garden has exactly twelve designated planting cells: world-grid coordinates x=5–8 and y=10–12 (a 4×3 group just beyond the garden arch).
+- No other empty map cell can be newly hoed or planted.
+- The meadow adds exactly three cells at (6,3), (7,3) and (8,3), available only after six unique flower species are discovered.
+- Designated planting cells are reserved for gardening and cannot be occupied by decorations, even while empty.
+- Existing saved plots outside these designated cells are grandfathered for their current lifecycle. A planted legacy flower remains waterable and harvestable; prepared legacy soil may be planted once. After harvest removes that plot record, the cell is no longer plantable.
+- This rule is logical gameplay validation only. It does not authorize new bed artwork, terrain tiles, transitions or autotiling; all visual production remains deferred.
+
+### Soil lifecycle and watering
+
+- Natural bed: no plot record. A designated bed can be prepared with the hoe.
+- Prepared soil: stored as an empty tilled plot. Repeated hoe taps are harmless and explain that the bed is already ready.
+- Planted: a seed consumes one inventory item and records its planting timestamp.
+- Growing / harvest-ready: readiness is derived from elapsed time; the player can inspect progress and watering status by tapping the plot.
+- Harvest: a designated bed returns to prepared soil, so it can be replanted without hoeing again. A grandfathered legacy plot outside the designated set is removed after harvest and cannot be reopened.
+- Reset: the Select tool clears only an empty prepared plot. It cannot remove a growing or harvest-ready flower. The bed returns to natural ground.
+- Watering: the first successful hand-watering or rain event consumes the same single wateredAt benefit. It cannot stack. The growth bonus applies only to time after the watering timestamp.
+- The compact plot status explains growth, whether the one-time watering support has been used, and that rain does not grant a second bonus. Watering is optional; no moisture meter or attendance requirement exists.
+- These rules reuse existing plot fields and timestamps. No new persistent field or IndexedDB version migration is introduced.
+
 ## 4. Seasons, clock and weather
 
 - Starting season: spring.
