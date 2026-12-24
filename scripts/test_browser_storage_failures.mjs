@@ -30,6 +30,21 @@ async function openScenario(mode) {
         throw new DOMException("Simulated IndexedDB unavailable", "InvalidStateError");
       };
     }
+    if (storageMode === "abort") {
+      const storePrototype = IDBObjectStore.prototype;
+      const originalPut = storePrototype.put;
+      storePrototype.put = function(...args) {
+        const transaction = this.transaction;
+        const result = originalPut.apply(this, args);
+        if (!sessionStorage.getItem("little-garden-abort-once")) {
+          sessionStorage.setItem("little-garden-abort-once", "yes");
+          queueMicrotask(() => {
+            try { transaction.abort(); } catch {}
+          });
+        }
+        return result;
+      };
+    }
   }, mode);
   await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   await page.waitForSelector("#cat-name-modal:not(.hidden)");
@@ -84,8 +99,40 @@ try {
   assert.equal(await bothUnavailable.page.evaluate(() => localStorage.getItem("little-garden-save-v1")), null);
   await bothUnavailable.context.close();
 
+  // Abort the first real IndexedDB write, reload, and verify recovery from the immediate localStorage snapshot.
+  const interrupted = await openScenario("abort");
+  await interrupted.page.waitForFunction(() => {
+    const raw = localStorage.getItem("little-garden-save-v1");
+    return raw && JSON.parse(raw).catName === "QA-abort";
+  }, undefined, { timeout: 5000 });
+  await interrupted.page.waitForFunction(
+    () => document.querySelector("#toast")?.textContent.includes("yerel yedek korunuyor"),
+    undefined,
+    { timeout: 5000 }
+  );
+  await interrupted.page.reload({ waitUntil: "networkidle" });
+  const recoveredSnapshot = await interrupted.page.waitForFunction(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("little-garden");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const snapshot = await new Promise((resolve, reject) => {
+      const tx = db.transaction("state", "readonly");
+      const request = tx.objectStore("state").get("current");
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return snapshot?.catName === "QA-abort" ? snapshot : false;
+  }, undefined, { timeout: 5000 });
+  assert.equal((await recoveredSnapshot.jsonValue()).catName, "QA-abort",
+    "An aborted IndexedDB transaction must recover from the immediate localStorage snapshot.");
+  assert.equal(await interrupted.page.evaluate(() => JSON.parse(localStorage.getItem("little-garden-save-v1")).catName), "QA-abort");
+  await interrupted.context.close();
+
   assert.deepEqual(errors, [], "Storage failures must be handled without uncaught browser errors.");
-  console.log("Real-browser IndexedDB fallback, localStorage quota failure and total storage-unavailable warnings passed.");
+  console.log("Real-browser IndexedDB fallback, localStorage quota failure, total storage failure and aborted-write recovery passed.");
 } finally {
   await browser.close();
 }
