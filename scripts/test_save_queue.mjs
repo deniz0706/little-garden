@@ -156,6 +156,7 @@ const loadDB = { transaction: (store, mode) => {
 } };
 let fallbackValue = JSON.stringify(fallbackSnapshot);
 const loadHarness = {
+  SAVE_KEY: "little-garden-save-v1",
   openSaveDB: async () => loadDB,
   localStorage: {
     getItem: key => { assert.equal(key, "little-garden-save-v1"); return fallbackValue; },
