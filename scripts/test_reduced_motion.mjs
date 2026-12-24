@@ -68,4 +68,26 @@ assert.equal(reducedIntervalCount, 0, "Reduced-motion mode must not start the an
 assert.equal(reducedState.cat.moving, false, "Reduced-motion mode must keep autonomous cat movement stopped.");
 assert.equal(reducedDraws, 1, "Reduced-motion mode must still render a static frame.");
 
+
+let hiddenReducedDraws = 0;
+let hiddenReducedIntervals = 0;
+const hiddenReducedState = { cat: { moving: true } };
+const hiddenReducedLoop = vm.runInNewContext(
+  "(" + source.slice(start, end).trim() + ")",
+  {
+    gardenLoop: null,
+    reducedMotion: true,
+    document: { hidden: true },
+    state: hiddenReducedState,
+    draw() { hiddenReducedDraws++; },
+    moveCat() {},
+    setInterval() { hiddenReducedIntervals++; return hiddenReducedIntervals; },
+    clearInterval() {}
+  }
+);
+hiddenReducedLoop();
+assert.equal(hiddenReducedIntervals, 0, "Hidden + reduced-motion page must not start an animation interval.");
+assert.equal(hiddenReducedDraws, 0, "Hidden + reduced-motion page must not redraw even a static Canvas frame.");
+assert.equal(hiddenReducedState.cat.moving, false, "Reduced-motion state must still stop autonomous movement while hidden.");
+
 console.log("Azaltılmış hareket ve gizli sekme animasyon döngüsü testleri başarılı.");
