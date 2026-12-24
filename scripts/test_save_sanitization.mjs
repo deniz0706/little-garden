@@ -128,6 +128,16 @@ assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:2,savedAt:300,seedInvent
   "Daha yeni görünen kısmi kayıt sağlam eski yedeğin önüne geçmemeli.");
 assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:2,savedAt:300,seedInventory:[1,2,3]}),oldIndexed,
   "Tek başına yüklenemeyen bir envanter alanı, sağlam kaydın yerini almamalı.");
+const partialName={schemaVersion:2,savedAt:400,catName:"Yeni ama eksik"};
+assert.equal(isValidSaveSnapshot(partialName),false,
+  "Yalnızca isteğe bağlı kedi adı içeren eksik kayıt geçerli sayılmamalı.");
+assert.equal(chooseNewestSave(oldIndexed,partialName),oldIndexed,
+  "Daha yeni catName-only kayıt sağlam bahçe ilerlemesinin önüne geçmemeli.");
+const partialWorld={schemaVersion:2,savedAt:500,worldDiscoveries:["first-purr"]};
+assert.equal(isValidSaveSnapshot(partialWorld),false,
+  "Yalnızca dünya keşifleri içeren eksik kayıt geçerli sayılmamalı.");
+assert.equal(chooseNewestSave(oldIndexed,partialWorld),oldIndexed,
+  "Daha yeni worldDiscoveries-only kayıt sağlam bahçe ilerlemesinin önüne geçmemeli.");
 
 console.log("İki depo arasında en yeni geçerli kayıt seçimi testleri başarılı.");
 
