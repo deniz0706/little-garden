@@ -418,7 +418,7 @@
   function isValidSaveSnapshot(s){
     if(!s||typeof s!=="object"||Array.isArray(s))return false;
     if(s.schemaVersion!==undefined&&(!Number.isInteger(s.schemaVersion)||s.schemaVersion<0||s.schemaVersion>2))return false;
-    const known=["plots","leaves","cat","catName","letterOpened","seedInventory","selectedSeed","discoveredFlowers","claimedMilestones","decorInventory","decorations","worldDiscoveries"];
+    const known=["plots","leaves","cat","catName","letterOpened","worldDiscoveries"];
     if(!known.some(k=>Object.prototype.hasOwnProperty.call(s,k)))return false;
     if(s.savedAt!==undefined&&(!Number.isFinite(s.savedAt)||s.savedAt<=0))return false;
     if(s.plots!==undefined&&(!s.plots||typeof s.plots!=="object"||Array.isArray(s.plots)))return false;
