@@ -491,8 +491,12 @@
       const db=await openSaveDB();
       if(db)indexedSave=await new Promise((resolve,reject)=>{
         const tx=db.transaction("state","readonly"),request=tx.objectStore("state").get("current");
-        request.onsuccess=()=>resolve(request.result||null);
+        let result=null;
+        request.onsuccess=()=>{result=request.result||null};
         request.onerror=()=>reject(request.error||new Error("Kayıt okunamadı"));
+        tx.oncomplete=()=>resolve(result);
+        tx.onerror=()=>reject(tx.error||new Error("Kayıt işlemi başarısız"));
+        tx.onabort=()=>reject(tx.error||new Error("Kayıt okuma işlemi iptal edildi"));
       });
     }catch(error){console.warn("IndexedDB okunamadı; yerel yedek deneniyor.",error)}
     try{fallbackSave=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}
