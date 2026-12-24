@@ -65,7 +65,7 @@ assert.deepEqual(queued.writes, [1, 2], "Serileştirilmiş yazılar çağrı sı
 // IndexedDB absence is acceptable when the localStorage fallback is available.
 const localOnly = createHarness({ indexed: false, local: true });
 localOnly.state.value = 7;
-await localOnly.save();
+assert.equal(await localOnly.save(), true, "localStorage fallback is a successful save.");
 assert.deepEqual(localOnly.localValue, { value: 7 });
 assert.equal(localOnly.writes.length, 0);
 assert.equal(localOnly.notices.length, 0, "Çalışan yerel yedek varken gereksiz hata gösterilmemeli.");
@@ -73,9 +73,9 @@ assert.equal(localOnly.notices.length, 0, "Çalışan yerel yedek varken gereksi
 // If IndexedDB fails, a successful localStorage write must remain available and warn only once.
 const degraded = createHarness({ write: async () => { throw new Error("simulated IndexedDB failure"); } });
 degraded.state.value = 8;
-await degraded.save();
+assert.equal(await degraded.save(), true, "A failed IndexedDB write remains successful when localStorage saved the snapshot.");
 degraded.state.value = 9;
-await degraded.save();
+assert.equal(await degraded.save(), true, "The newer fallback snapshot remains a successful save.");
 assert.deepEqual(degraded.localValue, { value: 9 }, "IndexedDB hatası yerel yedeği silmemeli.");
 assert.equal(degraded.notices.length, 1, "Sürekli depolama hatası toast yağmuruna dönüşmemeli.");
 assert.match(degraded.notices[0], /yerel yedek korunuyor/);
@@ -84,7 +84,7 @@ assert.equal(degraded.warnings.length, 2, "Teknik hata ayrıntıları geliştiri
 // If both storage options fail, the player must be told that progress was not saved.
 const noStorage = createHarness({ indexed: false, local: false });
 noStorage.state.value = 10;
-await noStorage.save();
+assert.equal(await noStorage.save(), false, "Both unavailable stores must report a failed save to callers.");
 assert.equal(noStorage.localValue, null);
 assert.equal(noStorage.notices.length, 1);
 assert.match(noStorage.notices[0], /güvenle kaydedilemedi/);
@@ -92,7 +92,7 @@ assert.match(noStorage.notices[0], /güvenle kaydedilemedi/);
 // An IndexedDB success is sufficient when localStorage is unavailable.
 const indexedOnly = createHarness({ indexed: true, local: false });
 indexedOnly.state.value = 11;
-await indexedOnly.save();
+assert.equal(await indexedOnly.save(), true, "IndexedDB alone is a successful save when localStorage is unavailable.");
 assert.deepEqual(indexedOnly.writes, [11]);
 assert.equal(indexedOnly.notices.length, 0);
 
