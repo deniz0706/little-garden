@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 1,
+  isMobile: true,
+  hasTouch: true,
+  serviceWorkers: "block"
+});
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", error => errors.push(error.message));
+
+async function tapCat() {
+  const canvas = page.locator("#garden");
+  const box = await canvas.boundingBox();
+  assert.ok(box, "Garden canvas must be visible.");
+  await canvas.tap({
+    position: {
+      x: box.width / 2 + (7.3 - 7.2) * 38,
+      y: box.height * 0.43 + (7.3 + 7.2) * 19 - 9
+    }
+  });
+}
+
+async function readSave() {
+  return page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("little-garden");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const value = await new Promise((resolve, reject) => {
+      const tx = db.transaction("state", "readonly");
+      const request = tx.objectStore("state").get("current");
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return value;
+  });
+}
+
+try {
+  await page.addInitScript(() => {
+    localStorage.setItem("little-garden-motion", "reduce");
+    const key = "little-garden-save-v1";
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify({
+        schemaVersion: 2,
+        savedAt: Date.now(),
+        plots: {},
+        leaves: 0,
+        cat: { x: 7.3, y: 7.2, phase: 0, targetX: 7.3, targetY: 7.2, moving: false, pets: 0 },
+        catName: "Cat QA",
+        letterOpened: false,
+        seedInventory: [2, 2, 1, 0, 0, 0],
+        selectedSeed: 0,
+        discoveredFlowers: [],
+        claimedMilestones: [],
+        decorInventory: [1, 0, 0, 0, 0, 0, 0],
+        decorations: [],
+        worldDiscoveries: []
+      }));
+    }
+  });
+
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await page.waitForSelector("#garden");
+  await tapCat();
+  await page.waitForFunction(() => document.querySelector("#toast")?.textContent.includes("ilk mırlama"));
+  let saved = await readSave();
+  assert.equal(saved.cat.pets, 1, "A player tap on the cat must count one interaction.");
+  assert.deepEqual(saved.worldDiscoveries, ["first-purr"],
+    "The first pet must record exactly one first-purr discovery.");
+
+  await tapCat();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("little-garden-save-v1")).cat.pets === 2);
+  saved = await readSave();
+  assert.equal(saved.cat.pets, 2, "A second pet must remain responsive.");
+  assert.deepEqual(saved.worldDiscoveries, ["first-purr"],
+    "Repeated petting must not duplicate the first-purr discovery.");
+
+  await page.reload({ waitUntil: "networkidle" });
+  saved = await readSave();
+  assert.equal(saved.cat.pets, 2, "Pet count must survive reload.");
+  assert.deepEqual(saved.worldDiscoveries, ["first-purr"],
+    "The first-purr discovery must survive reload.");
+  assert.deepEqual(errors, [], "Cat interaction must not emit uncaught browser errors.");
+
+  console.log("Player petting, first-purr discovery deduplication and reload persistence passed.");
+} finally {
+  await context.close();
+  await browser.close();
+}
