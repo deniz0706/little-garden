@@ -552,7 +552,7 @@
   }
   canvas.addEventListener("pointerdown",event=>{
     try{canvas.setPointerCapture(event.pointerId)}catch(error){console.warn("Pointer capture alınamadı.",error)}
-    const point=canvasPoint(event);activePointers.set(event.pointerId,point);updateDecorationPreviewAt(point.x,point.y);$("hint").classList.add("hide");
+    const point=canvasPoint(event);activePointers.set(event.pointerId,point);updateDecorationPreviewAt(point.x,point.y);
     if(activePointers.size===1)gesture={type:"tap",pointerId:event.pointerId,start:point,last:point,moved:false};
     else if(activePointers.size===2)beginPinch();
     else if(activePointers.size>2)gesture={type:"pinch",moved:true};
