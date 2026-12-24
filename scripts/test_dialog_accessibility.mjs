@@ -109,7 +109,7 @@ try {
   await page.locator("#decor-open").tap();
   await page.locator("#decor-modal").waitFor({ state: "visible" });
   await page.waitForFunction(() => document.querySelector("#decor-modal")?.contains(document.activeElement));
-  await assertTouchTarget("#decor-list .seed-row button");
+  await assertTouchTarget("#decor-list .seed-row:first-child button:first-child");
   await page.locator("#decor-close").tap();
   await page.locator("#decor-modal").waitFor({ state: "hidden" });
   assert.equal(await focusIs("#decor-open"), true,
