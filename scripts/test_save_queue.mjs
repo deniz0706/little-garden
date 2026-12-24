@@ -126,4 +126,52 @@ await exerciseTransaction("complete");
 await exerciseTransaction("error");
 await exerciseTransaction("abort");
 
+// A readonly request success is not a completed transaction: abort must fall back to localStorage.
+const loadStart = source.indexOf("  async function load(){");
+const loadEnd = source.indexOf("\n  const activePointers", loadStart);
+assert.notEqual(loadStart, -1, "load() bulunamadı.");
+assert.notEqual(loadEnd, -1, "load() sonu bulunamadı.");
+const loadSource = source.slice(loadStart, loadEnd).trim();
+const fallbackSnapshot = { schemaVersion: 2, savedAt: 20, catName: "local-fallback" };
+let appliedSnapshot = null, syncedSnapshot = null;
+let readTransaction;
+const readRequest = { result: { schemaVersion: 2, savedAt: 30, catName: "aborted-indexeddb" } };
+readTransaction = {
+  objectStore: () => ({ get: key => {
+    assert.equal(key, "current");
+    queueMicrotask(() => {
+      readRequest.onsuccess?.();
+      queueMicrotask(() => {
+        readTransaction.error = new Error("simulated readonly abort after request success");
+        readTransaction.onabort?.();
+      });
+    });
+    return readRequest;
+  } })
+};
+const loadDB = { transaction: (store, mode) => {
+  assert.equal(store, "state");
+  assert.equal(mode, "readonly");
+  return readTransaction;
+} };
+let fallbackValue = JSON.stringify(fallbackSnapshot);
+const loadHarness = {
+  openSaveDB: async () => loadDB,
+  localStorage: {
+    getItem: key => { assert.equal(key, "little-garden-save-v1"); return fallbackValue; },
+    setItem: (key, value) => { assert.equal(key, "little-garden-save-v1"); fallbackValue = value; }
+  },
+  chooseNewestSave: (indexed, fallback) => indexed || fallback,
+  applySave: snapshot => { appliedSnapshot = snapshot; return true; },
+  saveSnapshot: () => ({ schemaVersion: 2, savedAt: 40, catName: "recovered-local" }),
+  writeSave: async (_db, snapshot) => { syncedSnapshot = snapshot; },
+  console: { warn: () => {} }
+};
+const load = vm.runInNewContext("(" + loadSource + ")", loadHarness);
+await load();
+assert.equal(appliedSnapshot.catName, "local-fallback",
+  "An IndexedDB transaction aborted after request success must not be treated as a valid read.");
+assert.equal(syncedSnapshot.catName, "recovered-local",
+  "The valid fallback must be synchronized after recovery.");
+
 console.log("Serileştirilmiş kayıt kuyruğu, yedek depolar, hata bildirimi ve IndexedDB transaction sonuçları başarılı.");
