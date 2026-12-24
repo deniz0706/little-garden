@@ -285,8 +285,8 @@ try {
     "The first-visit hint must be dismissible.");
   await freshPage.locator("#shop-open").tap();
   await freshPage.locator("#seed-list .seed-row .seed-actions button:first-child").first().tap();
-  assert.match(await freshPage.locator("#hint-text").textContent(), /2\/2/,
-    "Choosing a seed from the shop must also refresh the onboarding hint.");
+  assert.match(await freshPage.locator("#hint-text").textContent(), /Toprak aracını seç/,
+    "Choosing a seed before preparing soil must not skip the first onboarding step.");
   await freshPage.locator('.tool[data-tool="hoe"]').tap();
   assert.match(await freshPage.locator("#hint-text").textContent(), /1\/2/,
     "Selecting Hoe should clarify the first onboarding action.");
