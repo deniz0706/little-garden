@@ -12,7 +12,7 @@ const blockedStorage = {
   getItem() { throw new Error("SecurityError"); },
   setItem() { throw new Error("SecurityError"); }
 };
-const blocked = vm.runInNewContext("(" + helpers + "; ({safeStorageGet,safeStorageSet}) )", {
+const blocked = vm.runInNewContext(helpers + "\n({safeStorageGet,safeStorageSet})", {
   window: { get localStorage() { throw new Error("SecurityError"); } }
 });
 assert.equal(blocked.safeStorageGet("little-garden-motion"), null,
@@ -21,7 +21,7 @@ assert.equal(blocked.safeStorageSet("little-garden-sound", "on"), false,
   "Blocked localStorage writes must report failure without throwing.");
 
 const values = new Map();
-const available = vm.runInNewContext("(" + helpers + "; ({safeStorageGet,safeStorageSet}) )", {
+const available = vm.runInNewContext(helpers + "\n({safeStorageGet,safeStorageSet})", {
   window: { localStorage: {
     getItem(key) { return values.has(key) ? values.get(key) : null; },
     setItem(key, value) { values.set(key, String(value)); }
