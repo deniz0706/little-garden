@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 1,
+  isMobile: true,
+  hasTouch: true,
+  serviceWorkers: "block"
+});
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", error => errors.push(error.message));
+
+async function focusIs(selector) {
+  return page.locator(selector).evaluate(element => element === document.activeElement);
+}
+
+async function assertTouchTarget(selector, minimum = 44) {
+  const size = await page.locator(selector).evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  assert.ok(size.width >= minimum && size.height >= minimum,
+    selector + " must meet the " + minimum + "px touch target; got " + JSON.stringify(size));
+}
+
+try {
+  await page.addInitScript(() => {
+    localStorage.setItem("little-garden-save-v1", JSON.stringify({
+      schemaVersion: 2, savedAt: Date.now(), plots: {}, leaves: 0,
+      cat: { x: 7.3, y: 7.2, phase: 0, targetX: 7.3, targetY: 7.2, moving: false, pets: 0 },
+      catName: "Access QA", letterOpened: false,
+      seedInventory: [2, 2, 1, 0, 0, 0], selectedSeed: 0,
+      discoveredFlowers: [], claimedMilestones: [],
+      decorInventory: [1, 0, 0, 0, 0, 0, 0], decorations: [], worldDiscoveries: []
+    }));
+  });
+
+  await page.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
+  await page.waitForSelector("#garden");
+
+  await assertTouchTarget("#shop-open");
+  await assertTouchTarget("#backup-open");
+  await assertTouchTarget("#collection-open");
+  await assertTouchTarget("#decor-open");
+  await assertTouchTarget("#sound-toggle");
+  await assertTouchTarget("#motion-toggle");
+  await assertTouchTarget("#camera-home");
+  await assertTouchTarget('.tool[data-tool="select"]');
+
+  await page.locator("#shop-open").tap();
+  await page.locator("#seed-modal").waitFor({ state: "visible" });
+  await page.waitForFunction(() => document.querySelector("#seed-modal")?.contains(document.activeElement));
+  const firstSeedButton = page.locator("#seed-list .seed-row").first().locator("button").first();
+  assert.equal(await firstSeedButton.evaluate(element => element === document.activeElement), true,
+    "Opening a dialog must move focus inside it.");
+  await assertTouchTarget("#seed-list .seed-row button");
+  await assertTouchTarget("#seed-close");
+
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(await focusIs("#seed-close"), true,
+    "Shift+Tab from the first dialog control must wrap to the last.");
+  await page.keyboard.press("Tab");
+  assert.equal(await firstSeedButton.evaluate(element => element === document.activeElement), true,
+    "Tab from the last dialog control must wrap to the first.");
+
+  await page.keyboard.press("Escape");
+  await page.locator("#seed-modal").waitFor({ state: "hidden" });
+  assert.equal(await focusIs("#shop-open"), true,
+    "Escape must close the topmost dialog and restore focus to its opener.");
+
+  await page.locator("#decor-open").tap();
+  await page.locator("#decor-modal").waitFor({ state: "visible" });
+  await page.waitForFunction(() => document.querySelector("#decor-modal")?.contains(document.activeElement));
+  await assertTouchTarget("#decor-list .seed-row button");
+  await page.locator("#decor-close").tap();
+  await page.locator("#decor-modal").waitFor({ state: "hidden" });
+  assert.equal(await focusIs("#decor-open"), true,
+    "Closing the decoration shop must restore focus to its opener.");
+
+  await page.locator("#backup-open").tap();
+  await page.locator("#backup-modal").waitFor({ state: "visible" });
+  await page.waitForFunction(() => document.querySelector("#backup-modal")?.contains(document.activeElement));
+  await assertTouchTarget("#backup-export");
+  await assertTouchTarget("#backup-close");
+  await page.keyboard.press("Escape");
+  await page.locator("#backup-modal").waitFor({ state: "hidden" });
+  assert.equal(await focusIs("#backup-open"), true);
+
+  await page.locator("#collection-open").tap();
+  await page.locator("#collection-modal").waitFor({ state: "visible" });
+  await page.waitForFunction(() => document.querySelector("#collection-modal")?.contains(document.activeElement));
+  await assertTouchTarget("#collection-close");
+  await page.keyboard.press("Escape");
+  await page.locator("#collection-modal").waitFor({ state: "hidden" });
+  assert.equal(await focusIs("#collection-open"), true);
+
+  await page.evaluate(() => document.querySelector("#letter-modal").classList.remove("hidden"));
+  await page.waitForFunction(() => document.querySelector("#letter-modal")?.contains(document.activeElement));
+  await page.locator("#letter-edit").tap();
+  await page.locator("#letter-editor-modal").waitFor({ state: "visible" });
+  await page.waitForFunction(() => document.querySelector("#letter-editor-modal")?.contains(document.activeElement));
+  assert.equal(await focusIs("#letter-editor-text"), true,
+    "Opening the nested letter editor must preserve its explicit text focus.");
+  await assertTouchTarget("#letter-edit");
+  await assertTouchTarget("#letter-close");
+  await assertTouchTarget("#letter-editor-save");
+  await page.keyboard.press("Escape");
+  await page.locator("#letter-editor-modal").waitFor({ state: "hidden" });
+  assert.equal(await focusIs("#letter-edit"), true,
+    "Closing the nested editor must restore focus to the letter action.");
+  await page.keyboard.press("Escape");
+  await page.locator("#letter-modal").waitFor({ state: "hidden" });
+
+  const sound = page.locator("#sound-toggle");
+  const initialSound = await sound.getAttribute("aria-pressed");
+  await sound.tap();
+  assert.notEqual(await sound.getAttribute("aria-pressed"), initialSound,
+    "Sound toggle must expose its current state through aria-pressed.");
+  const motion = page.locator("#motion-toggle");
+  const initialMotion = await motion.getAttribute("aria-pressed");
+  await motion.tap();
+  assert.notEqual(await motion.getAttribute("aria-pressed"), initialMotion,
+    "Reduced-motion toggle must expose its current state through aria-pressed.");
+
+  await page.locator('.tool[data-tool="hoe"]').tap();
+  assert.equal(await page.locator('.tool[data-tool="hoe"]').getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator('.tool[data-tool="select"]').getAttribute("aria-pressed"), "false");
+  assert.deepEqual(errors, [], "Dialog focus and touch-target checks must not emit uncaught browser errors.");
+
+  console.log("Dialog focus entry/trap/restore, Escape handling, nested dialogs, touch targets and accessible toggle states passed.");
+} finally {
+  await context.close();
+  await browser.close();
+}
