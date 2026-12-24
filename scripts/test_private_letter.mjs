@@ -109,7 +109,7 @@ assert.match(blockedLetterText(), /Sevgili bahçıvan/,
 assert.match(blockedLetterText(), /Pofuduk/,
   "The default letter must still personalize the cat name without storage.");
 const blockedSavePrivateLetter = vm.runInNewContext(
-  "(" + extract("  function savePrivateLetter(", "\\n  function openLetterEditor(") + ")",
+  "(" + extract("  function savePrivateLetter(", "\n  function openLetterEditor(") + ")",
   { localStorage: blockedStorage, state, PRIVATE_LETTER_KEY, DEFAULT_LETTER_TEXT, getLetterText: blockedLetterText }
 );
 assert.throws(() => blockedSavePrivateLetter("Bu metin depolanamayacak kadar uzun ve anlamlı bir kişisel mektup."),
