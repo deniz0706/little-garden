@@ -275,7 +275,41 @@ try {
   await freshPage.goto("http://127.0.0.1:4173/", { waitUntil: "networkidle" });
   await freshPage.locator("#cat-name-input").fill("Temporary");
   await freshPage.locator("#cat-name-save").tap();
+  await freshPage.waitForFunction(() => {
+    const raw = localStorage.getItem("little-garden-save-v1");
+    return raw && JSON.parse(raw).catName === "Temporary";
+  });
+  await freshPage.waitForTimeout(100);
+  const beforeInvalidImport = await readSavedState(freshPage);
   await freshPage.locator("#backup-open").tap();
+  const invalidBackup = { ...backupData, worldDiscoveries: "corrupt" };
+  await freshPage.locator("#backup-import").setInputFiles({
+    name: "little-garden-invalid.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(invalidBackup))
+  });
+  await freshPage.waitForFunction(
+    () => document.querySelector("#toast")?.textContent.includes("Dünya keşif kaydı geçersiz"),
+    undefined,
+    { timeout: 5000 }
+  );
+  assert.deepEqual(await readSavedState(freshPage), beforeInvalidImport,
+    "Malformed backup import must leave the current IndexedDB save untouched.");
+
+  const beforeCancelledImport = await readSavedState(freshPage);
+  const cancelledDialog = freshPage.waitForEvent("dialog");
+  await freshPage.locator("#backup-import").setInputFiles({
+    name: "little-garden-cancelled.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(backupJson)
+  });
+  const importConfirmation = await cancelledDialog;
+  assert.equal(importConfirmation.type(), "confirm");
+  await importConfirmation.dismiss();
+  await freshPage.waitForTimeout(100);
+  assert.deepEqual(await readSavedState(freshPage), beforeCancelledImport,
+    "Dismissing backup replacement confirmation must preserve the current save.");
+
   freshPage.once("dialog", dialog => dialog.accept());
   await freshPage.locator("#backup-import").setInputFiles({
     name: "little-garden-roundtrip.json",
@@ -288,7 +322,7 @@ try {
     { timeout: 10000 }
   );
   const restored = await readSavedState(freshPage);
-  for (const key of ["plots", "leaves", "seedInventory", "selectedSeed", "discoveredFlowers", "claimedMilestones", "decorInventory", "decorations", "catName", "letterOpened"]) {
+  for (const key of ["plots", "leaves", "seedInventory", "selectedSeed", "discoveredFlowers", "claimedMilestones", "decorInventory", "decorations", "catName", "letterOpened", "worldDiscoveries"]) {
     assert.deepEqual(restored[key], backupData[key], "Fresh-profile backup round-trip must preserve " + key + ".");
   }
   assert.equal(restored.cat.x, backupData.cat.x, "Cat X position must survive backup restore.");
