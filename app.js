@@ -198,11 +198,12 @@
         const active=document.activeElement;
         const opener=active&&!dialog.contains(active)?active:
           lastDialogOpener?.isConnected&&!dialog.contains(lastDialogOpener)&&!lastDialogOpener.closest(".hidden")?lastDialogOpener:document.body;
-        dialogReturnFocus.set(dialog,opener);
+        if(!dialogReturnFocus.has(dialog))dialogReturnFocus.set(dialog,opener);
         if(!dialog.contains(active))dialogFocusables(dialog)[0]?.focus();
       }else if(!wasHidden&&isHidden){
         const returnTarget=dialogReturnFocus.get(dialog);
         if(returnTarget?.isConnected&&!returnTarget.closest(".hidden"))returnTarget.focus();
+        dialogReturnFocus.delete(dialog);
       }
     }
   });
@@ -904,6 +905,7 @@ Little Garden ♡`;
     return getLetterText();
   }
   function openLetterEditor(){
+    dialogReturnFocus.set($("letter-editor-modal"),$("letter-edit"));
     $("letter-editor-text").value=localStorage.getItem(PRIVATE_LETTER_KEY)||DEFAULT_LETTER_TEXT;
     $("letter-editor-modal").classList.remove("hidden");
     $("letter-editor-text").focus();
