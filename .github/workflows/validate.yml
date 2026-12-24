@@ -106,6 +106,8 @@ jobs:
         run: node scripts/test_purchase_rejections.mjs
       - name: Eski yedeklerden koleksiyon ödülü tekrar kazanılmasını test et
         run: node scripts/test_backup_reward_replay.mjs
+      - name: Eski yedek geçişi, tekrarlı içe/dışa aktarma ve büyük dosya sınırını test et
+        run: node scripts/test_backup_compatibility.mjs
       - name: Dekorasyon yerleştirme, geçersiz taşıma, iptal ve kaldırma işlemlerini test et
         run: node scripts/test_decoration_transactions.mjs
       - name: Oyuncunun kediyle etkileşimini ve ilk mırlama keşfini test et
