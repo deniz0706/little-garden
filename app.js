@@ -840,8 +840,11 @@ Yeni yılın; huzur, güzel sürprizler ve filizlenen umutlarla dolsun. Ne zaman
 
 Sevgiyle,
 Little Garden ♡`;
+  function readPrivateLetter(){
+    try{return localStorage.getItem(PRIVATE_LETTER_KEY)}catch{return null}
+  }
   function getLetterText(){
-    const custom=localStorage.getItem(PRIVATE_LETTER_KEY),template=typeof custom==="string"&&custom.trim()?custom:DEFAULT_LETTER_TEXT;
+    const custom=readPrivateLetter(),template=typeof custom==="string"&&custom.trim()?custom:DEFAULT_LETTER_TEXT;
     return template.replaceAll("{kedi}",state.catName||"minik dostun");
   }
   function savePrivateLetter(text){
@@ -853,7 +856,7 @@ Little Garden ♡`;
     return getLetterText();
   }
   function openLetterEditor(){
-    $("letter-editor-text").value=localStorage.getItem(PRIVATE_LETTER_KEY)||DEFAULT_LETTER_TEXT;
+    $("letter-editor-text").value=readPrivateLetter()||DEFAULT_LETTER_TEXT;
     $("letter-editor-modal").classList.remove("hidden");
     $("letter-editor-text").focus();
   }
@@ -865,7 +868,12 @@ Little Garden ♡`;
     catch(error){notify(error.message||"Mektup kaydedilemedi.")}
   });
   $("letter-editor-reset").addEventListener("click",()=>{
-    localStorage.removeItem(PRIVATE_LETTER_KEY);$("letter-editor-text").value=DEFAULT_LETTER_TEXT;$("letter-state").textContent=getLetterText();notify("Varsayılan mektup geri yüklendi.");
+    try{
+      localStorage.removeItem(PRIVATE_LETTER_KEY);
+      $("letter-editor-text").value=DEFAULT_LETTER_TEXT;
+      $("letter-state").textContent=getLetterText();
+      notify("Varsayılan mektup geri yüklendi.");
+    }catch(error){notify("Tarayıcı mektup ayarını değiştirmeye izin vermedi.");}
   });
   function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=getLetterText();state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
