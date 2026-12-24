@@ -56,6 +56,8 @@ jobs:
         run: node scripts/test_cat_butterfly_bowl.mjs
       - name: Hava ve saate bağlı ambient anları test et
         run: node scripts/test_ambient_moments.mjs
+      - name: Kedinin kuş, tozlaştırıcı ve ateş böceği tepkilerini test et
+        run: node scripts/test_cat_ambient_reactions.mjs
       - name: Prosedürel çizim ve görsel dosyasız oyun testini çalıştır
         run: node scripts/test_procedural_art.mjs
       - name: İzometrik kamera projeksiyonunu test et
