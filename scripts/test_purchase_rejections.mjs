@@ -78,7 +78,7 @@ try {
   await firstSeedBuy.evaluate(button => button.disabled = false);
   await firstSeedBuy.tap();
   await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("0 yaprak"));
-  assert.match(await seedRows.nth(0).textContent(), /0 adet/,
+  assert.match(await seedRows.nth(0).textContent(), /0 tohum/,
     "Rejected seed purchase must leave the visible seed inventory unchanged.");
   assert.deepEqual(comparableSave(await readIndexedSave()), comparableSave(beforePurchases),
     "The seed purchase handler must reject an insufficient balance even if the UI disabled state is bypassed.");
