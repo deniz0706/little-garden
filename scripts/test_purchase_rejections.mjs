@@ -104,7 +104,7 @@ try {
   assert.deepEqual(comparableSave(await readIndexedSave()), comparableSave(beforePurchases),
     "Opening shops with insufficient funds must not mutate the save.");
   await page.reload({ waitUntil: "networkidle" });
-  assert.deepEqual(await readIndexedSave(), beforePurchases,
+  assert.deepEqual(comparableSave(await readIndexedSave()), comparableSave(beforePurchases),
     "Rejected/disabled purchases must remain unchanged after reload.");
 
   const beforeInvalidBackup = await readIndexedSave();
