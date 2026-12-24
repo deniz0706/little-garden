@@ -47,4 +47,4 @@ hidden = true;
 syncGardenLoop();
 assert.deepEqual(cleared, [1], "Hiding the page must clear its active garden loop.");
 
-console.log("Azaltılmış hareket görsel yenileme testleri başarılı.");
+console.log("Azaltılmış hareket ve gizli sekme animasyon döngüsü testleri başarılı.");
