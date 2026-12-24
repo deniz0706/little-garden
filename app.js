@@ -202,7 +202,9 @@
         if(!dialog.contains(active))dialogFocusables(dialog)[0]?.focus();
       }else if(!wasHidden&&isHidden){
         const returnTarget=dialogReturnFocus.get(dialog);
-        if(returnTarget?.isConnected&&!returnTarget.closest(".hidden"))returnTarget.focus();
+        const remainingTopDialog=topmostOpenDialog();
+        const returnTargetDialog=returnTarget?.closest?.('[role="dialog"]')||null;
+        if(returnTarget?.isConnected&&!returnTarget.closest(".hidden")&&(!remainingTopDialog||remainingTopDialog===returnTargetDialog))returnTarget.focus();
         dialogReturnFocus.delete(dialog);
       }
     }
