@@ -122,6 +122,8 @@ assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,savedAt:300,plots:{},l
   "Sayısal olmayan bakiye içeren kayıt reddedilmeli.");
 assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,savedAt:300,plots:{},catName:42}),oldIndexed,
   "Geçersiz kedi adı içeren kayıt reddedilmeli.");
+assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:2,savedAt:300,seedInventory:[1,2,3]}),oldIndexed,
+  "Tek başına yüklenemeyen bir envanter alanı, sağlam kaydın yerini almamalı.");
 
 console.log("İki depo arasında en yeni geçerli kayıt seçimi testleri başarılı.");
 
@@ -150,7 +152,7 @@ async function runLoadRecoveryScenario({indexedSave,fallbackSave,writeFails=fals
           return {
             get(){
               const request={};
-              queueMicrotask(()=>{request.result=indexedValue;request.onsuccess?.()});
+              queueMicrotask(()=>{request.result=indexedValue;request.onsuccess?.();queueMicrotask(()=>tx.oncomplete?.())});
               return request;
             },
             put(value){
