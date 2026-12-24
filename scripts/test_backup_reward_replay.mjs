@@ -90,6 +90,7 @@ try {
     { timeout: 10000 }
   );
   await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("7 yaprak"));
+  await page.locator("#backup-close").tap();
 
   let saved = await readSave();
   assert.equal(saved.leaves, 7, "Importing an older backup must not award collection rewards again.");
