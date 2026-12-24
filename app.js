@@ -167,6 +167,69 @@
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   const isAndroid=/android/i.test(navigator.userAgent);
   let appInstalled=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  // Dialog focus management uses guarded storage helpers from the integration base.
+  function dialogFocusables(dialog){
+    return [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(element=>element.getClientRects().length>0);
+  }
+  function topmostOpenDialog(){
+    return [...document.querySelectorAll('[role="dialog"]')]
+      .filter(dialog=>!dialog.classList.contains("hidden"))
+      .sort((a,b)=>(Number.parseInt(getComputedStyle(a).zIndex,10)||0)-(Number.parseInt(getComputedStyle(b).zIndex,10)||0))
+      .at(-1)||null;
+  }
+  let lastDialogOpener=null;
+  function rememberDialogOpener(event){
+    const trigger=event.target.closest?.('button,a[href],[role="button"]');
+    if(trigger)lastDialogOpener=trigger;
+  }
+  document.addEventListener("pointerdown",rememberDialogOpener,true);
+  document.addEventListener("click",rememberDialogOpener,true);
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Enter"||event.key===" "){
+      const trigger=document.activeElement?.closest?.('button,a[href],[role="button"]');
+      if(trigger)lastDialogOpener=trigger;
+    }
+  },true);
+  const dialogReturnFocus=new WeakMap();
+  const dialogFocusObserver=new MutationObserver(records=>{
+    for(const record of records){
+      const dialog=record.target;
+      if(!dialog.matches?.('[role="dialog"]'))continue;
+      const wasHidden=(record.oldValue||"").split(/\s+/).includes("hidden");
+      const isHidden=dialog.classList.contains("hidden");
+      if(wasHidden&&!isHidden){
+        const active=document.activeElement;
+        const opener=active&&active!==document.body&&active!==document.documentElement&&!dialog.contains(active)?active:
+          lastDialogOpener?.isConnected&&!dialog.contains(lastDialogOpener)&&!lastDialogOpener.closest(".hidden")?lastDialogOpener:document.body;
+        const explicitReturnTarget=dialog.dataset.returnFocusId?$(dialog.dataset.returnFocusId):null;
+        if(explicitReturnTarget)dialogReturnFocus.set(dialog,explicitReturnTarget);
+        else if(!dialogReturnFocus.has(dialog))dialogReturnFocus.set(dialog,opener);
+        if(!dialog.contains(active))dialogFocusables(dialog)[0]?.focus();
+      }else if(!wasHidden&&isHidden){
+        const returnTarget=dialog.dataset.returnFocusId?$(dialog.dataset.returnFocusId):dialogReturnFocus.get(dialog);
+        const remainingTopDialog=topmostOpenDialog();
+        const returnTargetDialog=returnTarget?.closest?.('[role="dialog"]')||null;
+        if(returnTarget?.isConnected&&!returnTarget.closest(".hidden")&&(!remainingTopDialog||remainingTopDialog===returnTargetDialog))returnTarget.focus();
+        dialogReturnFocus.delete(dialog);
+      }
+    }
+  });
+  dialogFocusObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"],attributeOldValue:true});
+  document.addEventListener("keydown",event=>{
+    const dialog=topmostOpenDialog();if(!dialog)return;
+    if(event.key==="Escape"){
+      event.preventDefault();
+      const returnTarget=dialog.dataset.returnFocusId?$(dialog.dataset.returnFocusId):dialogReturnFocus.get(dialog);
+      dialog.classList.add("hidden");
+      if(returnTarget?.isConnected&&!returnTarget.closest(".hidden"))returnTarget.focus();
+      return;
+    }
+    if(event.key!=="Tab")return;
+    const focusables=dialogFocusables(dialog);if(!focusables.length){event.preventDefault();return}
+    const first=focusables[0],last=focusables[focusables.length-1];
+    if(event.shiftKey&&(document.activeElement===first||!dialog.contains(document.activeElement))){event.preventDefault();last.focus()}
+    else if(!event.shiftKey&&(document.activeElement===last||!dialog.contains(document.activeElement))){event.preventDefault();first.focus()}
+  });
   function updateInstallButton(){if(installButton)installButton.hidden=appInstalled}
   function showInstallGuide(){
     const steps=$("install-steps");steps.replaceChildren();
@@ -578,18 +641,6 @@
   $("camera-home").addEventListener("click",()=>{state.camera={x:0,y:0,zoom:1};draw()});
   updateMotionButton();$("motion-toggle").addEventListener("click",()=>setReducedMotion(!reducedMotion));
   motionQuery.addEventListener?.("change",event=>{if(safeStorageGet("little-garden-motion")===null)setReducedMotion(event.matches,false)});
-  document.addEventListener("keydown",event=>{
-    const dialog=document.querySelector('[role="dialog"]:not(.hidden)');
-    if(!dialog)return;
-    if(event.key==="Escape"){event.preventDefault();const close=dialog.querySelector("button:not([disabled])");dialog.classList.add("hidden");close?.blur();return}
-    if(event.key==="Tab"){
-      const focusable=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
-      if(!focusable.length)return;
-      const first=focusable[0],last=focusable[focusable.length-1];
-      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
-      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
-    }
-  });
   document.querySelectorAll(".tool").forEach(button=>button.setAttribute("aria-pressed",String(button.classList.contains("active"))));
   updateSoundButton();$("sound-toggle").addEventListener("click",()=>{soundEnabled=!soundEnabled;const saved=safeStorageSet("little-garden-sound",soundEnabled?"on":"off");updateSoundButton();if(soundEnabled)playSound("tap");if(!saved)notify("Ses tercihi bu oturum için değiştirildi ancak tarayıcıya kaydedilemedi.")});
   function getLocalDayKey(date){
@@ -873,6 +924,8 @@ Little Garden ♡`;
     return getLetterText();
   }
   function openLetterEditor(){
+    $("letter-editor-modal").dataset.returnFocusId="letter-edit";
+    dialogReturnFocus.set($("letter-editor-modal"),$("letter-edit"));
     $("letter-editor-text").value=readPrivateLetter()||DEFAULT_LETTER_TEXT;
     $("letter-editor-modal").classList.remove("hidden");
     $("letter-editor-text").focus();
