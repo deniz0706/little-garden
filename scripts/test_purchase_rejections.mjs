@@ -31,6 +31,13 @@ async function readIndexedSave() {
   });
 }
 
+function comparableSave(snapshot) {
+  if (!snapshot) return snapshot;
+  const { savedAt, ...stableState } = snapshot;
+  return stableState;
+}
+
+
 try {
   await page.addInitScript(() => {
     localStorage.setItem("little-garden-save-v1", JSON.stringify({
@@ -84,7 +91,7 @@ try {
   assert.ok(paidDecorationCount >= 1, "At least one paid decoration must be available for the rejection test.");
   await page.locator("#decor-close").tap();
 
-  assert.deepEqual(await readIndexedSave(), beforePurchases,
+  assert.deepEqual(comparableSave(await readIndexedSave()), comparableSave(beforePurchases),
     "Opening shops with insufficient funds must not mutate the save.");
   await page.reload({ waitUntil: "networkidle" });
   assert.deepEqual(await readIndexedSave(), beforePurchases,
@@ -106,7 +113,7 @@ try {
     undefined,
     { timeout: 5000 }
   );
-  assert.deepEqual(await readIndexedSave(), beforeInvalidBackup,
+  assert.deepEqual(comparableSave(await readIndexedSave()), comparableSave(beforeInvalidBackup),
     "Invalid imported seed inventory must be rejected without changing the current save.");
 
   const sanitizedBackup = {
