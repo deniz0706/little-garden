@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 assert.ok(source.includes("setInterval(()=>{clock();updateCounts();if(!document.hidden)draw();save()},15000)"),
   "Gizli sekmede düşük frekanslı yenileme durum ve kaydı korumalı, Canvas'ı yeniden çizmemelidir.");
-assert.ok(source.includes("if(reducedMotion){state.cat.moving=false;draw();return}"),
-  "Azaltılmış hareket modunda sürekli kedi hareketi durmalı.");
+assert.ok(source.includes("if(reducedMotion)state.cat.moving=false;")&&source.includes("if(reducedMotion){draw();return}"),
+  "Azaltılmış hareket modunda kedi hareketi durmalı; görünür sayfada yalnızca statik kare çizilmeli.");
 assert.ok(source.includes("if(document.hidden)return;"),
   "Gizli sekmede sürekli bahçe animasyon döngüsü başlatılmamalı.");
 assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();moveCat();draw()}})'),
