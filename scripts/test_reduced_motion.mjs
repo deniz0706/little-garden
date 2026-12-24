@@ -47,4 +47,25 @@ hidden = true;
 syncGardenLoop();
 assert.deepEqual(cleared, [1], "Hiding the page must clear its active garden loop.");
 
+let reducedIntervalCount = 0;
+let reducedDraws = 0;
+const reducedState = { cat: { moving: true } };
+const reducedLoop = vm.runInNewContext(
+  "(" + source.slice(start, end).trim() + ")",
+  {
+    gardenLoop: null,
+    reducedMotion: true,
+    document: { hidden: false },
+    state: reducedState,
+    draw() { reducedDraws++; },
+    moveCat() {},
+    setInterval() { reducedIntervalCount++; return reducedIntervalCount; },
+    clearInterval() {}
+  }
+);
+reducedLoop();
+assert.equal(reducedIntervalCount, 0, "Reduced-motion mode must not start the animation interval.");
+assert.equal(reducedState.cat.moving, false, "Reduced-motion mode must keep autonomous cat movement stopped.");
+assert.equal(reducedDraws, 1, "Reduced-motion mode must still render a static frame.");
+
 console.log("Azaltılmış hareket ve gizli sekme animasyon döngüsü testleri başarılı.");
