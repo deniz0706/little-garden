@@ -11,8 +11,31 @@ const context = await browser.newContext({
 });
 const onlinePage = await context.newPage();
 const errors = [];
+const privateLetterText = "Offline private-letter QA fixture. This wording exists only in this browser test.";
 onlinePage.on("pageerror", error => errors.push(error.message));
+await onlinePage.addInitScript(({ privateLetterText }) => {
+  localStorage.setItem("little-garden-save-v1", JSON.stringify({
+    schemaVersion: 2, savedAt: Date.now(), plots: {}, leaves: 0,
+    cat: { x: 7.3, y: 7.2, phase: 0, targetX: 7.3, targetY: 7.2, moving: false, pets: 0 },
+    catName: "Offline QA", letterOpened: false,
+    seedInventory: [2, 2, 1, 0, 0, 0], selectedSeed: 0,
+    discoveredFlowers: [], claimedMilestones: [],
+    decorInventory: [1, 0, 0, 0, 0, 0, 0], decorations: [], worldDiscoveries: []
+  }));
+  localStorage.setItem("little-garden-private-letter-v1", privateLetterText);
+}, { privateLetterText });
 
+async function openMailbox(page) {
+  const canvas = page.locator("#garden");
+  const box = await canvas.boundingBox();
+  assert.ok(box, "Garden canvas must be visible before opening the mailbox.");
+  const position = {
+    x: box.width / 2 + (6.1 - 7.7) * 38,
+    y: box.height * 0.43 + (6.1 + 7.7) * 19 - 22
+  };
+  await canvas.tap({ position });
+  await page.locator("#letter-modal").waitFor({ state: "visible" });
+}
 try {
   const origin = "http://127.0.0.1:4173/";
   await onlinePage.goto(origin, { waitUntil: "networkidle" });
@@ -44,6 +67,19 @@ try {
   });
   assert.ok(cacheAudit.cacheName, "A versioned Little Garden service-worker cache must exist.");
   assert.deepEqual(cacheAudit.missing, [], "The complete PWA app shell and install icons must be cached.");
+  const cachedLetterAudit = await onlinePage.evaluate(async () => {
+    const names = await caches.keys();
+    const cache = await caches.open(names.find(name => /^little-garden-v\\d+$/.test(name)));
+    const requests = await cache.keys();
+    const bodies = await Promise.all(requests.map(async request => (await cache.match(request)).text()));
+    return bodies.join("\\n");
+  });
+  assert.equal(cachedLetterAudit.includes(privateLetterText), false,
+    "Custom letter wording must never enter the service-worker app-shell cache.");
+  await openMailbox(onlinePage);
+  assert.equal(await onlinePage.locator("#letter-state").textContent(), privateLetterText,
+    "The online mailbox must render the same-device private letter.");
+  await onlinePage.locator("#letter-close").tap();
 
   await context.setOffline(true);
   const offlinePage = await context.newPage();
@@ -54,9 +90,18 @@ try {
   assert.equal(await offlinePage.evaluate(() => navigator.onLine), false, "The cold launch must happen while the browser is offline.");
   assert.ok(await offlinePage.locator("#leaf-count").isVisible(), "The game HUD must render offline.");
   assert.ok(await offlinePage.locator("#install-toggle").isVisible(), "The PWA shell must remain interactive offline.");
+  await openMailbox(offlinePage);
+  assert.equal(await offlinePage.locator("#letter-state").textContent(), privateLetterText,
+    "The private letter must remain readable during an offline cold launch on the same device.");
+  await offlinePage.locator("#letter-close").tap();
   await offlinePage.reload({ waitUntil: "domcontentloaded", timeout: 15000 });
   await offlinePage.waitForSelector("#garden", { timeout: 10000 });
   assert.equal(await offlinePage.evaluate(() => navigator.onLine), false, "Offline reload must remain offline.");
+  await openMailbox(offlinePage);
+  assert.equal(await offlinePage.locator("#letter-state").textContent(), privateLetterText,
+    "The same-device private letter must survive an offline reload.");
+  assert.equal(await offlinePage.evaluate(() => localStorage.getItem("little-garden-private-letter-v1")), privateLetterText,
+    "Private letter text must remain in local browser storage, not the app-shell cache.");
   assert.deepEqual(errors, [], "Offline cold launch and reload must not produce uncaught page errors.");
 
   console.log("PWA versioned cache, offline cold launch and offline reload passed.");
