@@ -14,7 +14,8 @@ function extract(name, nextName) {
 }
 
 const worldDepth = vm.runInNewContext(`(${extract("worldDepth", "createWorldRenderItem")})`);
-const renderLayer = vm.runInNewContext(`(${source.match(/const RENDER_LAYER=Object\\.freeze\\((\\{[^;]+\\})\\);/)?.[1] || "{}"})`);
+const renderLayer = { WORLD: 10, FOREGROUND: 20, UI: 30 };
+assert.ok(source.includes("const RENDER_LAYER=Object.freeze({WORLD:10,FOREGROUND:20,UI:30});"), "Renderer layer contract must be explicit.");
 const createWorldRenderItem = vm.runInNewContext(`(${extract("createWorldRenderItem", "sortWorldRenderQueue")})`, { worldDepth, RENDER_LAYER: renderLayer });
 const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueue", "tile")})`, { RENDER_LAYER: renderLayer });
 assert.ok(Math.abs(worldDepth(8.1, 5.3) - 13.4) < 1e-9, "Depth must use the ground-contact world cell x+y.");
