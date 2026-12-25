@@ -185,3 +185,45 @@ The garden may occasionally host small, non-demanding moments such as birds near
 ## 14. Explicit non-goals
 
 No real 3D engine/WebGL/Three.js migration, physics simulation or camera rotation. Whole-world pseudo-3D / 2.5D Canvas rendering is approved and tracked in #187. Multiplayer, accounts, cloud save, social feed, public sharing, competitive ranking, real-money purchases, daily chores, pet survival simulation and plant death remain out of scope.
+
+## 15. Revised gameplay direction (Dec 25, 2026)
+
+The authoritative product direction is now recorded in [GAME_VISION.md](GAME_VISION.md), [CORE_GAMEPLAY_DESIGN.md](CORE_GAMEPLAY_DESIGN.md) and [WORLD_INTERACTION_DESIGN.md](WORLD_INTERACTION_DESIGN.md). These documents supersede earlier descriptions wherever they conflict with the revised target below. Existing implementation facts remain facts; proposed mechanics are not to be described as implemented.
+
+### Core identity
+**A little garden, entirely yours.** Little Garden is a compact, deeply designed personal garden. The goal is not to expand the map or inflate the content catalogue. The goal is to make garden creation, growing and spending time in the garden form one coherent experience.
+
+### Three gameplay pillars
+1. Create the garden through meaningful planting layouts, beds, paths and selected decorations.
+2. Grow a small set of distinctive flowers with understandable, gentle differences and optional combinations.
+3. Live in the garden through a few high-quality interactions with the pond, cat, cottage and surroundings.
+
+### New quality standard
+A feature must offer a comprehensible action, at least one meaningful choice, a visible world response, persistence where state changes, and a reason to connect with another garden system. Repeated generic toasts, counters or decorative additions alone are insufficient.
+
+### Scope guardrails
+- Keep one compact Home Garden and its small meadow extension. Do not add large regions.
+- Keep six initial flower species as the depth target; do not solve shallow gameplay by adding many species.
+- Keep Yaprak as the only currency.
+- No plant death, absence penalty, compulsory watering, cat care meters, daily streaks, grind, bouquet/crafting/flower-selling, task spam or giant quest systems.
+- Birds and insects remain atmosphere-first.
+- The 12 main beds and three meadow beds require a composition/value review before any deletion or migration.
+- Preserve phone/tablet touch, local/offline operation, IndexedDB saves, legacy migration and JSON backup compatibility.
+- Final art, terrain/autotile assets and animation polish remain deferred until gameplay and gift acceptance are complete.
+
+### Status discipline
+The new design documents distinguish current baseline, proposed direction and open decisions. Do not implement a proposal simply because it appears in a design document. Review dependencies, map/occupancy behavior and persistence impact first.
+
+## Permanent non-negotiable rule: private personal gift, never a public release
+
+Little Garden is being made solely as a personal New Year gift for the creator's girlfriend. **It is not a public-release game, and it must never be turned into one.** This is a foundational constraint, not a temporary launch strategy or a decision to revisit during polish.
+
+- The intended experience is for its creator and its one intended recipient. Optimize for their personal, intimate, memorable garden, not a market or general audience.
+- Do not plan or build a public launch, public beta, public distribution campaign, marketing, monetization, storefront release, broad user acquisition, audience growth, or public-release readiness.
+- Do not add features solely for marketability, broad-market appeal, analytics/telemetry, account systems, server scale, moderation, or support of a public player base.
+- Do not turn private gift setup, the letter, or personal details into public-facing content. Preserve the existing local-only privacy rules for the letter and personal data.
+- Phone/tablet compatibility, PWA installation, offline behavior, reliability, accessibility and QA exist to make this private gift work beautifully for its creator and recipient. They are not steps toward a public launch.
+- A public Git repository or a technically installable build does not change the game's private purpose and must never be interpreted as permission or intent to publicly release the game.
+- If any older roadmap item, design proposal, issue, checklist or implementation suggestion implies a public product, treat it as out of scope and subordinate to this rule.
+
+This rule may change only if the creator explicitly and directly changes it. Do not infer such a change from technical readiness, repository visibility, a PWA build, or a passing release checklist.
