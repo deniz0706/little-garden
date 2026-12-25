@@ -59,7 +59,20 @@
   function cat(){drawProceduralCat()}
 
   function drawDecoration(item){
-    const p=worldToScreen(item.x,item.y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,15*z,5*z,"#637b5a44");ctx.font=(24*z)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(DECORATIONS[item.type].icon,p.x,p.y-9*z)
+    const p=worldToScreen(item.x,item.y),z=state.camera.zoom,definition=DECORATIONS[item.type];
+    ctx.save();
+    try{
+      ctx.globalAlpha=1;
+      ctx.globalCompositeOperation="source-over";
+      ellipse(p.x,p.y+5*z,15*z,5*z,"#637b5a44");
+      ctx.font=(24*z)+"px serif";
+      ctx.textAlign="center";
+      ctx.textBaseline="middle";
+      ctx.fillStyle="#52644e";
+      ctx.fillText(definition.icon,p.x,p.y-9*z);
+    }finally{
+      ctx.restore();
+    }
   }
   function drawPlotGround(x,y,planted){
     const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,planted?"#8ca879":"#987d60");
