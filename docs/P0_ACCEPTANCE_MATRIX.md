@@ -94,7 +94,7 @@ These runs collectively establish the automated code baseline and the security/c
 
 - [x] Static current-main map/occupancy/cat/pond/weather/persistence audit recorded in `DESIGN_TO_CODE_AUDIT.md`.
 - [x] Current implementation PR states reconciled: #158, #160, #164, #191, #192, #194, #195, #198, #200, #201 and #203 are merged.
-- [x] Full 51-step validation passed on documentation-only PR #204, based on current `main`: [run #51818083504](https://github.com/deniz0706/little-garden/actions/runs/51818083504).
+- [x] Full 54-step validation passed on documentation-only PR #204, based on current `main`: [run #51818766711](https://github.com/deniz0706/little-garden/actions/runs/51818766711).
 - [x] Current production Pages deployment succeeded: [run #51817228234](https://github.com/deniz0706/little-garden/actions/runs/51817228234).
 
 **Still open:** physical phone/tablet screenshots at normal and zoomed camera positions; 12+3 bed composition, pond shoreline, access and touch-target review; current-build installed-device gameplay and camera observations. Browser/desktop validation is not a substitute. P0 issue closure remains blocked on its respective installed-device and owner-only evidence.
