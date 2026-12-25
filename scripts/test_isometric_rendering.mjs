@@ -20,11 +20,11 @@ const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueu
 assert.ok(Math.abs(worldDepth(8.1, 5.3) - 13.4) < 1e-9, "Depth must use the ground-contact world cell x+y.");
 assert.equal(worldDepth(3, 7), worldDepth(5, 5), "Cells on the same isometric depth diagonal must share depth.");
 const renderA = createWorldRenderItem(3, 7, 2, () => {}, 0);
-assert.deepEqual(
-  { anchor: renderA.anchor, depth: renderA.depth, secondary: renderA.secondary, layer: renderA.layer },
-  { anchor: { x: 3, y: 7 }, depth: 10, secondary: -4, layer: renderLayer.WORLD },
-  "Every renderable must expose its ground anchor, isometric depth, projected-X tie-break and layer."
-);
+assert.equal(renderA.anchor.x, 3, "The render item must retain its logical ground X anchor.");
+assert.equal(renderA.anchor.y, 7, "The render item must retain its logical ground Y anchor.");
+assert.equal(renderA.depth, 10, "The depth key must come from the logical ground anchor.");
+assert.equal(renderA.secondary, -4, "The tie-break must use projected horizontal position.");
+assert.equal(renderA.layer, renderLayer.WORLD, "The default render layer must be world.");
 assert.throws(() => createWorldRenderItem(NaN, 2, 0, () => {}), /finite world coordinates/);
 assert.throws(() => createWorldRenderItem(1, 2, 0, null), /draw callback/);
 const layered = [
