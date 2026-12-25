@@ -17,7 +17,7 @@ const worldDepth = vm.runInNewContext(`(${extract("worldDepth", "createWorldRend
 const renderLayer = { WORLD: 10, FOREGROUND: 20, UI: 30 };
 assert.ok(source.includes("const RENDER_LAYER=Object.freeze({WORLD:10,FOREGROUND:20,UI:30});"), "Renderer layer contract must be explicit.");
 const createWorldRenderItem = vm.runInNewContext(`(${extract("createWorldRenderItem", "sortWorldRenderQueue")})`, { worldDepth, RENDER_LAYER: renderLayer });
-const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueue", "tile")})`, { RENDER_LAYER: renderLayer });
+const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueue", "catGroundDepthAnchor")})`, { RENDER_LAYER: renderLayer });
 assert.ok(Math.abs(worldDepth(8.1, 5.3) - 13.4) < 1e-9, "Depth must use the ground-contact world cell x+y.");
 assert.equal(worldDepth(3, 7), worldDepth(5, 5), "Cells on the same isometric depth diagonal must share depth.");
 const catGroundDepthAnchor = vm.runInNewContext(`(${extract("catGroundDepthAnchor", "tile")})`, { TILE_H: 38 });
