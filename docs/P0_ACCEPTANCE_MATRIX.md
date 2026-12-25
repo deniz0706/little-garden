@@ -98,3 +98,11 @@ These runs collectively establish the automated code baseline and the security/c
 - [x] Current production Pages deployment succeeded: [run #51817228234](https://github.com/deniz0706/little-garden/actions/runs/51817228234).
 
 **Still open:** physical phone/tablet screenshots at normal and zoomed camera positions; 12+3 bed composition, pond shoreline, access and touch-target review; current-build installed-device gameplay and camera observations. Browser/desktop validation is not a substitute. P0 issue closure remains blocked on its respective installed-device and owner-only evidence.
+
+
+## Latest current-main-based documentation validation (25 Dec 2026)
+
+- [x] PR #204 exact head passed all 54 Little Garden Validation workflow steps: [run #51818766711](https://github.com/deniz0706/little-garden/actions/runs/51818766711).
+- [x] The PR branch is 10 commits ahead and 0 behind current `main`; its eight-file diff is documentation-only.
+- [x] The current production Pages deployment succeeded in [run #51817228234](https://github.com/deniz0706/little-garden/actions/runs/51817228234).
+- [ ] Physical phone/tablet checks remain open. In particular, the current installed build has not yet been re-accepted after the earlier rendering/interaction failures.
