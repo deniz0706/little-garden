@@ -60,7 +60,8 @@
   function mailbox(x,y){drawProceduralMailbox(x,y)}
   function catScreenFacingAngle(dx,dy){
     const screenX=(dx-dy)*TILE_W/2,screenY=(dx+dy)*TILE_H/2;
-    return Math.hypot(screenX,screenY)<1e-9?0:Math.atan2(screenY,screenX)+Math.PI/2;
+    // The muzzle points along local +Y, so rotate that axis onto the projected travel vector.
+    return Math.hypot(screenX,screenY)<1e-9?0:Math.atan2(screenY,screenX)-Math.PI/2;
   }
   function catWalkStride(phase){return Math.sin(phase*5)*3}
   function drawProceduralCat(){
