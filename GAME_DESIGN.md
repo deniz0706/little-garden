@@ -185,3 +185,31 @@ The garden may occasionally host small, non-demanding moments such as birds near
 ## 14. Explicit non-goals
 
 No real 3D engine/WebGL/Three.js migration, physics simulation or camera rotation. Whole-world pseudo-3D / 2.5D Canvas rendering is approved and tracked in #187. Multiplayer, accounts, cloud save, social feed, public sharing, competitive ranking, real-money purchases, daily chores, pet survival simulation and plant death remain out of scope.
+
+## 15. Revised gameplay direction (Dec 25, 2026)
+
+The authoritative product direction is now recorded in [GAME_VISION.md](GAME_VISION.md), [CORE_GAMEPLAY_DESIGN.md](CORE_GAMEPLAY_DESIGN.md) and [WORLD_INTERACTION_DESIGN.md](WORLD_INTERACTION_DESIGN.md). These documents supersede earlier descriptions wherever they conflict with the revised target below. Existing implementation facts remain facts; proposed mechanics are not to be described as implemented.
+
+### Core identity
+**A little garden, entirely yours.** Little Garden is a compact, deeply designed personal garden. The goal is not to expand the map or inflate the content catalogue. The goal is to make garden creation, growing and spending time in the garden form one coherent experience.
+
+### Three gameplay pillars
+1. Create the garden through meaningful planting layouts, beds, paths and selected decorations.
+2. Grow a small set of distinctive flowers with understandable, gentle differences and optional combinations.
+3. Live in the garden through a few high-quality interactions with the pond, cat, cottage and surroundings.
+
+### New quality standard
+A feature must offer a comprehensible action, at least one meaningful choice, a visible world response, persistence where state changes, and a reason to connect with another garden system. Repeated generic toasts, counters or decorative additions alone are insufficient.
+
+### Scope guardrails
+- Keep one compact Home Garden and its small meadow extension. Do not add large regions.
+- Keep six initial flower species as the depth target; do not solve shallow gameplay by adding many species.
+- Keep Yaprak as the only currency.
+- No plant death, absence penalty, compulsory watering, cat care meters, daily streaks, grind, bouquet/crafting/flower-selling, task spam or giant quest systems.
+- Birds and insects remain atmosphere-first.
+- The 12 main beds and three meadow beds require a composition/value review before any deletion or migration.
+- Preserve phone/tablet touch, local/offline operation, IndexedDB saves, legacy migration and JSON backup compatibility.
+- Final art, terrain/autotile assets and animation polish remain deferred until gameplay and gift acceptance are complete.
+
+### Status discipline
+The new design documents distinguish current baseline, proposed direction and open decisions. Do not implement a proposal simply because it appears in a design document. Review dependencies, map/occupancy behavior and persistence impact first.
