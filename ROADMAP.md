@@ -356,7 +356,7 @@ The roadmap is ordered by dependency, not by the order in which ideas appeared i
 - [x] Record compatibility risks and the candidate first runtime-only interaction in [DESIGN_TO_CODE_AUDIT.md](DESIGN_TO_CODE_AUDIT.md).
 - [ ] Capture and inspect current production screenshots on the intended phone and tablet at normal and zoomed camera positions.
 - [ ] Review the actual 12+3 bed composition, pond shoreline, paths, cottage/mailbox access and interaction hotspots against those screenshots.
-- [x] Record the current-main-based validation run: PR #204 is based on current `main`, changes documentation only, and its exact-head validation passed all 54 workflow steps ([run #51818766711](https://github.com/deniz0706/little-garden/actions/runs/51818766711)). The current production Pages deployment also succeeded ([run #51817228234](https://github.com/deniz0706/little-garden/actions/runs/51817228234)).
+- [x] Record the current-main-based validation run: PR #204 is based on current `main`, changes documentation only, and its exact-head validation passed all 54 workflow steps ([run #51819686057](https://github.com/deniz0706/little-garden/actions/runs/51819686057)). The current production Pages deployment also succeeded ([run #51817228234](https://github.com/deniz0706/little-garden/actions/runs/51817228234)).
 - [x] Reconcile current-main merge state for the relevant implementation work: PRs #158, #160, #164, #191, #192, #194, #195 and #198 are merged; #200/#201/#203 are also merged. PR #204 is documentation-only and remains open.
 - [ ] Record physical touch/camera observations against the same deployed build.
 **Exit:** one agreed map/composition baseline exists. No bed, coordinate, occupancy or save changes are made during this phase.
