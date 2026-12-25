@@ -184,4 +184,4 @@ The garden may occasionally host small, non-demanding moments such as birds near
 
 ## 14. Explicit non-goals
 
-No 3D, multiplayer, accounts, cloud save, social feed, public sharing, competitive ranking, real-money purchases, daily chores, pet survival simulation or plant death in the gift scope.
+No real 3D engine/WebGL/Three.js migration, physics simulation or camera rotation. Whole-world pseudo-3D / 2.5D Canvas rendering is approved and tracked in #187. Multiplayer, accounts, cloud save, social feed, public sharing, competitive ranking, real-money purchases, daily chores, pet survival simulation and plant death remain out of scope.
