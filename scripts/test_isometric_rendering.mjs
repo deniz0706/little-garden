@@ -18,9 +18,11 @@ const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueu
 assert.ok(Math.abs(worldDepth(8.1, 5.3) - 13.4) < 1e-9, "Depth must use the ground-contact world cell x+y.");
 assert.equal(worldDepth(3, 7), worldDepth(5, 5), "Cells on the same isometric depth diagonal must share depth.");
 
-const catAnchorMatch = source.match(/function catGroundDepthAnchor\\(cat\\)\\{return\\{x:cat\\.x,y:cat\\.y\\+4\\/\\(TILE_H\\/2\\)\\}\\}/);
-assert.ok(catAnchorMatch, "Missing cat ground-contact depth anchor.");
-const catGroundDepthAnchor = vm.runInNewContext(`(${catAnchorMatch[0]})`, { TILE_H: 38 });
+const catAnchorStart = source.indexOf("  function catGroundDepthAnchor(");
+const catAnchorEnd = source.indexOf("\\n  function tile(", catAnchorStart);
+assert.notEqual(catAnchorStart, -1, "Missing cat ground-contact depth anchor.");
+assert.notEqual(catAnchorEnd, -1, "Missing end of cat ground-contact depth anchor.");
+const catGroundDepthAnchor = vm.runInNewContext(`(${source.slice(catAnchorStart, catAnchorEnd).trim()})`, { TILE_H: 38 });
 const catAnchor = catGroundDepthAnchor({ x: 7, y: 8 });
 assert.equal(catAnchor.x, 7, "Cat depth anchor must preserve its horizontal ground position.");
 assert.ok(Math.abs(catAnchor.y - (8 + 4 / 19)) < 1e-9,
