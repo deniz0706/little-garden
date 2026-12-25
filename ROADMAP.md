@@ -5,8 +5,9 @@
 ## 1. The garden's spirit and non-negotiable decisions
 
 - **A personal garden world:** full-screen, mobile-first and comfortable in portrait orientation. PWA is simply the delivery format that makes the garden easy to open on a phone/tablet and usable offline.
-- **Visuals are deferred, not cancelled:** keep the current simple Canvas drawings until gameplay and the gift experience are complete. Do not create sprites, integrate the art pack or spend time on visual polish yet.
-- **Final visual phase:** all artwork happens at the very end, guided by the needs of the finished gameplay and one coherent art direction.
+- **2.5D is the approved whole-world visual direction:** the complete scene will use a coherent pseudo-3D presentation built on the existing 2D isometric Canvas. The world, occupancy, simulation and saves remain logically 2D; no real 3D engine is planned. See [#187](https://github.com/deniz0706/little-garden/issues/187).
+- **Production visuals remain deferred:** keep simple procedural Canvas drawings while gameplay and the gift experience are being completed. Do not start final sprite production, import the archived art pack or polish the scene early.
+- **Final visual phase:** after gameplay/gift acceptance, build final artwork against the approved 2.5D camera, depth, anchor, lighting and occlusion contract.
 - **Small but alive:** one home garden, six flower species, one cat, a meaningful care/collection/decoration loop, small discoveries and a personal letter.
 - **Gentle play:** no plant death, hunger, illness, punitive streaks, forced daily chores or grind.
 - **Local and offline:** no account or server; garden progress stays on the device.
@@ -114,6 +115,19 @@ Implementation status uses `[x]` for verified in the current build, `[~]` for pa
 - [ ] Only if the seasonal scope is approved, implement a lightweight season state and define how it affects ambience and plants.
 - [ ] Add reduced-motion behavior and verify readable contrast, safe areas and phone/tablet layouts.
 **Acceptance:** time-derived ambience updates after resume and never depends on background timers. Seasonal simulation is not assumed until its scope is explicitly chosen.
+
+## 3.5 Whole-world 2.5D rendering direction (new decision, Dec 25)
+
+Issue [#187](https://github.com/deniz0706/little-garden/issues/187) tracks the whole-world transition. This is not a cat-only rotation fix and not a real-3D engine migration.
+
+- Apply one consistent pseudo-3D visual language to terrain, paths, pond/water, soil and planting beds, flowers/growth stages, trees and plants, cottage/structures, fences/props, decorations, mailbox, cat, ambient visitors and effects.
+- Keep the world logically 2D: world coordinates, occupancy, plantable/walkable cells, pathfinding, hit testing, simulation and persistence remain independent from visual depth.
+- Use a shared renderable contract with world position, ground-contact anchor, visual bounds, depth key, optional shadow and explicit occlusion behavior.
+- Sort by logical ground contact, not sprite top/height. Use front/rear layers or masks for tall objects when a single anchor cannot represent occlusion.
+- Establish one camera projection, scale, perspective and light direction. Keep current pan/pinch behavior; camera rotation is not required.
+- Build the technical foundation with procedural/test geometry first. Final production sprites, archived asset-pack integration, terrain autotile artwork and polish remain deferred until gameplay, progression, persistence and gift handoff are complete.
+- Existing related work: #174 directional character animation, #175 cat/soil depth, #177 terrain seams. Track the integrated architecture and acceptance in #187.
+- Acceptance requires automated regression plus separate phone/tablet physical-device evidence. A green CI run is not device approval.
 
 ## 4. System dependency map and intended gameplay contract
 
@@ -296,7 +310,7 @@ A merged PR is not proof that the feature works on a real device. Keep implement
 ## 9. Explicitly out of scope for this gift
 
 - Multiple large regions or an endless map.
-- 3D graphics, multiplayer, accounts, cloud sync or server economy.
+- Real 3D rendering/engine migration (pseudo-3D / 2.5D Canvas presentation is explicitly in scope), multiplayer, accounts, cloud sync or server economy.
 - Real-money purchases, ads, competitive leaderboards or daily streak pressure.
 - Cat hunger/illness/death or plant death.
 - A full narrative quest system.
