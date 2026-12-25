@@ -14,7 +14,7 @@
 - **Privacy:** never commit personal letter text, names, secrets or private content into the public repository. The letter body is supplied by the owner and injected locally/configured privately.
 - **Function first:** do not begin artwork until gameplay, progression, save reliability, cat/world interactions and the personal gift moment are complete.
 
-## 2. Current implementation snapshot (audited Dec 24)
+## 2. Current implementation snapshot (audited Dec 25)
 
 Implemented in `main`:
 - IndexedDB persistence with legacy localStorage migration, serialized writes, validated JSON export/import and restore sanitization.
@@ -80,25 +80,25 @@ Implementation status uses `[x]` for verified in the current build, `[~]` for pa
 **Acceptance:** weather/time changes atmosphere and small behaviors without changing core plant access or creating chores.
 
 ### P0-H: First opening and first few minutes ([#140](https://github.com/deniz0706/little-garden/issues/140))
-- [ ] Review the first-launch sequence from opening the garden through naming the cat and making the first planting action.
-- [ ] Add a brief, dismissible interaction hint for tap, camera movement and garden tools; do not add a long tutorial.
-- [ ] Make the first useful action obvious without covering the garden or forcing a rigid sequence.
+- [~] Review the first-launch sequence from opening the garden through naming the cat and making the first planting action.
+- [x] Add a brief, dismissible interaction hint for tap, camera movement and garden tools; do not add a long tutorial. (Implemented in merged PR #194; full first-visit acceptance remains open.)
+- [~] Make the first useful action obvious without covering the garden or forcing a rigid sequence.
 - [ ] Check that the mailbox is noticeable as a discoverable object without interrupting the first visit.
 **Acceptance:** a first-time player can understand how to interact, name the cat and begin planting without external instructions; returning visits do not replay onboarding unnecessarily.
 
 ### P0-I: Living garden moments and discoveries ([#141](https://github.com/deniz0706/little-garden/issues/141))
-- [ ] Define a small, restrained set of ambient visitors and events (for example birds near the pond, pollinators near flowers and fireflies at night).
-- [ ] Add occasional world moments that can be noticed without requiring a response or creating chores.
-- [ ] Expand cat reactions to nearby visitors and points of interest while keeping behavior calm and non-blocking.
-- [ ] Record only meaningful first-time discoveries so they can be revisited in the collection.
+- [~] Define a small, restrained set of ambient visitors and events (a butterfly visitor is implemented; broader ambient variety remains).
+- [~] Add occasional world moments that can be noticed without requiring a response or creating chores.
+- [~] Expand cat reactions to nearby visitors and points of interest while keeping behavior calm and non-blocking.
+- [~] Record only meaningful first-time discoveries so they can be revisited in the collection.
 **Acceptance:** ambient events are infrequent, deterministic enough to test, inexpensive to render and never create deadlines, penalties or required daily attendance. Keep new creatures and effects procedural until the final art phase.
 
 ### P0-J: Collection and gentle progression ([#142](https://github.com/deniz0706/little-garden/issues/142))
-- [ ] Complete a compact collection view for the six flower species with discovered/undiscovered states.
-- [ ] Decide which cat/world moments deserve a discovery entry; avoid turning every ambient animation into a collectible.
-- [ ] Add a simple way to revisit discovered garden moments.
-- [ ] Define bounded, one-time rewards for selected meaningful discoveries; persist claim IDs atomically to prevent duplicate rewards.
-- [ ] Review the progression path from first flower to the six-flower meadow unlock and ensure it feels understandable without grinding.
+- [x] Complete a compact collection view for the six flower species with discovered/undiscovered states.
+- [~] Decide which cat/world moments deserve a discovery entry; avoid turning every ambient animation into a collectible.
+- [~] Add a simple way to revisit discovered garden moments.
+- [x] Define bounded, one-time rewards for selected meaningful discoveries; persist claim IDs atomically to prevent duplicate rewards.
+- [x] Review the progression path from first flower to the six-flower meadow unlock and ensure it feels understandable without grinding.
 **Acceptance:** collection state survives reload and backup/restore; rewards cannot be claimed twice; no currency is required to unlock the meadow.
 
 ### P0-K: Decoration placement quality ([#143](https://github.com/deniz0706/little-garden/issues/143))
@@ -109,11 +109,11 @@ Implementation status uses `[x]` for verified in the current build, `[~]` for pa
 **Acceptance:** invalid placements are clearly rejected, moving an item never duplicates or loses it, and essential garden interactions remain reachable by touch.
 
 ### P1-L: Time, seasons and atmosphere ([#144](https://github.com/deniz0706/little-garden/issues/144))
-- [ ] Complete the four local-time periods (morning, afternoon, evening, night) with restrained ambient changes.
-- [ ] Review cat preferences and behavior across the day without making them time-gated chores.
+- [~] Complete the four local-time periods (morning, afternoon, evening, night) with restrained ambient changes.
+- [~] Review cat preferences and behavior across the day without making them time-gated chores.
 - [ ] Decide whether seasons change automatically, are selected manually or remain a single spring setting for this gift.
 - [ ] Only if the seasonal scope is approved, implement a lightweight season state and define how it affects ambience and plants.
-- [ ] Add reduced-motion behavior and verify readable contrast, safe areas and phone/tablet layouts.
+- [x] Add reduced-motion behavior and verify readable contrast, safe areas and phone/tablet layouts (implementation merged; full device/layout acceptance remains tracked separately).
 **Acceptance:** time-derived ambience updates after resume and never depends on background timers. Seasonal simulation is not assumed until its scope is explicitly chosen.
 
 ## 3.5 Whole-world 2.5D rendering direction (new decision, Dec 25)
@@ -170,15 +170,15 @@ Dependencies are intentional: do not build ambient collection rewards before the
 The mechanics audit is extended with reliability, interaction, privacy and device-quality coverage. These are implementation and verification tasks, not permission to expand the game with extra systems.
 
 ### P0: Save integrity, private content and regression control
-- [ ] **#151 Save integrity:** adversarial tests for interrupted writes, malformed imports, migrations, fallback recovery, unsupported backup versions and atomic restore. Preserve all existing progress.
-- [ ] **#156 Personal gift privacy/handoff:** trace local letter content through storage, rendering, exports, logs and caches; prove private wording never enters repository, game backups, diagnostics or test fixtures. Verify local editing, offline install and final owner-side setup.
-- [ ] **#157 QA master matrix:** one source of truth for implementation status, dependencies, test scenario, expected result, automation/manual/device evidence, issue/PR and remaining risk.
-- [ ] **#4/#5 final acceptance:** distinguish automated browser tests from real phone/tablet checks. No claim of device approval without actual device evidence.
+- [~] **#151 Save integrity:** automated coverage now exercises interrupted-write recovery, malformed/unsupported imports, migrations, fallback paths and atomic restore; real quota/eviction and installed-device behavior remain unverified.
+- [~] **#156 Personal gift privacy/handoff:** local-only editor and automated privacy checks exist; complete the end-to-end privacy audit, offline install check and owner-side final setup.
+- [~] **#157 QA master matrix:** the matrix and evidence notes are maintained; physical-device rows and remaining gift handoff checks are still open.
+- [~] **#4/#5 final acceptance:** automated browser checks exist; real phone/tablet gameplay, install/update and offline acceptance remain.
 
 ### P1: Cross-system edge cases and quality
 - [ ] **#152 Inventory transactions:** purchase, reward, placement, move, cancel, remove and refund are atomic; no negative balance, duplicated object or lost item.
-- [ ] **#153 Deterministic simulation:** test clock rollback/forward, midnight, date/timezone changes, long absence, rain deduplication and resume behavior using injected time where practical.
-- [ ] **#154 Interaction/accessibility:** audit every control and hit region, feedback/error state, touch cancellation, multi-touch, focus, contrast, reduced motion, safe areas and responsive layouts.
+- [x] **#153 Deterministic simulation:** clock rollback/forward, midnight, date/timezone changes, long absence, rain deduplication and resume edge cases are covered; issue #153 is closed.
+- [~] **#154 Interaction/accessibility:** reduced-motion and mobile accessibility fixes are merged; the full control/hit-region and device interaction audit remains open.
 - [ ] **#155 Performance/compatibility:** profile Canvas, memory, idle/background work and large object counts on phone/tablet; test viewport resize/orientation and supported browsers.
 
 ### QA dependency order
