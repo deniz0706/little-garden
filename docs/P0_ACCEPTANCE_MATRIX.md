@@ -2,7 +2,7 @@
 
 > Snapshot: 2026-12-25, based on the current `main` source and linked GitHub evidence.
 >
-> This is a personal gift, not a public-release product. The matrix separates implementation, automated validation, physical-device acceptance and owner-only handoff. A green workflow never substitutes for a real-device test.
+> This is a personal gift, not a public-release product. The matrix separates implementation, automated validation, physical-device acceptance and owner-only handoff. A green workflow never substitutes for a real-device test. The step-by-step device procedure is in [P0_DEVICE_ACCEPTANCE_RUNBOOK.md](P0_DEVICE_ACCEPTANCE_RUNBOOK.md).
 
 ## Status vocabulary
 
