@@ -32,9 +32,11 @@ Keep simulation state separate from drawing. Rendering must not mutate game stat
 - World coordinates are independent from screen pixels.
 - Camera supports one-finger pan, two-finger pinch zoom anchored beneath the gesture midpoint, mouse-wheel zoom and a reset/home action. Pinch zoom is clamped to 0.65–1.5x and should not jump the scene beneath the fingers.
 - Camera rotation remains out of scope, but the approved visual direction is now whole-world **2.5D / pseudo-3D** (Issue #187). This is achieved with Canvas 2D layers, geometry, directional views, shading and occlusion, not a real 3D engine.
+- The shared render-item contract is implemented in the renderer: `anchor: {x, y}` is the logical ground-contact coordinate; `depth = x + y` is the isometric back-to-front key; `secondary = x - y` is the projected-horizontal tie-break; `layer`, explicit `order` and insertion `sequence` make equal-position ordering deterministic. Optional `renderShadow` draws a ground shadow immediately before its entity. Visual bounds and logical interaction bounds remain separate.
+- Base terrain/ground is a dedicated background pass. World entities currently use the shared queue; foreground occlusion layers are available for later split-object rendering. A single anchor cannot solve tall-object self-occlusion, so trees/structures may later require rear/body/front draw parts or masks.
 - The entire visible world participates in one coherent 2.5D contract: terrain, paths, pond/water, soil/beds, flowers/plants, trees, cottage/structures, fences/props, decorations, mailbox, cat, ambient creatures and effects.
 - Every renderable entity exposes logical world position, ground-contact anchor, visual bounds, depth key, optional contact shadow and explicit occlusion behavior. Keep logical collision/hit bounds separate from visual bounds.
-- Draw world props through a stable back-to-front queue keyed by world-space ground anchor (x + y), with secondary x and explicit deterministic tie-breakers. Sprite top/height never determines ground depth. Use explicit rear/body/front layers or occlusion masks for tall objects where one anchor is insufficient.
+- Draw world props through a stable back-to-front queue keyed by world-space ground anchor (x + y), with secondary projected screen X (`x - y`) and explicit deterministic tie-breakers. Sprite top/height never determines ground depth. Use explicit rear/body/front layers or occlusion masks for tall objects where one anchor is insufficient.
 - Terrain base, ground details, water edges, paths and soil may use dedicated passes, but all passes must obey a documented compositing order and common camera/light convention. Moving entities must be able to pass both behind and in front of world objects according to their actual ground position.
 - Visual depth must never change occupancy, walkability, plantable cells, pathfinding, simulation coordinates, save data or interaction rules. Use procedural/test geometry to validate the architecture before final art production.
 - Interactive hit testing uses world coordinates and explicit object bounds, not only the visual sprite rectangle.
@@ -247,3 +249,11 @@ A green CI run validates only the automated checks it actually runs. It does not
 - Render owner-entered text as text, never executable HTML.
 - Final handoff verifies clean install, update install, offline cold launch, local letter setup and progress continuity on the target device.
 - Do not claim device acceptance from automated browser tests alone.
+
+
+## 14. 2.5D split-object occlusion (Phase 2 foundation)
+- The shared render-item contract supports a small visual depth offset while preserving the exact logical ground anchor. This is rendering-only and must never be written to game state or used by hit testing.
+- Tall procedural objects that need to straddle a moving entity are submitted as multiple render parts. Each part keeps the same ground anchor but receives a deterministic depth offset.
+- The current prototype splits the cottage and trees into rear and front passes. The rear pass can render behind the cat while the front pass can render over it when the cat occupies the same ground-depth band.
+- Split callbacks affect drawing only. Occupancy, collision, planting, pathfinding, interaction bounds and persistence continue to use original world coordinates.
+- Tests prove rear/entity/front ordering and unchanged logical anchors. This remains technical procedural geometry, not final art.

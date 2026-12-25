@@ -32,18 +32,79 @@
     return{x:midpoint.x-w/2-p.x*zoom,y:midpoint.y-h*.43-p.y*zoom,zoom};
   }
   // All render depths use the ground-contact cell, never the top of a tall prop.
+  // Shared 2.5D contract: logical ground anchors drive depth; visual height never does.
+  const RENDER_LAYER=Object.freeze({WORLD:10,FOREGROUND:20,UI:30});
   function worldDepth(x,y){return x+y}
+  function createWorldRenderItem(x,y,order,render,sequence=0,options={}){
+    if(!Number.isFinite(x)||!Number.isFinite(y))throw new TypeError("Render anchors must be finite world coordinates.");
+    if(typeof render!=="function")throw new TypeError("A render item needs a draw callback.");
+    const anchor={x,y};
+    return{
+      anchor,
+      depth:worldDepth(anchor.x,anchor.y)+(Number.isFinite(options.depthOffset)?options.depthOffset:0),
+      secondary:anchor.x-anchor.y+(Number.isFinite(options.secondaryOffset)?options.secondaryOffset:0),
+      layer:Number.isFinite(options.layer)?options.layer:RENDER_LAYER.WORLD,
+      order:Number.isFinite(order)?order:0,
+      sequence,
+      render,
+      renderShadow:typeof options.renderShadow==="function"?options.renderShadow:null
+    };
+  }
   function sortWorldRenderQueue(queue){
-    return queue.sort((a,b)=>a.depth-b.depth||a.secondary-b.secondary||a.order-b.order);
+    return queue.sort((a,b)=>
+      a.depth-b.depth||
+      a.secondary-b.secondary||
+      (a.layer??RENDER_LAYER.WORLD)-(b.layer??RENDER_LAYER.WORLD)||
+      a.order-b.order||
+      (a.sequence??0)-(b.sequence??0)
+    );
   }
   function catGroundDepthAnchor(cat){return{x:cat.x,y:cat.y+4/(TILE_H/2)}}
   function tile(x,y,color){const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*state.camera.zoom,TILE_H*state.camera.zoom,color,"#819b7040")}
   function drawProceduralFlower(x,y,type=0,scale=1,stage=4){const p=worldToScreen(x,y),z=state.camera.zoom,s=scale*z;ellipse(p.x,p.y+5*s,9*s,4*s,"#78936a66");const height=(5+stage*3)*s;ctx.strokeStyle="#66865d";ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(p.x,p.y+3*s);ctx.quadraticCurveTo(p.x-2*s,p.y-height*.55,p.x,p.y-height);ctx.stroke();ellipse(p.x-4*s,p.y-height*.4,4*s,2*s,"#85a876");ellipse(p.x+4*s,p.y-height*.65,4*s,2*s,"#85a876");const c=FLOWERS[type%FLOWERS.length].color;if(stage>=3){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ellipse(p.x+Math.cos(a)*5*s,p.y-height-2*s+Math.sin(a)*3*s,4*s,5*s,c)}ellipse(p.x,p.y-height-2*s,2.5*s,2.5*s,"#e7c66d")}else{ellipse(p.x,p.y-height,3*s,4*s,stage===0?"#b99b73":"#8eae79")}}
   function flower(x,y,type=0,scale=1,stage=4){drawProceduralFlower(x,y,type,scale,stage)}
-  function drawProceduralTree(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,17*z,7*z,"#657e5a55");ctx.fillStyle="#987b59";ctx.fillRect(p.x-3*z,p.y-35*z,6*z,39*z);ellipse(p.x,p.y-43*z,21*z,23*z,"#7d9b70");ellipse(p.x-12*z,p.y-37*z,13*z,15*z,"#91aa7f");ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#6f9167")}
+  function drawProceduralTreeRear(x,y){
+    const p=worldToScreen(x,y),z=state.camera.zoom;
+    ellipse(p.x,p.y+5*z,17*z,7*z,"#657e5a55");
+    ctx.fillStyle="#987b59";ctx.fillRect(p.x-3*z,p.y-35*z,6*z,39*z);
+    ctx.save();ctx.beginPath();ctx.rect(p.x-25*z,p.y-70*z,50*z,27*z);ctx.clip();
+    ellipse(p.x,p.y-43*z,21*z,23*z,"#7d9b70");
+    ellipse(p.x-12*z,p.y-37*z,13*z,15*z,"#91aa7f");
+    ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#6f9167");
+    ctx.restore();
+  }
+  function drawProceduralTreeFront(x,y){
+    const p=worldToScreen(x,y),z=state.camera.zoom;
+    ctx.save();ctx.beginPath();ctx.rect(p.x-25*z,p.y-44*z,50*z,26*z);ctx.clip();
+    ellipse(p.x,p.y-43*z,21*z,23*z,"#6f9167");
+    ellipse(p.x-12*z,p.y-37*z,13*z,15*z,"#91aa7f");
+    ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#7d9b70");
+    ctx.restore();
+  }
+  function drawProceduralTree(x,y){drawProceduralTreeRear(x,y);drawProceduralTreeFront(x,y)}
   function tree(x,y){drawProceduralTree(x,y)}
-  function drawProceduralHouse(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+8*z,51*z,15*z,"#637c5950");ctx.fillStyle="#e9dfc8";ctx.fillRect(p.x-39*z,p.y-65*z,78*z,68*z);ctx.fillStyle="#b77d68";ctx.beginPath();ctx.moveTo(p.x-48*z,p.y-64*z);ctx.lineTo(p.x,p.y-105*z);ctx.lineTo(p.x+48*z,p.y-64*z);ctx.closePath();ctx.fill();ctx.fillStyle="#8e6257";ctx.fillRect(p.x-8*z,p.y-34*z,17*z,37*z);ctx.fillStyle="#9db6a0";ctx.fillRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.fillRect(p.x+17*z,p.y-48*z,14*z,16*z);ctx.strokeStyle="#fff8e8";ctx.lineWidth=2*z;ctx.strokeRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.strokeRect(p.x+17*z,p.y-48*z,14*z,16*z)}
+  function enqueueSplitTree(enqueue,x,y,order){
+    enqueue(x,y,order,()=>drawProceduralTreeRear(x,y),{depthOffset:-0.45});
+    enqueue(x,y,order+0.01,()=>drawProceduralTreeFront(x,y),{depthOffset:0.45});
+  }
+  function drawProceduralHouseRear(x,y){
+    const p=worldToScreen(x,y),z=state.camera.zoom;
+    ellipse(p.x,p.y+8*z,51*z,15*z,"#637c5950");
+    ctx.fillStyle="#b77d68";ctx.beginPath();ctx.moveTo(p.x-48*z,p.y-64*z);ctx.lineTo(p.x,p.y-105*z);ctx.lineTo(p.x+48*z,p.y-64*z);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#e9dfc8";ctx.fillRect(p.x-39*z,p.y-65*z,78*z,68*z);
+  }
+  function drawProceduralHouseFront(x,y){
+    const p=worldToScreen(x,y),z=state.camera.zoom;
+    ctx.fillStyle="#8e6257";ctx.fillRect(p.x-8*z,p.y-34*z,17*z,37*z);
+    ctx.fillStyle="#9db6a0";ctx.fillRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.fillRect(p.x+17*z,p.y-48*z,14*z,16*z);
+    ctx.strokeStyle="#fff8e8";ctx.lineWidth=2*z;ctx.strokeRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.strokeRect(p.x+17*z,p.y-48*z,14*z,16*z);
+  }
+  function drawProceduralHouse(x,y){drawProceduralHouseRear(x,y);drawProceduralHouseFront(x,y)}
   function house(x,y){drawProceduralHouse(x,y)}
+  function enqueueSplitHouse(enqueue,x,y,order){
+    enqueue(x,y,order,()=>drawProceduralHouseRear(x,y),{depthOffset:-0.4});
+    enqueue(x,y,order+0.01,()=>drawProceduralHouseFront(x,y),{depthOffset:0.4});
+  }
   function drawProceduralPond(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y,51*z,25*z,"#9ab9ae");ellipse(p.x,p.y-2*z,44*z,19*z,"#8eb8b0");ctx.strokeStyle="#c4ddd0";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.ellipse(p.x+4*z,p.y-3*z,17*z,5*z,0,0,Math.PI*2);ctx.stroke()}
   function pond(x,y){drawProceduralPond(x,y)}
   function bridge(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,5,40,11,"#657e5a55");roundRect(-34,-9,68,15,4,"#9a795c");for(let i=-27;i<=27;i+=13){ctx.fillStyle="#c5a27d";ctx.fillRect(i,-9,8,15)}ctx.strokeStyle="#795f4b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-35,-12);ctx.quadraticCurveTo(0,-29,35,-12);ctx.stroke();ctx.restore()}
@@ -85,31 +146,38 @@
     for(let i=0;i<MAP_W;i++){const p=worldToScreen(i,0);if(i%2===0)ellipse(p.x,p.y-15*state.camera.zoom,4*state.camera.zoom,3*state.camera.zoom,"#829d73")}
     pond(3.5,7.3);
     for(let x=5;x<10;x++)tile(x,9,"#c8b99a");
+    // Soil beds are ground surfaces, so they belong to the background pass and never occlude the cat or other entities.
+    for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);drawPlotGround(x,y,v.planted)}
+    if(isMeadowUnlocked())for(const [x,y] of MEADOW_PLOT_TILES){if(!state.plots[key(x,y)])drawPlotGround(x,y,false)}
     // World props share one stable isometric depth queue. The anchor is the
     // ground-contact point, not the visual center of a tall sprite.
-    const queue=[],enqueue=(x,y,order,render)=>queue.push({depth:worldDepth(x,y),secondary:x,order,render});
-    enqueue(8.1,5.3,0,()=>house(8.1,5.3));
+    const queue=[],enqueue=(x,y,order,render,options)=>queue.push(createWorldRenderItem(x,y,order,render,queue.length,options));
+    const enqueueTree=(x,y,order)=>enqueueSplitTree(enqueue,x,y,order);
+    const enqueueHouse=(x,y,order)=>enqueueSplitHouse(enqueue,x,y,order);
+    enqueueHouse(8.1,5.3,0);
     enqueue(8.0,0.65,0,()=>gardenGate(8.0,0.65));
     if(hasButterflyVisitor()){const butterfly=butterflyPosition();enqueue(butterfly.x,butterfly.y,35,()=>drawButterfly(butterfly.x,butterfly.y))}
     enqueue(9.35,1.35,1,()=>gardenSign(9.35,1.35));
     enqueue(13.2,4.7,4,()=>birdhouse(13.2,4.7));
     enqueue(6.1,7.7,1,()=>mailbox(6.1,7.7));
     enqueue(4.45,7.35,2,()=>bridge(4.45,7.35));
-    enqueue(11.5,3.2,3,()=>tree(11.5,3.2,"blossom"));
+    enqueueTree(11.5,3.2,3);
     enqueue(12.4,8.1,4,()=>fern(12.4,8.1));
     enqueue(2.25,9.2,5,()=>mushroomCluster(2.25,9.2));
     enqueue(7.2,9.7,6,()=>gardenArch(7.2,9.7));
-    enqueue(3.1,11.2,7,()=>tree(3.1,11.2));
-    enqueue(9.9,11.5,8,()=>tree(9.9,11.5));
-    for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{drawPlotGround(x,y,v.planted);if(v.planted){const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)}})}
-    if(isMeadowUnlocked())for(const [x,y] of MEADOW_PLOT_TILES){if(!state.plots[key(x,y)])enqueue(x,y,10,()=>drawPlotGround(x,y,false))}
+    enqueueTree(3.1,11.2,7);
+    enqueueTree(9.9,11.5,8);
+    for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)})}
     enqueue(5,6,20,()=>flower(5,6,0,.9));
     enqueue(5.8,6.8,21,()=>flower(5.8,6.8,1,.85));
     enqueue(10.5,8.9,22,()=>flower(10.5,8.9,2,.9));
     for(const item of state.decorations)enqueue(item.x,item.y,30,()=>drawDecoration(item));
     const catAnchor=catGroundDepthAnchor(state.cat);enqueue(catAnchor.x,catAnchor.y,40,cat);
-    queue.sort((a,b)=>a.depth-b.depth||a.secondary-b.secondary||a.order-b.order);
-    for(const item of queue)item.render();
+    sortWorldRenderQueue(queue);
+    for(const item of queue){
+      if(item.renderShadow)item.renderShadow();
+      item.render();
+    }
     if(state.decorationPreview){
       const preview=state.decorationPreview,p=worldToScreen(preview.x,preview.y),z=state.camera.zoom;
       diamond(p.x,p.y,TILE_W*.82*z,TILE_H*.82*z,preview.valid?"rgba(91,157,91,.32)":"rgba(190,82,72,.34)",preview.valid?"#4f965b":"#b85c52");

@@ -13,32 +13,59 @@ function extract(name, nextName) {
   return source.slice(start, end).trim();
 }
 
-const worldDepth = vm.runInNewContext(`(${extract("worldDepth", "sortWorldRenderQueue")})`);
-const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueue", "catGroundDepthAnchor")})`);
+const worldDepth = vm.runInNewContext(`(${extract("worldDepth", "createWorldRenderItem")})`);
+const renderLayer = { WORLD: 10, FOREGROUND: 20, UI: 30 };
+assert.ok(source.includes("const RENDER_LAYER=Object.freeze({WORLD:10,FOREGROUND:20,UI:30});"), "Renderer layer contract must be explicit.");
+const createWorldRenderItem = vm.runInNewContext(`(${extract("createWorldRenderItem", "sortWorldRenderQueue")})`, { worldDepth, RENDER_LAYER: renderLayer });
+const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueue", "catGroundDepthAnchor")})`, { RENDER_LAYER: renderLayer });
 assert.ok(Math.abs(worldDepth(8.1, 5.3) - 13.4) < 1e-9, "Depth must use the ground-contact world cell x+y.");
 assert.equal(worldDepth(3, 7), worldDepth(5, 5), "Cells on the same isometric depth diagonal must share depth.");
-
-const catAnchorStart = source.indexOf("  function catGroundDepthAnchor(");
-const catAnchorEnd = source.indexOf("  function tile(", catAnchorStart);
-assert.notEqual(catAnchorStart, -1, "Missing cat ground-contact depth anchor.");
-assert.notEqual(catAnchorEnd, -1, "Missing end of cat ground-contact depth anchor.");
-const catGroundDepthAnchor = vm.runInNewContext(`(${source.slice(catAnchorStart, catAnchorEnd).trim()})`, { TILE_H: 38 });
+const catGroundDepthAnchor = vm.runInNewContext(`(${extract("catGroundDepthAnchor", "tile")})`, { TILE_H: 38 });
 const catAnchor = catGroundDepthAnchor({ x: 7, y: 8 });
 assert.equal(catAnchor.x, 7, "Cat depth anchor must preserve its horizontal ground position.");
-assert.ok(Math.abs(catAnchor.y - (8 + 4 / 19)) < 1e-9,
-  "Cat depth anchor must include the visible shadow's ground-contact offset.");
-assert.ok(worldDepth(catAnchor.x, catAnchor.y) > worldDepth(7, 8),
-  "The cat's visible ground contact must sort after the soil diamond at the same logical cell.");
-assert.ok(worldDepth(catAnchor.x, catAnchor.y) < worldDepth(7, 9),
-  "The cat must still sort before a plant one full isometric depth row farther forward.");
+assert.ok(Math.abs(catAnchor.y - (8 + 4 / 19)) < 1e-9, "Cat depth anchor must include its visible ground-contact offset.");
 
+const renderA = createWorldRenderItem(3, 7, 2, () => {}, 0);
+assert.equal(renderA.anchor.x, 3, "The render item must retain its logical ground X anchor.");
+assert.equal(renderA.anchor.y, 7, "The render item must retain its logical ground Y anchor.");
+assert.equal(renderA.depth, 10, "The depth key must come from the logical ground anchor.");
+assert.equal(renderA.secondary, -4, "The tie-break must use projected horizontal position.");
+const splitRear = createWorldRenderItem(5, 5, 1, () => {}, 0, { depthOffset: -0.45 });
+const splitFront = createWorldRenderItem(5, 5, 1, () => {}, 1, { depthOffset: 0.45 });
+const betweenParts = createWorldRenderItem(5, 5, 2, () => {}, 2);
+assert.ok(splitRear.depth < betweenParts.depth, "Rear pass must render before an entity on the object's ground-depth band.");
+assert.ok(splitFront.depth > betweenParts.depth, "Front pass must render after an entity on the object's ground-depth band.");
+assert.deepEqual([splitRear.anchor.x, splitRear.anchor.y], [splitFront.anchor.x, splitFront.anchor.y], "Split parts must preserve the same logical ground anchor.");
+assert.ok(source.includes("function enqueueSplitTree"), "Trees must use split rear/front rendering.");
+assert.ok(source.includes("function enqueueSplitHouse"), "The cottage must use split rear/front rendering.");
+
+const soilPass = source.indexOf("// Soil beds are ground surfaces");
+const worldQueue = source.indexOf("const queue=[],enqueue=");
+assert.ok(soilPass !== -1 && soilPass < worldQueue, "Planting beds must render in the ground/background pass before depth-sorted entities.");
+const plotRenderStart = source.indexOf("for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;");
+assert.ok(plotRenderStart > worldQueue, "Only planted flowers should enter the depth-sorted entity queue.");
+const plotRenderEnd = source.indexOf("\\n", plotRenderStart);
+const plotRenderBlock = source.slice(plotRenderStart, plotRenderEnd === -1 ? source.length : plotRenderEnd);
+assert.ok(!plotRenderBlock.includes("drawPlotGround"), "Soil beds must not be drawn as depth-sorted entities that can cover the cat.");
+assert.ok(source.includes("if(!state.plots[key(x,y)])drawPlotGround(x,y,false)"), "Unlocked meadow beds must use the same background ground pass.");
+
+assert.equal(renderA.layer, renderLayer.WORLD, "The default render layer must be world.");
+assert.throws(() => createWorldRenderItem(NaN, 2, 0, () => {}), /finite world coordinates/);
+assert.throws(() => createWorldRenderItem(1, 2, 0, null), /draw callback/);
+const layered = [
+  createWorldRenderItem(4, 6, 0, () => {}, 0, { layer: renderLayer.FOREGROUND }),
+  createWorldRenderItem(4, 6, 0, () => {}, 1, { layer: renderLayer.WORLD })
+];
+assert.deepEqual(sortWorldRenderQueue(layered).map(item => item.layer), [renderLayer.WORLD, renderLayer.FOREGROUND]);
+const shadowItem = createWorldRenderItem(2, 3, 0, () => {}, 0, { renderShadow: () => {} });
+assert.equal(typeof shadowItem.renderShadow, "function");
 
 const queue = [
-  { id: "cat", depth: 14, secondary: 7, order: 40 },
-  { id: "right", depth: 10, secondary: 6, order: 9 },
-  { id: "left", depth: 10, secondary: 5, order: 9 },
-  { id: "same-cell-late", depth: 10, secondary: 5, order: 30 },
-  { id: "same-cell-early", depth: 10, secondary: 5, order: 10 }
+  { id: "cat", depth: 14, secondary: 0, order: 40 },
+  { id: "right", depth: 10, secondary: 1, order: 9 },
+  { id: "left", depth: 10, secondary: -1, order: 9 },
+  { id: "same-cell-late", depth: 10, secondary: -1, order: 30 },
+  { id: "same-cell-early", depth: 10, secondary: -1, order: 10 }
 ];
 const sorted = sortWorldRenderQueue(queue);
 assert.deepEqual(sorted.map(item => item.id), [
@@ -87,4 +114,4 @@ const tiedHit = nearestTile(midpoint.x, midpoint.y);
 assert.equal(tiedHit?.x, 6, "An exact overlap tie must resolve to the first tile in map scan order (X).");
 assert.equal(tiedHit?.y, 10, "An exact overlap tie must resolve to the first tile in map scan order (Y).");
 
-console.log("Isometric depth ordering, ground anchors, resized camera transforms and tile hit-testing passed.");
+console.log("2.5D render contract, depth/layer ordering, ground anchors, resized camera transforms and tile hit-testing passed.");
