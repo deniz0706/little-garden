@@ -64,7 +64,7 @@ jobs:
             mkdir -p "$preview"
             cp -a "$source_dir/." "$preview/"
             if [ -f "$preview/sw.js" ]; then
-              sed -i "s/little-garden-v[0-9]*/little-garden-preview-pr-$number-v1/" "$preview/sw.js"
+              sed -i "s/little-garden-v[0-9]*/little-garden-preview-pr-$number-$sha/" "$preview/sw.js"
             fi
             rm -rf "$source_dir"
             echo "Prepared PR #$number preview"
