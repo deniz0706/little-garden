@@ -4,7 +4,7 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const start = source.indexOf("  function getAmbientMoment(");
-const end = source.indexOf("\n  function drawAmbientMoment(", start);
+const end = source.indexOf("\n  function getAmbientCatVisitorTarget(", start);
 assert.notEqual(start, -1, "Hava ve saat olay seçicisi bulunamadı.");
 assert.notEqual(end, -1, "Hava ve saat olay seçicisinin sonu bulunamadı.");
 const getAmbientMoment = vm.runInNewContext("(" + source.slice(start, end).trim() + ")");

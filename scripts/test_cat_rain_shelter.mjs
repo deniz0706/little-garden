@@ -15,7 +15,7 @@ function createMoveCat(weather){
   const fixedMath=Object.create(Math);fixedMath.random=()=>0;
   class TestDate extends Date {static now(){return 1000}}
   const recordWorldDiscovery=(id)=>{if(state.worldDiscoveries.includes(id))return false;state.worldDiscoveries.push(id);return true};
-  const moveCat=vm.runInNewContext("("+source.slice(start,end).trim()+")",{state,recordWorldDiscovery,MAP_W:18,MAP_H:18,Math:fixedMath,Date:TestDate,hasButterflyVisitor,butterflyPosition,isCatWalkableAt:()=>true});
+  const moveCat=vm.runInNewContext("("+source.slice(start,end).trim()+")",{state,recordWorldDiscovery,catVisitorReaction:null,catVisitorTarget:null,getAmbientMoment:()=>null,getAmbientCatVisitorTarget:()=>null,MAP_W:18,MAP_H:18,Math:fixedMath,Date:TestDate,hasButterflyVisitor,butterflyPosition,isCatWalkableAt:()=>true});
   return {state,moveCat};
 }
 
