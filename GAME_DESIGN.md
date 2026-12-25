@@ -34,7 +34,7 @@ Little Garden is a quiet, personal, cozy garden game gifted to the user's girlfr
 - North: a gate/edge hinting at a future meadow area.
 - Around the garden: trees, shrubs, grass, small stones and natural transitions.
 
-Camera: fixed 2D isometric angle, pan and zoom; no rotation in current gift scope. Logical ground tile target is 64x32 (2:1 diamond), with art rendered at higher resolution. Exact camera scale and tile dimensions are implementation values to tune after asset integration.
+Camera: fixed isometric angle, pan and zoom; no camera rotation in current gift scope. The approved presentation is whole-world 2.5D / pseudo-3D built with 2D layers, geometry, shading, directional views and depth-aware occlusion. Logical ground tile target is 64x32 (2:1 diamond), with art rendered at higher resolution. The scene remains logically 2D for world coordinates, occupancy, planting, pathfinding, hit testing and persistence. Exact camera scale and tile dimensions are implementation values to tune against the shared 2.5D contract in Issue #187.
 
 The existing garden gate opens after six unique flower discoveries and reveals a small meadow corner with three additional planting beds. This is a lightweight extension of the single Home Garden, not a separate large region; it is earned through collection, never bought with Yaprak.
 
@@ -59,7 +59,7 @@ Plot lifecycle:
 - The player should be able to tell whether watering support has already been applied.
 - Plants never die, rot, disappear or lose progress because the player was absent.
 
-The exact cell map and tool affordances are implementation details tracked in #145 and #146. Terrain tile art/autotiling is deferred to the final visual phase.
+The exact cell map and tool affordances are implementation details tracked in #145 and #146. Terrain tile art/autotiling remains deferred to the final visual phase. The 2.5D depth/anchor/occlusion architecture is a separate technical foundation and is tracked in #187.
 
 ## 5. Seasons, clock and weather
 
