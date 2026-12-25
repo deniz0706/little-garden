@@ -14,9 +14,24 @@ function extract(name, nextName) {
 }
 
 const worldDepth = vm.runInNewContext(`(${extract("worldDepth", "sortWorldRenderQueue")})`);
-const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueue", "tile")})`);
+const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueue", "catGroundDepthAnchor")})`);
 assert.ok(Math.abs(worldDepth(8.1, 5.3) - 13.4) < 1e-9, "Depth must use the ground-contact world cell x+y.");
 assert.equal(worldDepth(3, 7), worldDepth(5, 5), "Cells on the same isometric depth diagonal must share depth.");
+
+const catAnchorStart = source.indexOf("  function catGroundDepthAnchor(");
+const catAnchorEnd = source.indexOf("  function tile(", catAnchorStart);
+assert.notEqual(catAnchorStart, -1, "Missing cat ground-contact depth anchor.");
+assert.notEqual(catAnchorEnd, -1, "Missing end of cat ground-contact depth anchor.");
+const catGroundDepthAnchor = vm.runInNewContext(`(${source.slice(catAnchorStart, catAnchorEnd).trim()})`, { TILE_H: 38 });
+const catAnchor = catGroundDepthAnchor({ x: 7, y: 8 });
+assert.equal(catAnchor.x, 7, "Cat depth anchor must preserve its horizontal ground position.");
+assert.ok(Math.abs(catAnchor.y - (8 + 4 / 19)) < 1e-9,
+  "Cat depth anchor must include the visible shadow's ground-contact offset.");
+assert.ok(worldDepth(catAnchor.x, catAnchor.y) > worldDepth(7, 8),
+  "The cat's visible ground contact must sort after the soil diamond at the same logical cell.");
+assert.ok(worldDepth(catAnchor.x, catAnchor.y) < worldDepth(7, 9),
+  "The cat must still sort before a plant one full isometric depth row farther forward.");
+
 
 const queue = [
   { id: "cat", depth: 14, secondary: 7, order: 40 },
