@@ -327,6 +327,12 @@ A merged PR is not proof that the feature works on a real device. Keep implement
 - [Art Bible](docs/ART_BIBLE.md): visual rules and asset acceptance.
 
 
+## 10.5 Gemini research report and 36 proposal decisions
+
+The complete 32-page research report has been reviewed and reconciled against the current design direction. The full analysis, all 36 proposal decisions (Ö1–Ö36), report limitations, current issue/PR mapping, gameplay-loop model and staged priorities are recorded in [GEMINI_RESEARCH_REVIEW.md](GEMINI_RESEARCH_REVIEW.md).
+
+Important: the report inspected an older `main` snapshot and could not access several design/code files. Its old implementation and PR/issue statuses are historical evidence only. The review does not reopen completed work, duplicate existing issues, claim unverified features, or authorize implementation by itself. The five decision labels and implementation guardrails in that review are authoritative for handling these research suggestions.
+
 ## 11. Gameplay redesign workstream (approved direction, proposals not yet implemented)
 
 This workstream supersedes the old assumption that completing the existing plant/water/harvest loop alone is sufficient gameplay acceptance. It does not invalidate completed engineering work or authorize immediate code changes.
