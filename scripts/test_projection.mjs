@@ -11,9 +11,12 @@ function extract(startMarker, endMarker) {
   return source.slice(start, end).trim();
 }
 
-const isoMatch = source.match(/const iso=(\\([^;]+?\\));/);
-assert.ok(isoMatch, "İzometrik koordinat fonksiyonu bulunamadı.");
-const iso = vm.runInNewContext(isoMatch[1], { TILE_W: 76, TILE_H: 38 });
+const isoStart = source.indexOf("const iso=");
+assert.notEqual(isoStart, -1, "İzometrik koordinat fonksiyonu bulunamadı.");
+const isoEnd = source.indexOf(");", isoStart);
+assert.notEqual(isoEnd, -1, "İzometrik koordinat fonksiyonu sonu bulunamadı.");
+const isoExpression = source.slice(isoStart + "const iso=".length, isoEnd + 1);
+const iso = vm.runInNewContext(`(${isoExpression})`, { TILE_W: 76, TILE_H: 38 });
 
 const context = {
   iso,
