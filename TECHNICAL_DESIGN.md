@@ -249,3 +249,11 @@ A green CI run validates only the automated checks it actually runs. It does not
 - Render owner-entered text as text, never executable HTML.
 - Final handoff verifies clean install, update install, offline cold launch, local letter setup and progress continuity on the target device.
 - Do not claim device acceptance from automated browser tests alone.
+
+
+## 14. 2.5D split-object occlusion (Phase 2 foundation)
+- The shared render-item contract supports a small visual depth offset while preserving the exact logical ground anchor. This is rendering-only and must never be written to game state or used by hit testing.
+- Tall procedural objects that need to straddle a moving entity are submitted as multiple render parts. Each part keeps the same ground anchor but receives a deterministic depth offset.
+- The current prototype splits the cottage and trees into rear and front passes. The rear pass can render behind the cat while the front pass can render over it when the cat occupies the same ground-depth band.
+- Split callbacks affect drawing only. Occupancy, collision, planting, pathfinding, interaction bounds and persistence continue to use original world coordinates.
+- Tests prove rear/entity/front ordering and unchanged logical anchors. This remains technical procedural geometry, not final art.
