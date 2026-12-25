@@ -41,6 +41,7 @@ jobs:
       - name: Main ve PR sürümlerini derle
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
           python main-source/scripts/build_pwa_icons.py
@@ -55,7 +56,8 @@ jobs:
           cp -a preview-source/. "$preview/"
 
           # Preview service worker must not share a cache namespace with production.
-          sed -i "s/little-garden-v[0-9]*/little-garden-preview-pr-${PR_NUMBER}-v1/" "$preview/sw.js"
+          # Bump the preview cache namespace for every source commit so browsers cannot keep stale app.js.
+          sed -i "s/little-garden-v[0-9]*/little-garden-preview-pr-${PR_NUMBER}-${PR_SHA}/" "$preview/sw.js"
       - name: PR önizlemesini Pages'e hazırla
         uses: actions/configure-pages@v5
       - name: Site ve PR önizlemesini paketle
