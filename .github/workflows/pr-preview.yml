@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  pull-requests: read
 
 concurrency:
   group: pages
@@ -27,47 +28,60 @@ jobs:
         with:
           ref: main
           path: main-source
-      - name: PR sürümünü indir
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          path: preview-source
       - name: Python ortamını hazırla
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Görsel üretim araçlarını kur
         run: python -m pip install --disable-pip-version-check cairosvg
-      - name: Main ve PR sürümlerini derle
+      - name: Main ve açık PR sürümlerini derle
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python main-source/scripts/build_pwa_icons.py
-          python preview-source/scripts/build_pwa_icons.py
 
           mkdir -p public
-          rm -f main-source/Little_Garden_WebP_Import_Bundle_v3.zip main-source/cat_sprite_sheet-*.zip preview-source/Little_Garden_WebP_Import_Bundle_v3.zip preview-source/cat_sprite_sheet-*.zip
+          rm -f main-source/Little_Garden_WebP_Import_Bundle_v3.zip main-source/cat_sprite_sheet-*.zip
           cp -a main-source/. public/
 
-          preview="public/previews/pr-${PR_NUMBER}"
-          mkdir -p "$preview"
-          cp -a preview-source/. "$preview/"
+          # GitHub Pages has one site-wide deployment. Include every open PR
+          # preview in each deployment so publishing a new PR cannot erase old links.
+          gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.head.repo.full_name == "deniz0706/little-garden") | "\(.number) \(.head.sha)"' |
+          while read -r number sha; do
+            [ -n "$number" ] || continue
+            source_dir="$(mktemp -d)"
+            git -C main-source fetch --quiet --depth=1 origin "$sha"
+            git -C main-source archive FETCH_HEAD | tar -x -C "$source_dir"
 
-          # Preview service worker must not share a cache namespace with production.
-          sed -i "s/little-garden-v[0-9]*/little-garden-preview-pr-${PR_NUMBER}-v1/" "$preview/sw.js"
+            if [ -f "$source_dir/scripts/build_pwa_icons.py" ]; then
+              python "$source_dir/scripts/build_pwa_icons.py"
+            fi
+
+            rm -f "$source_dir/Little_Garden_WebP_Import_Bundle_v3.zip" "$source_dir"/cat_sprite_sheet-*.zip
+            preview="public/previews/pr-$number"
+            mkdir -p "$preview"
+            cp -a "$source_dir/." "$preview/"
+            if [ -f "$preview/sw.js" ]; then
+              sed -i "s/little-garden-v[0-9]*/little-garden-preview-pr-$number-$sha/" "$preview/sw.js"
+            fi
+            rm -rf "$source_dir"
+            echo "Prepared PR #$number preview"
+          done
       - name: PR önizlemesini Pages'e hazırla
         uses: actions/configure-pages@v5
-      - name: Site ve PR önizlemesini paketle
+      - name: Site ve tüm PR önizlemelerini paketle
         uses: actions/upload-pages-artifact@v3
         with:
           path: public
-          name: github-pages-preview-preview-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Önizlemeyi yayınla
+          name: github-pages-preview-all-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Önizlemeleri yayınla
         id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: github-pages-preview-preview-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Test bağlantısını göster
+          artifact_name: github-pages-preview-all-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Test bağlantılarını göster
         run: |
-          echo "PR preview: ${{ steps.deployment.outputs.page_url }}previews/pr-${{ github.event.pull_request.number }}/"
+          echo "Triggered PR preview: ${{ steps.deployment.outputs.page_url }}previews/pr-${{ github.event.pull_request.number }}/"
+          echo "All open same-repository PR previews were included in this deployment."
