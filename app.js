@@ -15,7 +15,8 @@
   let catVisitorReaction=null,catVisitorTarget=null;
   const key=(x,y)=>x+","+y;
   const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
-  function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+  let canvasPixelRatio=1;
+  function resize(){const r=canvas.getBoundingClientRect();canvasPixelRatio=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*canvasPixelRatio);canvas.height=Math.round(r.height*canvasPixelRatio);ctx.setTransform(canvasPixelRatio,0,0,canvasPixelRatio,0,0);draw()}
   function roundRect(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
   function diamond(x,y,w,h,fill,stroke){ctx.beginPath();ctx.moveTo(x,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x,y+h/2);ctx.lineTo(x-w/2,y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
   function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
@@ -60,12 +61,25 @@
   function cat(){drawProceduralCat()}
 
   function drawDecoration(item){
-    const p=worldToScreen(item.x,item.y),z=state.camera.zoom;ellipse(p.x,p.y+5*z,15*z,5*z,"#637b5a44");ctx.font=(24*z)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(DECORATIONS[item.type].icon,p.x,p.y-9*z)
+    const p=worldToScreen(item.x,item.y),z=state.camera.zoom,definition=DECORATIONS[item.type];
+    ctx.save();
+    try{
+      ctx.globalAlpha=1;
+      ctx.globalCompositeOperation="source-over";
+      ellipse(p.x,p.y+5*z,15*z,5*z,"#637b5a44");
+      ctx.font=(24*z)+"px serif";
+      ctx.textAlign="center";
+      ctx.textBaseline="middle";
+      ctx.fillStyle="#52644e";
+      ctx.fillText(definition.icon,p.x,p.y-9*z);
+    }finally{
+      ctx.restore();
+    }
   }
   function drawPlotGround(x,y,planted){
     const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,planted?"#8ca879":"#987d60");
   }
-  function draw(){if(!ctx||!canvas.width)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#dce9d7");bg.addColorStop(1,"#cbdcc3");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  function draw(){if(!ctx||!canvas.width)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvasPixelRatio,0,0,canvasPixelRatio,0,0);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#dce9d7");bg.addColorStop(1,"#cbdcc3");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
     for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const edge=Math.min(x,y,MAP_W-1-x,MAP_H-1-y);tile(x,y,edge===0?"#a8bd91":((x*7+y*11)%9===0?"#a9c294":"#b6cba0"))}
     for(let i=0;i<MAP_W;i++){const p=worldToScreen(i,0);if(i%2===0)ellipse(p.x,p.y-15*state.camera.zoom,4*state.camera.zoom,3*state.camera.zoom,"#829d73")}
     pond(3.5,7.3);
@@ -617,7 +631,7 @@
     $("weather-label").textContent=state.weather==="sunny"?"Güneşli":state.weather==="cloudy"?"Bulutlu":state.weather==="rainy"?"Yağmurlu":"Sisli";
     $("weather-icon").textContent=state.weather==="sunny"?"☀":state.weather==="cloudy"?"☁":state.weather==="rainy"?"☂":"☁";
   }
-  function moveCat(){const c=state.cat,now=Date.now(),hour=new Date().getHours();if(catVisitorReaction&&now>=catVisitorReaction.until)catVisitorReaction=null;if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.mood==="sleep"&&c.moodUntil&&now>=c.moodUntil){c.mood="stretch";c.moodUntil=now+1600;c.moving=false;return}if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"||c.mood==="drink"||c.mood==="stretch"||c.mood==="meow"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(c.mood==="leap"&&c.heartUntil>now){c.moving=false;c.phase+=.03;return}if(!c.moving&&now>=c.nextMoodAt){const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return}if(!c.targetX||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
+  function moveCat(){const c=state.cat,now=Date.now(),hour=new Date().getHours();if(catVisitorReaction&&now>=catVisitorReaction.until)catVisitorReaction=null;if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.mood==="sleep"&&c.moodUntil&&now>=c.moodUntil){c.mood="stretch";c.moodUntil=now+1600;c.moving=false;return}if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"||c.mood==="drink"||c.mood==="stretch"||c.mood==="meow"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(c.mood==="leap"&&c.heartUntil>now){c.moving=false;c.phase+=.03;return}if(!c.moving&&now>=c.nextMoodAt){const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return}if(!Number.isFinite(c.targetX)||!Number.isFinite(c.targetY)||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
       if(c.moving){
         if(catVisitorTarget&&Math.hypot(c.x-catVisitorTarget.x,c.y-catVisitorTarget.y)<.2){
           catVisitorReaction={x:catVisitorTarget.visitorX,y:catVisitorTarget.visitorY,until:now+2800};catVisitorTarget=null;
