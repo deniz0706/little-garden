@@ -31,6 +31,7 @@
   }
   // All render depths use the ground-contact cell, never the top of a tall prop.
   function worldDepth(x,y){return x+y}
+  function catGroundDepthAnchor(cat){return{x:cat.x,y:cat.y+4/(TILE_H/2)}}
   function sortWorldRenderQueue(queue){
     return queue.sort((a,b)=>a.depth-b.depth||a.secondary-b.secondary||a.order-b.order);
   }
@@ -91,7 +92,7 @@
     enqueue(5.8,6.8,21,()=>flower(5.8,6.8,1,.85));
     enqueue(10.5,8.9,22,()=>flower(10.5,8.9,2,.9));
     for(const item of state.decorations)enqueue(item.x,item.y,30,()=>drawDecoration(item));
-    enqueue(state.cat.x,state.cat.y,40,cat);
+    const catAnchor=catGroundDepthAnchor(state.cat);enqueue(catAnchor.x,catAnchor.y,40,cat);
     queue.sort((a,b)=>a.depth-b.depth||a.secondary-b.secondary||a.order-b.order);
     for(const item of queue)item.render();
     if(state.decorationPreview){
