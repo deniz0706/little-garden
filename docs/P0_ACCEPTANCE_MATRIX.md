@@ -94,15 +94,15 @@ These runs collectively establish the automated code baseline and the security/c
 
 - [x] Static current-main map/occupancy/cat/pond/weather/persistence audit recorded in `DESIGN_TO_CODE_AUDIT.md`.
 - [x] Current implementation PR states reconciled: #158, #160, #164, #191, #192, #194, #195, #198, #200, #201 and #203 are merged.
-- [x] Full 54-step validation passed on documentation-only PR #204, based on current `main`: [run #51819686057](https://github.com/deniz0706/little-garden/actions/runs/51819686057).
-- [x] Current production Pages deployment succeeded: [run #51817228234](https://github.com/deniz0706/little-garden/actions/runs/51817228234).
+- [x] Full 54-step validation passed on documentation-only PR #204, based on current `main`: [run #51819941758](https://github.com/deniz0706/little-garden/actions/runs/51819941758).
+- [x] Current production Pages deployment succeeded: [run #51820267917](https://github.com/deniz0706/little-garden/actions/runs/51820267917).
 
 **Still open:** physical phone/tablet screenshots at normal and zoomed camera positions; 12+3 bed composition, pond shoreline, access and touch-target review; current-build installed-device gameplay and camera observations. Browser/desktop validation is not a substitute. P0 issue closure remains blocked on its respective installed-device and owner-only evidence.
 
 
 ## Latest current-main-based documentation validation (25 Dec 2026)
 
-- [x] PR #204 exact head passed all 54 Little Garden Validation workflow steps: [run #51819686057](https://github.com/deniz0706/little-garden/actions/runs/51819686057).
+- [x] PR #204 exact head passed all 54 Little Garden Validation workflow steps: [run #51819941758](https://github.com/deniz0706/little-garden/actions/runs/51819941758).
 - [x] The PR branch is 10 commits ahead and 0 behind current `main`; its eight-file diff is documentation-only.
-- [x] The current production Pages deployment succeeded in [run #51817228234](https://github.com/deniz0706/little-garden/actions/runs/51817228234).
+- [x] The current production Pages deployment succeeded in [run #51820267917](https://github.com/deniz0706/little-garden/actions/runs/51820267917).
 - [ ] Physical phone/tablet checks remain open. In particular, the current installed build has not yet been re-accepted after the earlier rendering/interaction failures.
