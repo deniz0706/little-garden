@@ -130,6 +130,9 @@
     for(let i=0;i<MAP_W;i++){const p=worldToScreen(i,0);if(i%2===0)ellipse(p.x,p.y-15*state.camera.zoom,4*state.camera.zoom,3*state.camera.zoom,"#829d73")}
     pond(3.5,7.3);
     for(let x=5;x<10;x++)tile(x,9,"#c8b99a");
+    // Soil beds are ground surfaces, so they belong to the background pass and never occlude the cat or other entities.
+    for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);drawPlotGround(x,y,v.planted)}
+    if(isMeadowUnlocked())for(const [x,y] of MEADOW_PLOT_TILES){if(!state.plots[key(x,y)])drawPlotGround(x,y,false)}
     // World props share one stable isometric depth queue. The anchor is the
     // ground-contact point, not the visual center of a tall sprite.
     const queue=[],enqueue=(x,y,order,render,options)=>queue.push(createWorldRenderItem(x,y,order,render,queue.length,options));
@@ -148,8 +151,7 @@
     enqueue(7.2,9.7,6,()=>gardenArch(7.2,9.7));
     enqueueTree(3.1,11.2,7);
     enqueueTree(9.9,11.5,8);
-    for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{drawPlotGround(x,y,v.planted);if(v.planted){const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)}})}
-    if(isMeadowUnlocked())for(const [x,y] of MEADOW_PLOT_TILES){if(!state.plots[key(x,y)])enqueue(x,y,10,()=>drawPlotGround(x,y,false))}
+    for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)})}
     enqueue(5,6,20,()=>flower(5,6,0,.9));
     enqueue(5.8,6.8,21,()=>flower(5.8,6.8,1,.85));
     enqueue(10.5,8.9,22,()=>flower(10.5,8.9,2,.9));
