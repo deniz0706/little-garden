@@ -71,7 +71,8 @@
     ctx.save();
     try{
       ctx.translate(p.x,p.y);
-      ctx.rotate(catFacingAngle);
+      // Keep the torso and legs upright. Only the head turns toward the
+      // projected movement direction, so diagonal travel never rolls the cat.
       if(c.moving&&!sleep&&!sit){
         const stride=catWalkStride(c.phase)*z;
         ellipse(-7*z,1*z+stride,3.2*z,2.3*z,"#f7f0dc");
@@ -79,33 +80,34 @@
         ellipse(-7*z,4*z-stride,3.2*z,2.3*z,"#f7f0dc");
         ellipse(7*z,4*z+stride,3.2*z,2.3*z,"#f7f0dc");
       }
-      if(sleep){
-        ellipse(0,-5*z,17*z,9*z,"#f7f0dc");
-        ellipse(-10*z,-10*z,7*z,7*z,"#f7f0dc");
-      }else{
-        ellipse(0,-(sit?5:7)*z+bob*z,sit?14*z:13*z,sit?12*z:10*z,"#f7f0dc");
-        ellipse(-8*z,-16*z,7*z,8*z,"#f7f0dc");
-        ellipse(8*z,-16*z,7*z,8*z,"#f7f0dc");
-      }
-      ctx.fillStyle="#e9b3ad";
-      ctx.beginPath();ctx.moveTo(-12*z,-20*z);ctx.lineTo(-9*z,-30*z);ctx.lineTo(-4*z,-22*z);ctx.fill();
-      ctx.beginPath();ctx.moveTo(4*z,-22*z);ctx.lineTo(10*z,-30*z);ctx.lineTo(13*z,-19*z);ctx.fill();
-      if(sleep){
-        ctx.strokeStyle="#52644e";ctx.lineWidth=1.5*z;ctx.beginPath();
-        ctx.moveTo(-6*z,-15*z);ctx.quadraticCurveTo(-4*z,-12*z,-2*z,-15*z);
-        ctx.moveTo(2*z,-15*z);ctx.quadraticCurveTo(4*z,-12*z,6*z,-15*z);ctx.stroke();
-        ctx.font=(10*z)+"px serif";ctx.fillStyle="#fff";
-        ctx.fillText("z",17*z,-29*z);ctx.fillText("z",23*z,-37*z);
-      }else{
-        ellipse(-4*z,-17*z,1.2*z,1.8*z,"#52644e");
-        ellipse(4*z,-17*z,1.2*z,1.8*z,"#52644e");
-      }
-      ellipse(0,-12*z,2*z,1.4*z,"#d99b9b");
+      ellipse(0,-7*z+bob*z,13*z,10*z,"#f7f0dc");
       ctx.strokeStyle="#f7f0dc";ctx.lineWidth=4*z;ctx.beginPath();
       ctx.moveTo(10*z,-5*z);ctx.quadraticCurveTo((23+tail)*z,-20*z,(17+tail)*z,-27*z);ctx.stroke();
-      if(c.heartUntil>Date.now()){
-        ctx.font=(16*z)+"px serif";ctx.textAlign="center";
-        ctx.fillText("♥",15*z,-39*z);ctx.fillText("♥",-13*z,-34*z);
+      ctx.save();
+      try{
+        ctx.translate(0,-18*z);
+        ctx.rotate(catFacingAngle);
+        ellipse(0,0,sleep?11*z:10*z,sleep?8*z:9*z,"#f7f0dc");
+        ctx.fillStyle="#e9b3ad";
+        ctx.beginPath();ctx.moveTo(-8*z,-5*z);ctx.lineTo(-6*z,-15*z);ctx.lineTo(-2*z,-7*z);ctx.fill();
+        ctx.beginPath();ctx.moveTo(2*z,-7*z);ctx.lineTo(7*z,-15*z);ctx.lineTo(9*z,-5*z);ctx.fill();
+        if(sleep){
+          ctx.strokeStyle="#52644e";ctx.lineWidth=1.5*z;ctx.beginPath();
+          ctx.moveTo(-5*z,1*z);ctx.quadraticCurveTo(-3*z,4*z,-1*z,1*z);
+          ctx.moveTo(1*z,1*z);ctx.quadraticCurveTo(3*z,4*z,5*z,1*z);ctx.stroke();
+          ctx.font=(10*z)+"px serif";ctx.fillStyle="#fff";
+          ctx.fillText("z",14*z,-12*z);ctx.fillText("z",20*z,-20*z);
+        }else{
+          ellipse(-3.5*z,-1*z,1.2*z,1.8*z,"#52644e");
+          ellipse(3.5*z,-1*z,1.2*z,1.8*z,"#52644e");
+        }
+        ellipse(0,4*z,2*z,1.4*z,"#d99b9b");
+        if(c.heartUntil>Date.now()){
+          ctx.font=(16*z)+"px serif";ctx.textAlign="center";
+          ctx.fillText("♥",13*z,-21*z);ctx.fillText("♥",-13*z,-16*z);
+        }
+      }finally{
+        ctx.restore();
       }
     }finally{
       ctx.restore();
@@ -153,8 +155,13 @@
     enqueue(7.2,9.7,6,()=>gardenArch(7.2,9.7));
     enqueue(3.1,11.2,7,()=>tree(3.1,11.2));
     enqueue(9.9,11.5,8,()=>tree(9.9,11.5));
-    for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{drawPlotGround(x,y,v.planted);if(v.planted){const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)}})}
-    if(isMeadowUnlocked())for(const [x,y] of MEADOW_PLOT_TILES){if(!state.plots[key(x,y)])enqueue(x,y,10,()=>drawPlotGround(x,y,false))}
+    // Soil is part of the ground plane, never a tall prop that can cover the cat.
+    // Draw every plot diamond before depth-sorted world objects.
+    for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);drawPlotGround(x,y,v.planted)}
+    if(isMeadowUnlocked())for(const [x,y] of MEADOW_PLOT_TILES){if(!state.plots[key(x,y)])drawPlotGround(x,y,false)}
+    // Only the plant uses depth sorting: its stem/crown rises above the tile,
+    // so it can cover a cat on the far half and be covered by a cat on the near half.
+    for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)})}
     enqueue(5,6,20,()=>flower(5,6,0,.9));
     enqueue(5.8,6.8,21,()=>flower(5.8,6.8,1,.85));
     enqueue(10.5,8.9,22,()=>flower(10.5,8.9,2,.9));
