@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+assert.ok(source.includes('moveCat.navigation={route:[],targetX:null,targetY:null};'), "A manual target must discard any stale route before the cat moves.");
 const start = source.indexOf("  function moveCat(");
 const end = source.indexOf("\n  function sanitizeBackupCat", start);
 assert.notEqual(start, -1, "moveCat must exist.");
