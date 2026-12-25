@@ -6,7 +6,7 @@ const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 function extract(name, nextName) {
   const start = source.indexOf(`  function ${name}(`);
   assert.notEqual(start, -1, `Missing ${name} helper.`);
-  const end = source.indexOf(`\\n  function ${nextName}(`, start + 1);
+  const end = source.indexOf(`\n  function ${nextName}(`, start + 1);
   assert.notEqual(end, -1, `Could not find end of ${name} helper.`);
   return source.slice(start, end).trim();
 }
@@ -27,9 +27,9 @@ assert.equal(catWalkStride(0),0);
 assert.ok(Math.abs(catWalkStride(Math.PI/10)-3)<1e-9);
 assert.ok(Math.abs(catWalkStride(3*Math.PI/10)+3)<1e-9);
 const renderer=extract("drawProceduralCat","cat");
-assert.match(renderer,/ctx\\.translate\\(0,-18\\*z\\);\\s*ctx\\.rotate\\(catFacingAngle\\)/, "Only the head should rotate toward the movement direction.");
-assert.doesNotMatch(renderer,/ctx\\.translate\\(p\\.x,p\\.y\\);\\s*ctx\\.rotate\\(catFacingAngle\\)/, "The full cat body must never rotate.");
-assert.match(renderer,/c\\.moving&&!sleep&&!sit/);
-assert.match(renderer,/catWalkStride\\(c\\.phase\\)/);
-assert.match(renderer,/finally\\{\\s*ctx\\.restore\\(\\)/);
+assert.match(renderer,/ctx\.translate\(0,-18\*z\);\s*ctx\.rotate\(catFacingAngle\)/, "Only the head should rotate toward the movement direction.");
+assert.doesNotMatch(renderer,/ctx\.translate\(p\.x,p\.y\);\s*ctx\.rotate\(catFacingAngle\)/, "The full cat body must never rotate.");
+assert.match(renderer,/c\.moving&&!sleep&&!sit/);
+assert.match(renderer,/catWalkStride\(c\.phase\)/);
+assert.match(renderer,/finally\{\s*ctx\.restore\(\)/);
 console.log("Cat eight-direction facing and alternating walk-cycle tests passed.");
