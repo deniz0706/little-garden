@@ -52,6 +52,8 @@ jobs:
         run: node scripts/test_cat_discoveries.mjs
       - name: Kedi yatağı ve yün top etkileşimlerini test et
         run: node scripts/test_cat_companions.mjs
+      - name: Kedinin sekiz yönlü bakışını ve yürüyüş döngüsünü test et
+        run: node scripts/test_cat_directional_movement.mjs
       - name: Kelebek ziyaretini ve su kabı etkileşimini test et
         run: node scripts/test_cat_butterfly_bowl.mjs
       - name: Hava ve saate bağlı ambient anları test et

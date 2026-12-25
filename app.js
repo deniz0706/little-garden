@@ -12,6 +12,7 @@
   const RESERVED_DECOR_AREAS=[[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
   // Artwork is intentionally procedural in this gameplay-first phase.
   const state={camera:{x:0,y:0,zoom:1},tool:"select",plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0,heartUntil:0},lastTime:Date.now(),weather:"sunny",catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0,0],selectedDecor:0,decorations:[],worldDiscoveries:[],pendingDecorationMove:null,decorationPreview:null,plants:[],drag:null,toastTimer:0};
+  let catFacingAngle=0;
   const key=(x,y)=>x+","+y;
   const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
   function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
@@ -55,7 +56,59 @@
   function birdhouse(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,4,10,4,"#657e5a44");ctx.fillStyle="#9a795c";ctx.fillRect(-2,-28,4,30);ctx.fillStyle="#c58e70";ctx.fillRect(-10,-30,20,17);ctx.fillStyle="#8e6257";ctx.beginPath();ctx.moveTo(-13,-30);ctx.lineTo(0,-42);ctx.lineTo(13,-30);ctx.closePath();ctx.fill();ellipse(0,-23,3,3,"#654f43");ctx.restore()}
   function drawProceduralMailbox(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+4*z,13*z,5*z,"#667c5b55");ctx.fillStyle="#7f6652";ctx.fillRect(p.x-2*z,p.y-18*z,4*z,20*z);roundRect(p.x-10*z,p.y-30*z,20*z,14*z,3*z,"#b77e6d");ctx.fillStyle="#e7c9a9";ctx.fillRect(p.x-7*z,p.y-25*z,14*z,2*z);ctx.fillStyle="#f0dfc5";ctx.fillRect(p.x+4*z,p.y-34*z,2*z,9*z);ctx.fillStyle="#d8a56e";ctx.beginPath();ctx.moveTo(p.x+5*z,p.y-34*z);ctx.lineTo(p.x+12*z,p.y-30*z);ctx.lineTo(p.x+5*z,p.y-27*z);ctx.fill()}
   function mailbox(x,y){drawProceduralMailbox(x,y)}
-  function drawProceduralCat(){const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom,sleep=c.mood==="sleep",drinking=c.mood==="drink",sit=c.mood==="sit"||drinking,bob=sleep?0:(sit?Math.sin(c.phase)*.25:Math.sin(c.phase*2)*.7),tail=Math.sin(c.phase*1.6)*5;ellipse(p.x,p.y+4*z,15*z,6*z,"#637b5a55");if(sleep){ellipse(p.x,p.y-5*z,17*z,9*z,"#f7f0dc");ellipse(p.x-10*z,p.y-10*z,7*z,7*z,"#f7f0dc")}else{ellipse(p.x,p.y-(sit?5:7)*z+bob*z,sit?14*z:13*z,sit?12*z:10*z,"#f7f0dc");ellipse(p.x-8*z,p.y-16*z,7*z,8*z,"#f7f0dc");ellipse(p.x+8*z,p.y-16*z,7*z,8*z,"#f7f0dc")}ctx.fillStyle="#e9b3ad";ctx.beginPath();ctx.moveTo(p.x-12*z,p.y-20*z);ctx.lineTo(p.x-9*z,p.y-30*z);ctx.lineTo(p.x-4*z,p.y-22*z);ctx.fill();ctx.beginPath();ctx.moveTo(p.x+4*z,p.y-22*z);ctx.lineTo(p.x+10*z,p.y-30*z);ctx.lineTo(p.x+13*z,p.y-19*z);ctx.fill();if(sleep){ctx.strokeStyle="#52644e";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x-6*z,p.y-15*z);ctx.quadraticCurveTo(p.x-4*z,p.y-12*z,p.x-2*z,p.y-15*z);ctx.moveTo(p.x+2*z,p.y-15*z);ctx.quadraticCurveTo(p.x+4*z,p.y-12*z,p.x+6*z,p.y-15*z);ctx.stroke();ctx.font=(10*z)+"px serif";ctx.fillStyle="#fff";ctx.fillText("z",p.x+17*z,p.y-29*z);ctx.fillText("z",p.x+23*z,p.y-37*z)}else{ellipse(p.x-4*z,p.y-17*z,1.2*z,1.8*z,"#52644e");ellipse(p.x+4*z,p.y-17*z,1.2*z,1.8*z,"#52644e")}ellipse(p.x,p.y-12*z,2*z,1.4*z,"#d99b9b");ctx.strokeStyle="#f7f0dc";ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(p.x+10*z,p.y-5*z);ctx.quadraticCurveTo(p.x+(23+tail)*z,p.y-20*z,p.x+(17+tail)*z,p.y-27*z);ctx.stroke();if(c.heartUntil>Date.now()){ctx.font=(16*z)+"px serif";ctx.textAlign="center";ctx.fillText("♥",p.x+15*z,p.y-39*z);ctx.fillText("♥",p.x-13*z,p.y-34*z)}}
+  function catScreenFacingAngle(dx,dy){
+    const screenX=(dx-dy)*TILE_W/2,screenY=(dx+dy)*TILE_H/2;
+    return Math.hypot(screenX,screenY)<1e-9?0:Math.atan2(screenY,screenX)+Math.PI/2;
+  }
+  function catWalkStride(phase){return Math.sin(phase*5)*3}
+  function drawProceduralCat(){
+    const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom;
+    const sleep=c.mood==="sleep",drinking=c.mood==="drink",sit=c.mood==="sit"||drinking;
+    const bob=sleep?0:(sit?Math.sin(c.phase)*.25:Math.sin(c.phase*2)*.7),tail=Math.sin(c.phase*1.6)*5;
+    ellipse(p.x,p.y+4*z,15*z,6*z,"#637b5a55");
+    ctx.save();
+    try{
+      ctx.translate(p.x,p.y);
+      ctx.rotate(catFacingAngle);
+      if(c.moving&&!sleep&&!sit){
+        const stride=catWalkStride(c.phase)*z;
+        ellipse(-7*z,1*z+stride,3.2*z,2.3*z,"#f7f0dc");
+        ellipse(7*z,1*z-stride,3.2*z,2.3*z,"#f7f0dc");
+        ellipse(-7*z,4*z-stride,3.2*z,2.3*z,"#f7f0dc");
+        ellipse(7*z,4*z+stride,3.2*z,2.3*z,"#f7f0dc");
+      }
+      if(sleep){
+        ellipse(0,-5*z,17*z,9*z,"#f7f0dc");
+        ellipse(-10*z,-10*z,7*z,7*z,"#f7f0dc");
+      }else{
+        ellipse(0,-(sit?5:7)*z+bob*z,sit?14*z:13*z,sit?12*z:10*z,"#f7f0dc");
+        ellipse(-8*z,-16*z,7*z,8*z,"#f7f0dc");
+        ellipse(8*z,-16*z,7*z,8*z,"#f7f0dc");
+      }
+      ctx.fillStyle="#e9b3ad";
+      ctx.beginPath();ctx.moveTo(-12*z,-20*z);ctx.lineTo(-9*z,-30*z);ctx.lineTo(-4*z,-22*z);ctx.fill();
+      ctx.beginPath();ctx.moveTo(4*z,-22*z);ctx.lineTo(10*z,-30*z);ctx.lineTo(13*z,-19*z);ctx.fill();
+      if(sleep){
+        ctx.strokeStyle="#52644e";ctx.lineWidth=1.5*z;ctx.beginPath();
+        ctx.moveTo(-6*z,-15*z);ctx.quadraticCurveTo(-4*z,-12*z,-2*z,-15*z);
+        ctx.moveTo(2*z,-15*z);ctx.quadraticCurveTo(4*z,-12*z,6*z,-15*z);ctx.stroke();
+        ctx.font=(10*z)+"px serif";ctx.fillStyle="#fff";
+        ctx.fillText("z",17*z,-29*z);ctx.fillText("z",23*z,-37*z);
+      }else{
+        ellipse(-4*z,-17*z,1.2*z,1.8*z,"#52644e");
+        ellipse(4*z,-17*z,1.2*z,1.8*z,"#52644e");
+      }
+      ellipse(0,-12*z,2*z,1.4*z,"#d99b9b");
+      ctx.strokeStyle="#f7f0dc";ctx.lineWidth=4*z;ctx.beginPath();
+      ctx.moveTo(10*z,-5*z);ctx.quadraticCurveTo((23+tail)*z,-20*z,(17+tail)*z,-27*z);ctx.stroke();
+      if(c.heartUntil>Date.now()){
+        ctx.font=(16*z)+"px serif";ctx.textAlign="center";
+        ctx.fillText("♥",15*z,-39*z);ctx.fillText("♥",-13*z,-34*z);
+      }
+    }finally{
+      ctx.restore();
+    }
+  }
   function cat(){drawProceduralCat()}
 
   function drawDecoration(item){
@@ -662,6 +715,7 @@
     const waypoint=navigation.route[0]||{x:c.targetX,y:c.targetY};
     const dx=waypoint.x-c.x,dy=waypoint.y-c.y,dist=Math.hypot(dx,dy);
     if(dist>.08){
+      catFacingAngle=catScreenFacingAngle(dx,dy);
       const step=Math.min(dist,.018),nx=c.x+dx/dist*step,ny=c.y+dy/dist*step;
       const remainsInCurrentTile=Math.round(nx)===Math.round(c.x)&&Math.round(ny)===Math.round(c.y);
       if(isCatWalkableAt(nx,ny,c.targetX,c.targetY)||remainsInCurrentTile){c.x=nx;c.y=ny;c.moving=true}
