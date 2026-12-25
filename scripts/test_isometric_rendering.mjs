@@ -25,6 +25,15 @@ assert.equal(renderA.anchor.x, 3, "The render item must retain its logical groun
 assert.equal(renderA.anchor.y, 7, "The render item must retain its logical ground Y anchor.");
 assert.equal(renderA.depth, 10, "The depth key must come from the logical ground anchor.");
 assert.equal(renderA.secondary, -4, "The tie-break must use projected horizontal position.");
+const splitRear = createWorldRenderItem(5, 5, 1, () => {}, 0, { depthOffset: -0.45 });
+const splitFront = createWorldRenderItem(5, 5, 1, () => {}, 1, { depthOffset: 0.45 });
+const betweenParts = createWorldRenderItem(5, 5, 2, () => {}, 2);
+assert.ok(splitRear.depth < betweenParts.depth, "Rear pass must render before an entity on the object's ground-depth band.");
+assert.ok(splitFront.depth > betweenParts.depth, "Front pass must render after an entity on the object's ground-depth band.");
+assert.deepEqual([splitRear.anchor.x, splitRear.anchor.y], [splitFront.anchor.x, splitFront.anchor.y], "Split parts must preserve the same logical ground anchor.");
+assert.ok(source.includes("function enqueueSplitTree"), "Trees must use split rear/front rendering.");
+assert.ok(source.includes("function enqueueSplitHouse"), "The cottage must use split rear/front rendering.");
+
 assert.equal(renderA.layer, renderLayer.WORLD, "The default render layer must be world.");
 assert.throws(() => createWorldRenderItem(NaN, 2, 0, () => {}), /finite world coordinates/);
 assert.throws(() => createWorldRenderItem(1, 2, 0, null), /draw callback/);
