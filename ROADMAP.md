@@ -344,6 +344,14 @@ This workstream supersedes the old assumption that completing the existing plant
 - [GAME_DESIGN.md](GAME_DESIGN.md): current game specification plus the revised direction summary.
 - [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md): technical and persistence constraints remain authoritative for implementation.
 
+### G0 static source-audit checkpoint (25 Dec 2026)
+
+- [x] Inspected the current 15×15 map dimensions, 12 home-bed cells, three meadow-bed cells, pond/water footprint, bridge/path exceptions, reserved regions, shared tile classifier, cat walkability and camera zoom limits in the current `main` source.
+- [x] Compared the current pond, cat, weather/time, ambient, collection and persistence foundations against the design proposals and existing issues.
+- [x] Recorded the static findings, compatibility risks and a proposed first runtime-only interaction slice in [DESIGN_TO_CODE_AUDIT.md](DESIGN_TO_CODE_AUDIT.md).
+- [ ] Physical phone/tablet screenshots, camera/touch review, current-main exact CI run and final 12+3 bed composition review remain open. The static audit is not device acceptance.
+- [ ] No code, map coordinates, save schema or player data changed during this checkpoint.
+
 ### Priority G0: Design and audit before implementation
 - [ ] Audit current map coordinates, screen composition, bed placement, pond footprint, paths, reserved cells, camera bounds and object interaction hotspots.
 - [ ] Compare the current 12 main beds and three meadow beds against access, composition, available design space and actual gameplay value. Do not remove beds before this review.
