@@ -85,9 +85,9 @@ assert.equal(tiedHit?.y, 10, "An exact overlap tie must resolve to the first til
 // Plot soil is ground, not an occluding prop. Only the plant is depth-sorted.
 const drawBody = source.slice(source.indexOf("  function draw(){"), source.indexOf("\n  function getAmbientMoment", source.indexOf("  function draw(){")));
 const groundPass = drawBody.indexOf("drawPlotGround(x,y,v.planted)");
-const worldQueue = drawBody.indexOf("const queue=[],enqueue=");
+const queueExecution = drawBody.indexOf("queue.sort(");
 const plantQueue = drawBody.indexOf("enqueue(x,y,10,()=>{const growth=getGrowth(v);flower");
-assert.ok(groundPass >= 0 && groundPass < worldQueue, "All plot soil must be painted before depth-sorted props and the cat.");
-assert.ok(plantQueue > worldQueue, "Only planted flowers belong in the depth queue.");
+assert.ok(groundPass >= 0 && groundPass < queueExecution, "All plot soil must be painted before depth-sorted props and the cat are rendered.");
+assert.ok(plantQueue > groundPass, "Only planted flowers are added to the depth queue after the soil pass.");
 assert.doesNotMatch(drawBody,/enqueue\(x,y,10,\(\)=>\{drawPlotGround/, "Plot soil must never be queued as an occluding object.");
 console.log("Isometric depth ordering, ground anchors, resized camera transforms and tile hit-testing passed.");
