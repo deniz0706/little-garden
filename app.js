@@ -93,10 +93,16 @@
   }
   function drawProceduralTree(x,y){drawProceduralTreeRear(x,y);drawProceduralTreeFront(x,y)}
   function tree(x,y){drawProceduralTree(x,y)}
-  function enqueueSplitTree(enqueue,x,y,order){
-    enqueue(x,y,order,()=>drawProceduralTreeRear(x,y),{depthOffset:-0.45});
-    enqueue(x,y,order+0.01,()=>drawProceduralTreeFront(x,y),{depthOffset:0.45});
+  function enqueueSplitProp(enqueue,x,y,order,drawRear,drawFront,depthOffset=0.45){
+    enqueue(x,y,order,()=>drawRear(x,y),{depthOffset:-depthOffset});
+    enqueue(x,y,order+0.01,()=>drawFront(x,y),{depthOffset});
   }
+  function enqueueSplitTree(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralTreeRear,drawProceduralTreeFront)}
+  function enqueueSplitHouse(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralHouseRear,drawProceduralHouseFront)}
+  function enqueueSplitMailbox(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralMailboxRear,drawProceduralMailboxFront)}
+  function enqueueSplitBirdhouse(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralBirdhouseRear,drawProceduralBirdhouseFront)}
+  function enqueueSplitGardenSign(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenSignRear,drawProceduralGardenSignFront)}
+  function enqueueSplitGardenArch(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenArchRear,drawProceduralGardenArchFront)}
   function drawProceduralHouseRear(x,y){
     const p=worldToScreen(x,y),z=state.camera.zoom;
     ellipse(p.x,p.y+8*z,51*z,15*z,"#637c5950");
@@ -120,14 +126,22 @@
   function bridge(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,5,40,11,"#657e5a55");roundRect(-34,-9,68,15,4,"#9a795c");for(let i=-27;i<=27;i+=13){ctx.fillStyle="#c5a27d";ctx.fillRect(i,-9,8,15)}ctx.strokeStyle="#795f4b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-35,-12);ctx.quadraticCurveTo(0,-29,35,-12);ctx.stroke();ctx.restore()}
   function fern(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,3,15,5,"#657e5a44");for(let i=0;i<5;i++){const a=-Math.PI/2+i*.42;ctx.strokeStyle="#66865d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.cos(a)*12,Math.sin(a)*13,Math.cos(a)*22,Math.sin(a)*24);ctx.stroke();for(let j=1;j<=3;j++){const px=Math.cos(a)*j*5,py=Math.sin(a)*j*6;ellipse(px-4,py,5,2,"#86a978");ellipse(px+4,py-2,5,2,"#6f9565")}}ctx.restore()}
   function mushroomCluster(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,4,18,5,"#657e5a44");for(const [dx,dy,r,c] of [[-8,-7,7,"#c98278"],[5,-10,9,"#d69a83"],[13,-5,5,"#b77e72"]]){ctx.fillStyle="#f0e4cf";ctx.fillRect(dx-2,dy,4,10);ellipse(dx,dy,r,r*.55,c);ellipse(dx,dy-1,r*.5,1.5,"#f4d9bd")}ctx.restore()}
-  function gardenArch(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.strokeStyle="#9a795c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-28,4);ctx.lineTo(-28,-36);ctx.quadraticCurveTo(0,-70,28,-36);ctx.lineTo(28,4);ctx.stroke();for(let i=-1;i<=1;i++){ellipse(i*16,-48-Math.abs(i)*5,5,4,"#d99b9b")}ctx.restore()}
+  function drawProceduralGardenArchRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.strokeStyle="#9a795c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-28,4);ctx.lineTo(-28,-36);ctx.quadraticCurveTo(0,-70,28,-36);ctx.stroke();for(let i=-1;i<=1;i++)ellipse(i*16,-48-Math.abs(i)*5,5,4,"#d99b9b");ctx.restore()}
+  function drawProceduralGardenArchFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.strokeStyle="#9a795c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(28,-36);ctx.lineTo(28,4);ctx.stroke();ctx.restore()}
+  function gardenArch(x,y){drawProceduralGardenArchRear(x,y);drawProceduralGardenArchFront(x,y)}
   function gardenGate(x,y){const p=worldToScreen(x,y),z=state.camera.zoom,open=isMeadowUnlocked();ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#9a795c";ctx.fillRect(-27,-31,5,34);ctx.fillRect(22,-31,5,34);ctx.fillRect(-27,-31,54,5);if(open){ctx.save();ctx.translate(-24,-25);ctx.rotate(-.52);ctx.fillRect(-1,0,3,28);for(let y=-18;y<=8;y+=9)ctx.fillRect(-1,y,3,2);ctx.restore();ctx.save();ctx.translate(24,-25);ctx.rotate(.52);ctx.fillRect(-2,0,3,28);for(let y=-18;y<=8;y+=9)ctx.fillRect(-2,y,3,2);ctx.restore();ctx.fillStyle="#e9d9a9";ctx.beginPath();ctx.arc(0,-37,3,0,Math.PI*2);ctx.fill()}else{for(let i=-16;i<=16;i+=11)ctx.fillRect(i,-26,3,28)}ctx.restore()}
   function hasButterflyVisitor(){return new Set(state.discoveredFlowers||[]).size>=3}
   function butterflyPosition(at=Date.now()){return{x:10.55+Math.sin(at/1500)*.42,y:4.15+Math.cos(at/1800)*.26}}
   function drawButterfly(x,y){const p=worldToScreen(x,y),z=state.camera.zoom,flap=(reducedMotion?0:Math.abs(Math.sin(Date.now()/125))*3*z);ellipse(p.x-5*z,p.y-4*z,5*z,4*z+flap,"#e8a7a1");ellipse(p.x+5*z,p.y-4*z,5*z,4*z+flap,"#e8a7a1");ellipse(p.x-4*z,p.y+2*z,3*z,3*z+flap*.55,"#e8c7a0");ellipse(p.x+4*z,p.y+2*z,3*z,3*z+flap*.55,"#e8c7a0");ctx.strokeStyle="#665d4d";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x,p.y-5*z);ctx.lineTo(p.x,p.y+5*z);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y-4*z);ctx.quadraticCurveTo(p.x-3*z,p.y-9*z,p.x-5*z,p.y-8*z);ctx.moveTo(p.x,p.y-4*z);ctx.quadraticCurveTo(p.x+3*z,p.y-9*z,p.x+5*z,p.y-8*z);ctx.stroke()}
-  function gardenSign(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#8a6d53";ctx.fillRect(-2,-24,4,27);roundRect(-18,-36,36,16,3,"#b88a65");ctx.fillStyle="#f7efdc";ctx.font="9px Georgia";ctx.textAlign="center";ctx.fillText("♡",0,-25);ctx.restore()}
-  function birdhouse(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,4,10,4,"#657e5a44");ctx.fillStyle="#9a795c";ctx.fillRect(-2,-28,4,30);ctx.fillStyle="#c58e70";ctx.fillRect(-10,-30,20,17);ctx.fillStyle="#8e6257";ctx.beginPath();ctx.moveTo(-13,-30);ctx.lineTo(0,-42);ctx.lineTo(13,-30);ctx.closePath();ctx.fill();ellipse(0,-23,3,3,"#654f43");ctx.restore()}
-  function drawProceduralMailbox(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+4*z,13*z,5*z,"#667c5b55");ctx.fillStyle="#7f6652";ctx.fillRect(p.x-2*z,p.y-18*z,4*z,20*z);roundRect(p.x-10*z,p.y-30*z,20*z,14*z,3*z,"#b77e6d");ctx.fillStyle="#e7c9a9";ctx.fillRect(p.x-7*z,p.y-25*z,14*z,2*z);ctx.fillStyle="#f0dfc5";ctx.fillRect(p.x+4*z,p.y-34*z,2*z,9*z);ctx.fillStyle="#d8a56e";ctx.beginPath();ctx.moveTo(p.x+5*z,p.y-34*z);ctx.lineTo(p.x+12*z,p.y-30*z);ctx.lineTo(p.x+5*z,p.y-27*z);ctx.fill()}
+  function drawProceduralGardenSignRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#8a6d53";ctx.fillRect(-2,-24,4,27);ctx.restore()}
+  function drawProceduralGardenSignFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);roundRect(-18,-36,36,16,3,"#b88a65");ctx.fillStyle="#f7efdc";ctx.font="9px Georgia";ctx.textAlign="center";ctx.fillText("♡",0,-25);ctx.restore()}
+  function gardenSign(x,y){drawProceduralGardenSignRear(x,y);drawProceduralGardenSignFront(x,y)}
+  function drawProceduralBirdhouseRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,4,10,4,"#657e5a44");ctx.fillStyle="#9a795c";ctx.fillRect(-2,-28,4,30);ctx.restore()}
+  function drawProceduralBirdhouseFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#c58e70";ctx.fillRect(-10,-30,20,17);ctx.fillStyle="#8e6257";ctx.beginPath();ctx.moveTo(-13,-30);ctx.lineTo(0,-42);ctx.lineTo(13,-30);ctx.closePath();ctx.fill();ellipse(0,-23,3,3,"#654f43");ctx.restore()}
+  function birdhouse(x,y){drawProceduralBirdhouseRear(x,y);drawProceduralBirdhouseFront(x,y)}
+  function drawProceduralMailboxRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+4*z,13*z,5*z,"#667c5b55");ctx.fillStyle="#7f6652";ctx.fillRect(p.x-2*z,p.y-18*z,4*z,20*z)}
+  function drawProceduralMailboxFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;roundRect(p.x-10*z,p.y-30*z,20*z,14*z,3*z,"#b77e6d");ctx.fillStyle="#e7c9a9";ctx.fillRect(p.x-7*z,p.y-25*z,14*z,2*z);ctx.fillStyle="#f0dfc5";ctx.fillRect(p.x+4*z,p.y-34*z,2*z,9*z);ctx.fillStyle="#d8a56e";ctx.beginPath();ctx.moveTo(p.x+5*z,p.y-34*z);ctx.lineTo(p.x+12*z,p.y-30*z);ctx.lineTo(p.x+5*z,p.y-27*z);ctx.fill()}
+  function drawProceduralMailbox(x,y){drawProceduralMailboxRear(x,y);drawProceduralMailboxFront(x,y)}
   function mailbox(x,y){drawProceduralMailbox(x,y)}
   function drawProceduralCat(){const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom,sleep=c.mood==="sleep",drinking=c.mood==="drink",sit=c.mood==="sit"||drinking,bob=sleep?0:(sit?Math.sin(c.phase)*.25:Math.sin(c.phase*2)*.7),tail=Math.sin(c.phase*1.6)*5;ellipse(p.x,p.y+4*z,15*z,6*z,"#637b5a55");if(sleep){ellipse(p.x,p.y-5*z,17*z,9*z,"#f7f0dc");ellipse(p.x-10*z,p.y-10*z,7*z,7*z,"#f7f0dc")}else{ellipse(p.x,p.y-(sit?5:7)*z+bob*z,sit?14*z:13*z,sit?12*z:10*z,"#f7f0dc");ellipse(p.x-8*z,p.y-16*z,7*z,8*z,"#f7f0dc");ellipse(p.x+8*z,p.y-16*z,7*z,8*z,"#f7f0dc")}ctx.fillStyle="#e9b3ad";ctx.beginPath();ctx.moveTo(p.x-12*z,p.y-20*z);ctx.lineTo(p.x-9*z,p.y-30*z);ctx.lineTo(p.x-4*z,p.y-22*z);ctx.fill();ctx.beginPath();ctx.moveTo(p.x+4*z,p.y-22*z);ctx.lineTo(p.x+10*z,p.y-30*z);ctx.lineTo(p.x+13*z,p.y-19*z);ctx.fill();if(sleep){ctx.strokeStyle="#52644e";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x-6*z,p.y-15*z);ctx.quadraticCurveTo(p.x-4*z,p.y-12*z,p.x-2*z,p.y-15*z);ctx.moveTo(p.x+2*z,p.y-15*z);ctx.quadraticCurveTo(p.x+4*z,p.y-12*z,p.x+6*z,p.y-15*z);ctx.stroke();ctx.font=(10*z)+"px serif";ctx.fillStyle="#fff";ctx.fillText("z",p.x+17*z,p.y-29*z);ctx.fillText("z",p.x+23*z,p.y-37*z)}else{const glance=catVisitorReaction&&catVisitorReaction.until>Date.now()?Math.sign(catVisitorReaction.x-c.x)*1.8*z:0;ellipse(p.x-4*z+glance,p.y-17*z,1.2*z,1.8*z,"#52644e");ellipse(p.x+4*z+glance,p.y-17*z,1.2*z,1.8*z,"#52644e")}ellipse(p.x,p.y-12*z,2*z,1.4*z,"#d99b9b");ctx.strokeStyle="#f7f0dc";ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(p.x+10*z,p.y-5*z);ctx.quadraticCurveTo(p.x+(23+tail)*z,p.y-20*z,p.x+(17+tail)*z,p.y-27*z);ctx.stroke();if(c.heartUntil>Date.now()){ctx.font=(16*z)+"px serif";ctx.textAlign="center";ctx.fillText("♥",p.x+15*z,p.y-39*z);ctx.fillText("♥",p.x-13*z,p.y-34*z)}}
   function cat(){drawProceduralCat()}
@@ -167,14 +181,14 @@
     enqueueHouse(8.1,5.3,0);
     enqueue(8.0,0.65,0,()=>gardenGate(8.0,0.65));
     if(hasButterflyVisitor()){const butterfly=butterflyPosition();enqueue(butterfly.x,butterfly.y,35,()=>drawButterfly(butterfly.x,butterfly.y))}
-    enqueue(9.35,1.35,1,()=>gardenSign(9.35,1.35));
-    enqueue(13.2,4.7,4,()=>birdhouse(13.2,4.7));
-    enqueue(6.1,7.7,1,()=>mailbox(6.1,7.7));
+    enqueueSplitGardenSign(enqueue,9.35,1.35,1);
+    enqueueSplitBirdhouse(enqueue,13.2,4.7,4);
+    enqueueSplitMailbox(enqueue,6.1,7.7,1);
     enqueue(4.45,7.35,2,()=>bridge(4.45,7.35));
     enqueueTree(11.5,3.2,3);
     enqueue(12.4,8.1,4,()=>fern(12.4,8.1));
     enqueue(2.25,9.2,5,()=>mushroomCluster(2.25,9.2));
-    enqueue(7.2,9.7,6,()=>gardenArch(7.2,9.7));
+    enqueueSplitGardenArch(enqueue,7.2,9.7,6);
     enqueueTree(3.1,11.2,7);
     enqueueTree(9.9,11.5,8);
     for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)})}

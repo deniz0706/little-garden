@@ -38,6 +38,23 @@ assert.ok(splitFront.depth > betweenParts.depth, "Front pass must render after a
 assert.deepEqual([splitRear.anchor.x, splitRear.anchor.y], [splitFront.anchor.x, splitFront.anchor.y], "Split parts must preserve the same logical ground anchor.");
 assert.ok(source.includes("function enqueueSplitTree"), "Trees must use split rear/front rendering.");
 assert.ok(source.includes("function enqueueSplitHouse"), "The cottage must use split rear/front rendering.");
+assert.ok(source.includes("function enqueueSplitMailbox"), "Mailbox must use split rear/front rendering.");
+assert.ok(source.includes("function enqueueSplitBirdhouse"), "Birdhouse must use split rear/front rendering.");
+assert.ok(source.includes("function enqueueSplitGardenSign"), "Garden sign must use split rear/front rendering.");
+assert.ok(source.includes("function enqueueSplitGardenArch"), "Garden arch must use split rear/front rendering.");
+for (const call of ["enqueueSplitGardenSign(enqueue,9.35,1.35,1)","enqueueSplitBirdhouse(enqueue,13.2,4.7,4)","enqueueSplitMailbox(enqueue,6.1,7.7,1)","enqueueSplitGardenArch(enqueue,7.2,9.7,6)"]) {
+  assert.ok(source.includes(call), `Expected depth-split world prop call: ${call}`);
+}
+const splitProp = vm.runInNewContext(`(${extract("enqueueSplitProp", "enqueueSplitTree")})`);
+const propItems = [];
+const capture = (x,y,order,render,options) => propItems.push(createWorldRenderItem(x,y,order,render,propItems.length,options));
+const rearDraw = () => "rear", frontDraw = () => "front";
+splitProp(capture,6.1,7.7,1,rearDraw,frontDraw);
+assert.equal(propItems.length,2,"A split prop must enqueue exactly rear and front passes.");
+assert.equal(propItems[0].depth,13.35,"Rear prop part must render behind an entity on its ground-depth band.");
+assert.equal(propItems[1].depth,14.25,"Front prop part must render in front of an entity on its ground-depth band.");
+assert.deepEqual([propItems[0].anchor.x,propItems[0].anchor.y],[propItems[1].anchor.x,propItems[1].anchor.y],"Split prop parts must keep one logical ground anchor.");
+
 
 const soilPass = source.indexOf("// Soil beds are ground surfaces");
 const worldQueue = source.indexOf("const queue=[],enqueue=");
