@@ -1,0 +1,90 @@
+# Little Garden P0 Acceptance Matrix
+
+> Snapshot: 2026-12-25, based on the current `main` source and linked GitHub evidence.
+>
+> This is a personal gift, not a public-release product. The matrix separates implementation, automated validation, physical-device acceptance and owner-only handoff. A green workflow never substitutes for a real-device test.
+
+## Status vocabulary
+
+- **Implemented**: behavior exists in current `main`.
+- **Automated**: a reproducible unit/browser regression exists and its cited workflow passed.
+- **Device pending**: requires a real installed phone/tablet or a genuine OS/browser storage condition. Do not infer this from Chromium emulation.
+- **Owner action**: requires the owner to configure private content locally. Do not ask for the actual letter text or commit it.
+
+## P0 workstreams
+
+| Workstream | Current-main implementation | Automated evidence | Remaining exit gate |
+|---|---|---|---|
+| P0-A valid beds/meadow (#145) | Merged in PR #158. Twelve home beds and three meadow beds share explicit plot rules. | PR #158 validation and subsequent placement/gameplay regressions. | MatePad test was reported for PR #158; broader final gameplay acceptance is tracked under #4. |
+| P0-B garden loop (#4) | Prepare, plant, water/rain, elapsed growth, harvest, seeds/shop, decorations, collection and meadow progression are implemented. | Mobile Chromium end-to-end gameplay, repeated-tap protection, reload/growth, economy and backup round-trip are in the current validation workflow. | Retest the current merged build on an installed phone/tablet, including complete HUD/shop and the full loop. |
+| P0-C companion basics | Cat naming, roaming, petting, flower visits, rest/shelter, bed/yarn/bowl and butterfly behavior are in current main. No care meters or absence penalties. | Cat interaction, discovery, navigation, reload and weather tests are part of the current validation suite. | Physical touch/camera acceptance remains part of #4. Ambient visitor reactions beyond the existing baseline are P1, not a P0 release blocker. |
+| P0-D world/time/weather | Compact garden, isometric camera, four daily weather states, rain watering, local-time ambience and derived meadow gate are implemented. | Projection, gesture, deterministic clock/weather and meadow tests passed in the current-main validation history. | No season simulation is approved. Final day/night visual judgment is not a reason to start art work. |
+| P0-E economy/progression (#147) | One currency (Yaprak), six species, bounded one-time rewards and six-species meadow unlock. | Fresh-save progression to six species, reload after harvest, exact balances, three meadow beds and fresh-profile backup restore passed in Validation #289. | Issue #147 is closed. |
+| P0-F personal letter (#156) | Mailbox reveal/reread and local-only letter editor. Private text is not part of game save or JSON backup; rendering uses text content, not HTML injection. | Private-letter unit/browser checks cover local storage, blocked-storage fallback, backup exclusion, safe rendering and offline mailbox behavior. | Owner must enter the final wording on the intended device. Installed-device handoff remains pending. |
+| P0-G persistence/PWA (#151, #5) | IndexedDB, legacy migration, serialized writes, newest-valid-snapshot recovery, guarded fallback, validated JSON import/export, rollback on failed restore and app-shell caching are in main. | Current-main integration PR #195 validation passed; PR #200 exact-head validation passed all 51 steps, including storage failure/recovery, backup compatibility and offline PWA tests. | Genuine OS process termination, actual quota/eviction, installed-device migration, clean/update install and real-device backup round-trip remain pending. |
+| P0-H first visit (#140) | Cat naming followed by a short dismissible soil → seed onboarding. Dismissal is separate from game save; first planted flower points the player toward the mailbox. | Onboarding unit and mobile-browser tests verify order, wrong early seed selection, progression, dismissal/reload and returning-player suppression. Mailbox tap and same-device offline letter opening are covered by browser tests. | Confirm first-run clarity and mailbox discoverability on the installed phone/tablet. |
+| P0-J collection (#142) | Six flower states, selected memorable cat/world discoveries and bounded one-time reward claims. | Save/reload and backup/replay protections; fresh-save six-flower route. | Issue #142 is closed. Do not turn every ambient animation into a collectible. |
+| P0-K decoration placement (#143) | Shared occupancy validator, valid/invalid preview, move/cancel/remove, inventory return, protected interaction zones and ground-anchor/depth rules are implemented. | Placement transactions, repeated taps, pointer cancellation, projection/touch targets and reload coverage passed in the current validation suite. | Installed-device placement/touch acceptance and larger-count/long-session profiling remain open. |
+
+### Priority correction
+
+The roadmap heading P0-I previously pointed to issue #141, whose actual issue is labeled **P1**. Ambient birds, pollinators and fireflies are optional atmosphere, not a blocker for the core personal-gift P0. Keep that work bounded and procedural. Cat reactions to those visitors are also tracked under P1 #148/#149.
+
+## P0 reliability and handoff gates
+
+| Issue | Current status | Evidence / remaining work |
+|---|---|---|
+| #151 save integrity | Code and automated recovery tests implemented. | Validation covers serialized transactions, abort/error paths, newest-valid fallback, failed-import rollback, malformed/legacy/large backups and reload recovery. Still needs genuine OS process kill, real storage quota/eviction and installed-device migration/restore. |
+| #156 letter privacy and handoff | Privacy behavior implemented and automated-tested. | Letter remains device-local, outside saves/backups and diagnostics. Still needs owner-side final local wording and installed-device/offline handoff check. |
+| #157 QA matrix | This document is the consolidated P0 matrix; keep the issue as the evidence index. | Every row must continue to distinguish implementation, automation, manual checks and physical-device acceptance. |
+| #4 gameplay acceptance | Automated gameplay baseline is present. | User-reported device findings from the earlier integration test were addressed in merged PRs #191/#192/#198; the fixed current build still needs a fresh physical-device retest. |
+| #5 PWA continuity | Offline cold launch/reload and backup compatibility have automated coverage. | Real installed-device clean install, update install, offline launch and backup transfer remain. |
+
+## Rendering defects reported on a physical device
+
+The earlier device test of integration PR #172 reported four functional/rendering failures: translucent placed decorations, cat drawing below prepared soil, missing directional cat locomotion, and Canvas ghosting after tool selection/panning. These reports must not be erased by CI success.
+
+- PR #191 merged Canvas backing-store clearing, decoration render-state isolation and zero-coordinate cat-navigation fixes.
+- PR #192 and follow-up PR #198 merged the shared ground-depth/occlusion contract and split rendering for tall world props.
+- Directional cat locomotion remains a final-art-phase item; do not reopen sprite/animation production as a P0 requirement.
+- The current merged build needs a new physical-device pass. The prior failed result remains historical evidence, not current acceptance.
+
+## P0 security decision: no hosted PR previews
+
+The former PR preview workflow deployed executable PR code under the production GitHub Pages origin. Different URL paths shared IndexedDB/localStorage and service-worker origin storage.
+
+- PR #201 deleted `.github/workflows/pr-preview.yml` and was merged.
+- PR #200 bumped the production service-worker namespace to `little-garden-v31` and was merged.
+- The production Pages deployment after both merges succeeded: [run #125](https://github.com/deniz0706/little-garden/actions/runs/51816575505).
+- The production Pages workflow uploads the repository root; the PR preview workflow is absent from main.
+- Issue #199 was closed as **not planned** because this is a personal gift and a hosted PR preview service is unnecessary. CI validates PR branches with local Chromium/Playwright instead. This is a deliberate removal of the preview feature, not a claim that previews were moved to a separate origin.
+
+## Verified automation baseline
+
+- [PR #195 current-main integration validation](https://github.com/deniz0706/little-garden/actions/runs/51779139408) succeeded.
+- [PR #200 exact-head validation](https://github.com/deniz0706/little-garden/actions/runs/51781626689) passed all 51 steps.
+- [PR #201 exact-head validation](https://github.com/deniz0706/little-garden/actions/runs/51786822034) succeeded.
+- [Production Pages deployment after merges](https://github.com/deniz0706/little-garden/actions/runs/51816575505) succeeded.
+
+These runs collectively establish the automated code baseline and the security/cache changes. They do not establish physical-device acceptance or owner-side letter configuration.
+
+## Remaining P0 exit checklist
+
+- [ ] Current merged build: installed-device first-run, cat naming, first planting, mailbox discovery and returning-player behavior.
+- [ ] Current merged build: touch gameplay loop, watering/growth/reload/harvest, shop, collection and decoration place/move/remove.
+- [ ] Current merged build: cat interaction and camera pan/pinch without blocked controls or visual artifacts.
+- [ ] Installed PWA: update from the previously installed build to cache v31 without losing progress.
+- [ ] Installed PWA: offline cold launch and reload after a successful online load.
+- [ ] Backup: export on the source device, import on a fresh profile/device, compare garden state exactly.
+- [ ] Storage: record actual-device behavior after app termination/relaunch and under genuine storage pressure where the OS/browser exposes it.
+- [ ] Letter: owner enters final private wording locally, opens/rereads it offline, and confirms it never appears in a JSON backup.
+- [ ] Update #4, #5, #140, #151, #156 and #157 with the actual device/browser/OS and pass/fail evidence.
+
+## Explicitly not P0
+
+- Hosted PR previews (permanently disabled; #199 closed as not planned).
+- Separate-origin preview hosting.
+- Ambient visitor variety and visitor-specific cat reactions (#141/#148/#149).
+- Season simulation (#144); scope remains unapproved.
+- Larger-world expansion, new currency, care meters, streaks, chores or grind.
+- Production sprites, terrain/autotile, final cat animation, art polish and 2.5D visual production. All remain deferred to the final visual phase.
