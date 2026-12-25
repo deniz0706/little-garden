@@ -291,8 +291,9 @@ This sequence is a work plan for completing the gift. The priority order runs fr
 | 3 | Cat, world and progression | Existing cat/world interactions are validated; the first-opening flow, meaningful discoveries and collection progression are complete. |
 | 4 | Personal gift reveal | Mailbox/letter flow is complete; owner supplies private wording locally. |
 | 5 | Device acceptance | Phone/tablet touch, save, reload, offline and install/update behavior pass. |
-| 6 | Final visual production | Only now produce/integrate the final art pack, animation and scene polish. |
-| 7 | Final gift handoff check | The garden opens; the letter is personalized locally; saving, offline use and core interactions have been checked. |
+| 6 | 2.5D rendering foundation | Implement and validate the shared whole-world camera, anchor, depth and occlusion contract in procedural/test geometry (#187); do not start production art. |
+| 7 | Final visual production | Only now produce/integrate the final art pack, animation and scene polish against the approved 2.5D contract. |
+| 8 | Final gift handoff check | The garden opens; the letter is personalized locally; saving, offline use and core interactions have been checked. |
 
 If a phase slips, cut optional polish and keep final artwork at the end. Do not compromise save reliability or core-loop correctness.
 
