@@ -1,5 +1,7 @@
 # Little Garden: Personal Gift Roadmap
 
+> **Revised product direction (Dec 25, 2026):** Little Garden is a compact, deep, player-owned garden, not a large world or a task simulator. The gameplay target is to create the garden, grow distinctive flowers and spend time in it. See [GAME_VISION.md](GAME_VISION.md), [CORE_GAMEPLAY_DESIGN.md](CORE_GAMEPLAY_DESIGN.md) and [WORLD_INTERACTION_DESIGN.md](WORLD_INTERACTION_DESIGN.md). These are target specifications; proposed mechanics are not implemented until code and acceptance evidence confirm them.
+
 > Goal: Create a small, cozy and personal garden world to give as a New Year gift. This is not a commercial game or a public product. Prioritize gameplay, little discoveries, the cat, progression, save reliability and the letter experience. Artwork and visual polish come last; until then, keep the simple procedural Canvas drawings.
 
 ## 1. The garden's spirit and non-negotiable decisions
@@ -323,3 +325,72 @@ A merged PR is not proof that the feature works on a real device. Keep implement
 - [Game Design](GAME_DESIGN.md): player experience, world layout, mechanics and content.
 - [Technical Design](TECHNICAL_DESIGN.md): renderer, data model, persistence and PWA architecture.
 - [Art Bible](docs/ART_BIBLE.md): visual rules and asset acceptance.
+
+
+## 11. Gameplay redesign workstream (approved direction, proposals not yet implemented)
+
+This workstream supersedes the old assumption that completing the existing plant/water/harvest loop alone is sufficient gameplay acceptance. It does not invalidate completed engineering work or authorize immediate code changes.
+
+### Design authority
+- [GAME_VISION.md](GAME_VISION.md): product promise, scope, pillars and non-goals.
+- [CORE_GAMEPLAY_DESIGN.md](CORE_GAMEPLAY_DESIGN.md): garden design, growing depth, projects, pond, cat, economy, collection, feedback and UI.
+- [WORLD_INTERACTION_DESIGN.md](WORLD_INTERACTION_DESIGN.md): map composition, spatial roles, pond requirements, object interactions and access rules.
+- [GAME_DESIGN.md](GAME_DESIGN.md): current game specification plus the revised direction summary.
+- [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md): technical and persistence constraints remain authoritative for implementation.
+
+### Priority G0: Design and audit before implementation
+- [ ] Audit current map coordinates, screen composition, bed placement, pond footprint, paths, reserved cells, camera bounds and object interaction hotspots.
+- [ ] Compare the current 12 main beds and three meadow beds against access, composition, available design space and actual gameplay value. Do not remove beds before this review.
+- [ ] Map each existing mechanic to current implementation, tests, save fields and open GitHub issues.
+- [ ] Mark each new idea as current, proposed, open or explicitly out of scope.
+- [ ] Identify any proposed persistent state and specify IndexedDB migration plus JSON backup/import compatibility before implementation.
+**Acceptance:** a traceable design-to-code gap analysis exists; no gameplay code or save schema is changed merely to document the direction.
+
+### Priority G1: Make the existing small garden feel composed
+- [ ] Define a cohesive spatial composition for cottage/veranda/mailbox, growing area, pond/natural area and paths/transitions.
+- [ ] Improve spatial relationships and breathing room without expanding the world.
+- [ ] Specify a believable pond silhouette, shoreline, accessible edge and one interaction destination.
+- [ ] Preserve shared occupancy rules, essential paths, mailbox access and cat walkability.
+**Acceptance:** a map/layout proposal is validated against actual coordinates and touch navigation. Final terrain art remains deferred.
+
+### Priority G2: Make garden design a real player activity
+- [ ] Define the smallest useful bed creation/resize/reshape model within approved gardening zones.
+- [ ] Define flower arrangement and placement feedback.
+- [ ] Define safe move/remove/cancel and a feasible undo approach.
+- [ ] Keep paths, water, structures and reserved cells non-plantable.
+- [ ] Validate inventory/world occupancy atomicity with #152 and shared rules #150/#143.
+**Acceptance:** player gains expressive freedom without arbitrary planting, blocked interactions, item loss or save corruption.
+
+### Priority G3: Deepen the six existing flower species
+- [ ] Define distinct, legible species identities and gentle growing preferences.
+- [ ] Explore optional grouping/adjacency and visual composition benefits.
+- [ ] Define meaningful first-discovery and collection details.
+- [ ] Keep all plants viable and avoid hidden harsh penalties or a single optimal crop.
+**Acceptance:** each initial species creates a meaningful aesthetic or cultivation choice; the system remains calm and understandable.
+
+### Priority G4: Connect garden projects and world interactions
+- [ ] Define optional, deadline-free garden projects with multiple valid outcomes.
+- [ ] Make project completion visible in the world rather than only a badge/counter.
+- [ ] Prototype one excellent pond interaction before adding more.
+- [ ] Improve cat interactions through optional behavior and short player-triggered moments, never care meters.
+- [ ] Keep birds/insects as restrained atmosphere-first visitors.
+**Acceptance:** the garden offers meaningful destinations and optional goals without chores, streaks or notification spam.
+
+### Priority G5: Action feedback and UI coherence
+- [ ] Audit prepare, plant, water, harvest, place, move, remove and discovery feedback.
+- [ ] Ensure the world visibly responds; generic status text remains secondary.
+- [ ] Keep the garden visually dominant and reduce unnecessary overlays/taps.
+- [ ] Verify touch, reduced-motion and readable feedback on phone and tablet.
+**Acceptance:** the player can understand what changed without relying on repeated toast messages.
+
+### Final phase: artwork remains last
+- [ ] Revisit final composition, terrain/autotile, sprites, cat animation, water, lighting, sound and 2.5D visual polish only after gameplay rules and gift acceptance stabilize.
+**Acceptance:** visual production supports validated mechanics and does not force changes to save formats or touch behavior.
+
+### Implementation guardrails for this workstream
+- No implementation PR should combine unrelated systems or silently change scope.
+- No persistent-state changes without a reviewed IndexedDB migration and JSON backup/import tests.
+- Preserve all existing valid planted plots, inventory, currency, discoveries, cat state and private-letter privacy.
+- No map expansion, extra currency, plant death, pet-care obligations, daily rewards, streaks, grind, bouquets, flower selling or large quest systems.
+- CI green is not physical-device acceptance; phone and tablet verification remain distinct.
+- Keep all visual-art and terrain/autotile tasks deferred until the final phase.
