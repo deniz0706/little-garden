@@ -55,10 +55,8 @@ jobs:
             git -C main-source fetch --quiet --depth=1 origin "$sha"
             git -C main-source archive FETCH_HEAD | tar -x -C "$source_dir"
 
-            if [ -f "$source_dir/scripts/build_pwa_icons.py" ]; then
-              python "$source_dir/scripts/build_pwa_icons.py"
-            fi
-
+            # Treat PR source as untrusted data: never execute branch scripts in this
+            # Pages-deployment job, which has pages:write and id-token:write permissions.
             rm -f "$source_dir/Little_Garden_WebP_Import_Bundle_v3.zip" "$source_dir"/cat_sprite_sheet-*.zip
             preview="public/previews/pr-$number"
             mkdir -p "$preview"
