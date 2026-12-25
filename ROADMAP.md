@@ -1,5 +1,7 @@
 # Little Garden: Personal Gift Roadmap
 
+> **P0 evidence index:** [P0 Acceptance Matrix](docs/P0_ACCEPTANCE_MATRIX.md) and [Physical-Device Acceptance Runbook](docs/P0_DEVICE_ACCEPTANCE_RUNBOOK.md). They separate implementation, automated validation, physical-device acceptance and owner-only handoff.
+
 > Goal: Create a small, cozy and personal garden world to give as a New Year gift. This is not a commercial game or a public product. Prioritize gameplay, little discoveries, the cat, progression, save reliability and the letter experience. Artwork and visual polish come last; until then, keep the simple procedural Canvas drawings.
 
 ## 1. The garden's spirit and non-negotiable decisions
@@ -80,13 +82,13 @@ Implementation status uses `[x]` for verified in the current build, `[~]` for pa
 **Acceptance:** weather/time changes atmosphere and small behaviors without changing core plant access or creating chores.
 
 ### P0-H: First opening and first few minutes ([#140](https://github.com/deniz0706/little-garden/issues/140))
-- [~] Review the first-launch sequence from opening the garden through naming the cat and making the first planting action.
-- [x] Add a brief, dismissible interaction hint for tap, camera movement and garden tools; do not add a long tutorial. (Implemented in merged PR #194; full first-visit acceptance remains open.)
-- [~] Make the first useful action obvious without covering the garden or forcing a rigid sequence.
-- [ ] Check that the mailbox is noticeable as a discoverable object without interrupting the first visit.
-**Acceptance:** a first-time player can understand how to interact, name the cat and begin planting without external instructions; returning visits do not replay onboarding unnecessarily.
+- [x] Review the first-launch sequence from opening the garden through naming the cat and making the first planting action.
+- [x] Add a brief, dismissible interaction hint for tap, camera movement and garden tools; keep it short and non-blocking (merged PR #194).
+- [x] Make the first useful action obvious: prepare a designated bed, then plant the first seed.
+- [x] Point the first-time player toward the mailbox after the first planting; browser tests cover the hint and mailbox interaction.
+**Acceptance:** automated first-run and returning-player flows pass. Physical installed-device first-run and mailbox-discoverability acceptance remains open under #140/#4.
 
-### P0-I: Living garden moments and discoveries ([#141](https://github.com/deniz0706/little-garden/issues/141))
+### P1-I: Living garden moments and discoveries ([#141](https://github.com/deniz0706/little-garden/issues/141))
 - [~] Define a small, restrained set of ambient visitors and events (a butterfly visitor is implemented; broader ambient variety remains).
 - [~] Add occasional world moments that can be noticed without requiring a response or creating chores.
 - [~] Expand cat reactions to nearby visitors and points of interest while keeping behavior calm and non-blocking.
@@ -95,18 +97,18 @@ Implementation status uses `[x]` for verified in the current build, `[~]` for pa
 
 ### P0-J: Collection and gentle progression ([#142](https://github.com/deniz0706/little-garden/issues/142))
 - [x] Complete a compact collection view for the six flower species with discovered/undiscovered states.
-- [~] Decide which cat/world moments deserve a discovery entry; avoid turning every ambient animation into a collectible.
-- [~] Add a simple way to revisit discovered garden moments.
+- [x] Decide which cat/world moments deserve a discovery entry; seven selected cat/world moments are represented, without collecting every ambient animation.
+- [x] Add a simple way to revisit discovered garden moments in the collection view.
 - [x] Define bounded, one-time rewards for selected meaningful discoveries; persist claim IDs atomically to prevent duplicate rewards.
 - [x] Review the progression path from first flower to the six-flower meadow unlock and ensure it feels understandable without grinding.
 **Acceptance:** collection state survives reload and backup/restore; rewards cannot be claimed twice; no currency is required to unlock the meadow.
 
 ### P0-K: Decoration placement quality ([#143](https://github.com/deniz0706/little-garden/issues/143))
-- [ ] Add a clear placement preview/valid-placement feedback before committing a decoration.
-- [ ] Prevent placement over flower plots, paths, mailbox, cottage access and other essential interaction zones.
-- [ ] Verify move, cancel, remove and inventory-return behavior, including after reload.
-- [ ] Audit isometric draw ordering and ground anchors for placed objects.
-**Acceptance:** invalid placements are clearly rejected, moving an item never duplicates or loses it, and essential garden interactions remain reachable by touch.
+- [x] Add a clear valid/invalid placement preview before committing a decoration; preview and commit share the same validator.
+- [x] Prevent placement over flower plots, paths, mailbox, cottage access and other essential interaction zones.
+- [x] Verify move, cancel, remove and inventory-return behavior, including reload and repeated-tap/pointer-cancel cases.
+- [x] Audit isometric draw ordering and ground anchors for placed objects; merged renderer fixes are covered by regression tests.
+**Acceptance:** automated placement/transaction/projection checks pass. Current installed-device acceptance and larger-count/long-session profiling remain open under #143/#155.
 
 ### P1-L: Time, seasons and atmosphere ([#144](https://github.com/deniz0706/little-garden/issues/144))
 - [~] Complete the four local-time periods (morning, afternoon, evening, night) with restrained ambient changes.
@@ -167,13 +169,15 @@ Dependencies are intentional: do not build ambient collection rewards before the
 
 ## 6. Cross-system quality assurance (new audit package, Dec 23)
 
+Hosted PR previews are permanently disabled because the former Pages preview shared production browser storage. PR #201 removed the workflow, PR #200 updated the production cache to v31, and issue #199 is closed as not planned. Use local Chromium/Playwright CI; do not restore same-origin previews.
+
 The mechanics audit is extended with reliability, interaction, privacy and device-quality coverage. These are implementation and verification tasks, not permission to expand the game with extra systems.
 
 ### P0: Save integrity, private content and regression control
-- [~] **#151 Save integrity:** automated coverage now exercises interrupted-write recovery, malformed/unsupported imports, migrations, fallback paths and atomic restore; real quota/eviction and installed-device behavior remain unverified.
-- [~] **#156 Personal gift privacy/handoff:** local-only editor and automated privacy checks exist; complete the end-to-end privacy audit, offline install check and owner-side final setup.
-- [~] **#157 QA master matrix:** the matrix and evidence notes are maintained; physical-device rows and remaining gift handoff checks are still open.
-- [~] **#4/#5 final acceptance:** automated browser checks exist; real phone/tablet gameplay, install/update and offline acceptance remain.
+- [~] **#151 Save integrity:** merged storage hardening and automated failure/recovery coverage are in main; genuine OS process termination, real quota/eviction and installed-device behavior remain unverified.
+- [~] **#156 Personal gift privacy/handoff:** local-only editor, blocked-storage handling and automated privacy checks are in main; owner-side final wording and installed-device/offline handoff remain.
+- [~] **#157 QA master matrix:** [docs/P0_ACCEPTANCE_MATRIX.md](docs/P0_ACCEPTANCE_MATRIX.md) consolidates current evidence; physical-device rows and owner handoff remain open.
+- [~] **#4/#5 final acceptance:** automated browser checks pass; real phone/tablet gameplay, install/update, offline and backup-transfer acceptance remain.
 
 ### P1: Cross-system edge cases and quality
 - [ ] **#152 Inventory transactions:** purchase, reward, placement, move, cancel, remove and refund are atomic; no negative balance, duplicated object or lost item.
