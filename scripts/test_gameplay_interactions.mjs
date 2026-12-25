@@ -43,7 +43,7 @@ updatePlotStatus(5,10);
 assert.match(statusElement.textContent,/yağmur ikinci kez bonus vermez/,"Watered plant status must be explained.");
 updatePlotStatus(2,3);
 assert.match(statusElement.textContent,/ekim yatağı değil/,"Invalid map tile status must be explained.");
-const sandbox={state,FLOWERS,COLLECTION_MILESTONES,awardCollectionMilestones,DECORATIONS:[{name:"Saksı"},{name:"Bank"},{name:"Fener"},{name:"Taş"}],RESERVED_DECOR_AREAS:[],HOME_GARDEN_PLOT_TILES,MEADOW_PLOT_TILES,isMeadowUnlocked,isMeadowPlotTile,isPlantablePlotTile,key,waterPlant,getGrowth:()=>({ready}),notify:message=>notices.push(message),openDecorShop(){},openSeedShop(){},renderSeedShop(){},isReservedDecorTile:()=>false,updateCounts:()=>{countUpdates++},playSound:()=>{sounds++},renderCollection:()=>{collectionRenders++},draw(){},save:()=>{saves++},Date:TestDate};
+const sandbox={state,advanceOnboarding:()=>{},FLOWERS,COLLECTION_MILESTONES,awardCollectionMilestones,DECORATIONS:[{name:"Saksı"},{name:"Bank"},{name:"Fener"},{name:"Taş"}],RESERVED_DECOR_AREAS:[],HOME_GARDEN_PLOT_TILES,MEADOW_PLOT_TILES,isMeadowUnlocked,isMeadowPlotTile,isPlantablePlotTile,key,waterPlant,getGrowth:()=>({ready}),notify:message=>notices.push(message),openDecorShop(){},openSeedShop(){},renderSeedShop(){},isReservedDecorTile:()=>false,updateCounts:()=>{countUpdates++},playSound:()=>{sounds++},renderCollection:()=>{collectionRenders++},draw(){},save:()=>{saves++},Date:TestDate};
 const interact=vm.runInNewContext("("+source.slice(start,end).trim()+")",sandbox);
 interact(6,3);
 assert.equal(state.plots["6,3"],undefined,"Locked meadow beds must reject hoeing.");
