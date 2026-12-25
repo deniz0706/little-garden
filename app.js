@@ -29,10 +29,32 @@
     const p=iso(anchor.x,anchor.y),w=canvas.clientWidth,h=canvas.clientHeight;
     return{x:midpoint.x-w/2-p.x*zoom,y:midpoint.y-h*.43-p.y*zoom,zoom};
   }
-  // All render depths use the ground-contact cell, never the top of a tall prop.
+  // Shared 2.5D contract: logical ground anchors drive depth; visual height never does.
+  const RENDER_LAYER=Object.freeze({WORLD:10,FOREGROUND:20,UI:30});
   function worldDepth(x,y){return x+y}
+  function createWorldRenderItem(x,y,order,render,sequence=0,options={}){
+    if(!Number.isFinite(x)||!Number.isFinite(y))throw new TypeError("Render anchors must be finite world coordinates.");
+    if(typeof render!=="function")throw new TypeError("A render item needs a draw callback.");
+    const anchor={x,y};
+    return{
+      anchor,
+      depth:worldDepth(anchor.x,anchor.y),
+      secondary:anchor.x-anchor.y,
+      layer:Number.isFinite(options.layer)?options.layer:RENDER_LAYER.WORLD,
+      order:Number.isFinite(order)?order:0,
+      sequence,
+      render,
+      renderShadow:typeof options.renderShadow==="function"?options.renderShadow:null
+    };
+  }
   function sortWorldRenderQueue(queue){
-    return queue.sort((a,b)=>a.depth-b.depth||a.secondary-b.secondary||a.order-b.order);
+    return queue.sort((a,b)=>
+      a.depth-b.depth||
+      a.secondary-b.secondary||
+      (a.layer??RENDER_LAYER.WORLD)-(b.layer??RENDER_LAYER.WORLD)||
+      a.order-b.order||
+      (a.sequence??0)-(b.sequence??0)
+    );
   }
   function tile(x,y,color){const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*state.camera.zoom,TILE_H*state.camera.zoom,color,"#819b7040")}
   function drawProceduralFlower(x,y,type=0,scale=1,stage=4){const p=worldToScreen(x,y),z=state.camera.zoom,s=scale*z;ellipse(p.x,p.y+5*s,9*s,4*s,"#78936a66");const height=(5+stage*3)*s;ctx.strokeStyle="#66865d";ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(p.x,p.y+3*s);ctx.quadraticCurveTo(p.x-2*s,p.y-height*.55,p.x,p.y-height);ctx.stroke();ellipse(p.x-4*s,p.y-height*.4,4*s,2*s,"#85a876");ellipse(p.x+4*s,p.y-height*.65,4*s,2*s,"#85a876");const c=FLOWERS[type%FLOWERS.length].color;if(stage>=3){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ellipse(p.x+Math.cos(a)*5*s,p.y-height-2*s+Math.sin(a)*3*s,4*s,5*s,c)}ellipse(p.x,p.y-height-2*s,2.5*s,2.5*s,"#e7c66d")}else{ellipse(p.x,p.y-height,3*s,4*s,stage===0?"#b99b73":"#8eae79")}}
@@ -71,7 +93,7 @@
     for(let x=5;x<10;x++)tile(x,9,"#c8b99a");
     // World props share one stable isometric depth queue. The anchor is the
     // ground-contact point, not the visual center of a tall sprite.
-    const queue=[],enqueue=(x,y,order,render)=>queue.push({depth:worldDepth(x,y),secondary:x,order,render});
+    const queue=[],enqueue=(x,y,order,render,options)=>queue.push(createWorldRenderItem(x,y,order,render,queue.length,options));
     enqueue(8.1,5.3,0,()=>house(8.1,5.3));
     enqueue(8.0,0.65,0,()=>gardenGate(8.0,0.65));
     if(hasButterflyVisitor()){const butterfly=butterflyPosition();enqueue(butterfly.x,butterfly.y,35,()=>drawButterfly(butterfly.x,butterfly.y))}
@@ -92,8 +114,11 @@
     enqueue(10.5,8.9,22,()=>flower(10.5,8.9,2,.9));
     for(const item of state.decorations)enqueue(item.x,item.y,30,()=>drawDecoration(item));
     enqueue(state.cat.x,state.cat.y,40,cat);
-    queue.sort((a,b)=>a.depth-b.depth||a.secondary-b.secondary||a.order-b.order);
-    for(const item of queue)item.render();
+    sortWorldRenderQueue(queue);
+    for(const item of queue){
+      if(item.renderShadow)item.renderShadow();
+      item.render();
+    }
     if(state.decorationPreview){
       const preview=state.decorationPreview,p=worldToScreen(preview.x,preview.y),z=state.camera.zoom;
       diamond(p.x,p.y,TILE_W*.82*z,TILE_H*.82*z,preview.valid?"rgba(91,157,91,.32)":"rgba(190,82,72,.34)",preview.valid?"#4f965b":"#b85c52");
