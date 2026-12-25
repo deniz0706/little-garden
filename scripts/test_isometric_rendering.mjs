@@ -51,8 +51,8 @@ const capture = (x,y,order,render,options) => propItems.push(createWorldRenderIt
 const rearDraw = () => "rear", frontDraw = () => "front";
 splitProp(capture,6.1,7.7,1,rearDraw,frontDraw);
 assert.equal(propItems.length,2,"A split prop must enqueue exactly rear and front passes.");
-assert.equal(propItems[0].depth,13.35,"Rear prop part must render behind an entity on its ground-depth band.");
-assert.equal(propItems[1].depth,14.25,"Front prop part must render in front of an entity on its ground-depth band.");
+assert.ok(Math.abs(propItems[0].depth-13.35)<1e-9,"Rear prop part must render behind an entity on its ground-depth band.");
+assert.ok(Math.abs(propItems[1].depth-14.25)<1e-9,"Front prop part must render in front of an entity on its ground-depth band.");
 assert.deepEqual([propItems[0].anchor.x,propItems[0].anchor.y],[propItems[1].anchor.x,propItems[1].anchor.y],"Split prop parts must keep one logical ground anchor.");
 
 
