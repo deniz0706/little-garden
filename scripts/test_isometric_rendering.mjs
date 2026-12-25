@@ -13,17 +13,34 @@ function extract(name, nextName) {
   return source.slice(start, end).trim();
 }
 
-const worldDepth = vm.runInNewContext(`(${extract("worldDepth", "sortWorldRenderQueue")})`);
-const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueue", "tile")})`);
+const worldDepth = vm.runInNewContext(`(${extract("worldDepth", "createWorldRenderItem")})`);
+const renderLayer = vm.runInNewContext(`(${source.match(/const RENDER_LAYER=Object\\.freeze\\((\\{[^;]+\\})\\);/)?.[1] || "{}"})`);
+const createWorldRenderItem = vm.runInNewContext(`(${extract("createWorldRenderItem", "sortWorldRenderQueue")})`, { worldDepth, RENDER_LAYER: renderLayer });
+const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueue", "tile")})`, { RENDER_LAYER: renderLayer });
 assert.ok(Math.abs(worldDepth(8.1, 5.3) - 13.4) < 1e-9, "Depth must use the ground-contact world cell x+y.");
 assert.equal(worldDepth(3, 7), worldDepth(5, 5), "Cells on the same isometric depth diagonal must share depth.");
+const renderA = createWorldRenderItem(3, 7, 2, () => {}, 0);
+assert.deepEqual(
+  { anchor: renderA.anchor, depth: renderA.depth, secondary: renderA.secondary, layer: renderA.layer },
+  { anchor: { x: 3, y: 7 }, depth: 10, secondary: -4, layer: renderLayer.WORLD },
+  "Every renderable must expose its ground anchor, isometric depth, projected-X tie-break and layer."
+);
+assert.throws(() => createWorldRenderItem(NaN, 2, 0, () => {}), /finite world coordinates/);
+assert.throws(() => createWorldRenderItem(1, 2, 0, null), /draw callback/);
+const layered = [
+  createWorldRenderItem(4, 6, 0, () => {}, 0, { layer: renderLayer.FOREGROUND }),
+  createWorldRenderItem(4, 6, 0, () => {}, 1, { layer: renderLayer.WORLD })
+];
+assert.deepEqual(sortWorldRenderQueue(layered).map(item => item.layer), [renderLayer.WORLD, renderLayer.FOREGROUND]);
+const shadowItem = createWorldRenderItem(2, 3, 0, () => {}, 0, { renderShadow: () => {} });
+assert.equal(typeof shadowItem.renderShadow, "function");
 
 const queue = [
-  { id: "cat", depth: 14, secondary: 7, order: 40 },
-  { id: "right", depth: 10, secondary: 6, order: 9 },
-  { id: "left", depth: 10, secondary: 5, order: 9 },
-  { id: "same-cell-late", depth: 10, secondary: 5, order: 30 },
-  { id: "same-cell-early", depth: 10, secondary: 5, order: 10 }
+  { id: "cat", depth: 14, secondary: 0, order: 40 },
+  { id: "right", depth: 10, secondary: 1, order: 9 },
+  { id: "left", depth: 10, secondary: -1, order: 9 },
+  { id: "same-cell-late", depth: 10, secondary: -1, order: 30 },
+  { id: "same-cell-early", depth: 10, secondary: -1, order: 10 }
 ];
 const sorted = sortWorldRenderQueue(queue);
 assert.deepEqual(sorted.map(item => item.id), [
@@ -72,4 +89,4 @@ const tiedHit = nearestTile(midpoint.x, midpoint.y);
 assert.equal(tiedHit?.x, 6, "An exact overlap tie must resolve to the first tile in map scan order (X).");
 assert.equal(tiedHit?.y, 10, "An exact overlap tie must resolve to the first tile in map scan order (Y).");
 
-console.log("Isometric depth ordering, ground anchors, resized camera transforms and tile hit-testing passed.");
+console.log("2.5D render contract, depth/layer ordering, ground anchors, resized camera transforms and tile hit-testing passed.");
