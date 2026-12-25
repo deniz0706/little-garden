@@ -34,6 +34,16 @@ assert.deepEqual([splitRear.anchor.x, splitRear.anchor.y], [splitFront.anchor.x,
 assert.ok(source.includes("function enqueueSplitTree"), "Trees must use split rear/front rendering.");
 assert.ok(source.includes("function enqueueSplitHouse"), "The cottage must use split rear/front rendering.");
 
+const soilPass = source.indexOf("// Soil beds are ground surfaces");
+const worldQueue = source.indexOf("const queue=[],enqueue=");
+assert.ok(soilPass !== -1 && soilPass < worldQueue, "Planting beds must render in the ground/background pass before depth-sorted entities.");
+const plotRenderStart = source.indexOf("for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;");
+assert.ok(plotRenderStart > worldQueue, "Only planted flowers should enter the depth-sorted entity queue.");
+const plotRenderEnd = source.indexOf("\\n", plotRenderStart);
+const plotRenderBlock = source.slice(plotRenderStart, plotRenderEnd === -1 ? source.length : plotRenderEnd);
+assert.ok(!plotRenderBlock.includes("drawPlotGround"), "Soil beds must not be drawn as depth-sorted entities that can cover the cat.");
+assert.ok(source.includes("if(!state.plots[key(x,y)])drawPlotGround(x,y,false)"), "Unlocked meadow beds must use the same background ground pass.");
+
 assert.equal(renderA.layer, renderLayer.WORLD, "The default render layer must be world.");
 assert.throws(() => createWorldRenderItem(NaN, 2, 0, () => {}), /finite world coordinates/);
 assert.throws(() => createWorldRenderItem(1, 2, 0, null), /draw callback/);
