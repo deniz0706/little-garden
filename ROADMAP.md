@@ -67,19 +67,19 @@ Implementation status uses `[x]` for verified in the current build, `[~]` for pa
 
 ### P1-B3: Cat, object and discovery integration ([#148](https://github.com/deniz0706/little-garden/issues/148)) **Partial; device acceptance open**
 - [x] Connect cat behavior to valid walkable areas and placed cat objects.
-- [~] Add and validate player-triggered interactions and meaningful object/flower/visitor reactions; PR #164 adds visitor approach/reaction behavior and remains unmerged.
+- [~] Add and validate player-triggered interactions and meaningful object/flower/visitor reactions; PR #164 is merged; installed-device acceptance remains outstanding.
 - [x] Record only selected memorable first-time cat/world moments in the collection.
 **Acceptance:** the cat participates in garden life without care meters, chores or penalties.
 
 ### P1-B4: Shared world interaction and occupancy rules ([#150](https://github.com/deniz0706/little-garden/issues/150)) **Partial; device acceptance open**
 - [x] Define shared cell categories for beds, paths, water, structures, decorations and interaction hotspots.
 - [x] Use the same validation for gardening tools, decoration preview/placement/movement and cat destinations.
-- [~] Keep inventory changes atomic across place, move, cancel and remove; automated QA exists in unmerged PR #160, with device acceptance outstanding.
+- [~] Keep inventory changes atomic across place, move, cancel and remove; automated QA from PR #160 is merged; installed-device acceptance remains outstanding.
 **Acceptance:** systems agree on which spaces are occupied, walkable, plantable and interactive.
 
 ### P1-B5: Weather/time-driven garden life ([#149](https://github.com/deniz0706/little-garden/issues/149)) **Partial; device acceptance open**
 - [x] Connect a restrained set of procedural ambient moments to weather and the four local-time periods.
-- [~] Let selected moments trigger calm cat reactions; PR #164 adds visitor approach/reactions but remains unmerged. Ambient moments do not create chores or rewards.
+- [~] Let selected moments trigger calm cat reactions; PR #164 is merged; installed-device acceptance remains outstanding. Ambient moments do not create chores or rewards.
 - [x] Recalculate on app resume; never require background timers or scheduled visits.
 **Acceptance:** weather/time changes atmosphere and small behaviors without changing core plant access or creating chores.
 
@@ -356,7 +356,7 @@ The roadmap is ordered by dependency, not by the order in which ideas appeared i
 - [x] Record compatibility risks and the candidate first runtime-only interaction in [DESIGN_TO_CODE_AUDIT.md](DESIGN_TO_CODE_AUDIT.md).
 - [ ] Capture and inspect current production screenshots on the intended phone and tablet at normal and zoomed camera positions.
 - [ ] Review the actual 12+3 bed composition, pond shoreline, paths, cottage/mailbox access and interaction hotspots against those screenshots.
-- [x] Record the current-main-based validation run: PR #204 is based on current `main`, changes documentation only, and its exact-head validation passed all 51 workflow steps ([run #51818083504](https://github.com/deniz0706/little-garden/actions/runs/51818083504)). The current production Pages deployment also succeeded ([run #51817228234](https://github.com/deniz0706/little-garden/actions/runs/51817228234)).
+- [x] Record the current-main-based validation run: PR #204 is based on current `main`, changes documentation only, and its exact-head validation passed all 54 workflow steps ([run #51818766711](https://github.com/deniz0706/little-garden/actions/runs/51818766711)). The current production Pages deployment also succeeded ([run #51817228234](https://github.com/deniz0706/little-garden/actions/runs/51817228234)).
 - [x] Reconcile current-main merge state for the relevant implementation work: PRs #158, #160, #164, #191, #192, #194, #195 and #198 are merged; #200/#201/#203 are also merged. PR #204 is documentation-only and remains open.
 - [ ] Record physical touch/camera observations against the same deployed build.
 **Exit:** one agreed map/composition baseline exists. No bed, coordinate, occupancy or save changes are made during this phase.
