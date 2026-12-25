@@ -13,7 +13,7 @@ function extract(name, nextName) {
   return source.slice(start, end).trim();
 }
 
-const worldDepth = vm.runInNewContext(`(${extract("worldDepth", "sortWorldRenderQueue")})`);
+const worldDepth = vm.runInNewContext(`(${extract("worldDepth", "catGroundDepthAnchor")})`);
 const sortWorldRenderQueue = vm.runInNewContext(`(${extract("sortWorldRenderQueue", "tile")})`);
 assert.ok(Math.abs(worldDepth(8.1, 5.3) - 13.4) < 1e-9, "Depth must use the ground-contact world cell x+y.");
 assert.equal(worldDepth(3, 7), worldDepth(5, 5), "Cells on the same isometric depth diagonal must share depth.");
