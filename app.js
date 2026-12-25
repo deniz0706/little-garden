@@ -71,9 +71,9 @@
     ellipse(p.x,p.y+4*z,15*z,6*z,"#637b5a55");
     ctx.save();
     try{
+      // Rotate the complete cat around its ground anchor so head, torso, legs and tail face one direction.
       ctx.translate(p.x,p.y);
-      // Keep the torso and legs upright. Only the head turns toward the
-      // projected movement direction, so diagonal travel never rolls the cat.
+      ctx.rotate(catFacingAngle);
       if(c.moving&&!sleep&&!sit){
         const stride=catWalkStride(c.phase)*z;
         ellipse(-7*z,1*z+stride,3.2*z,2.3*z,"#f7f0dc");
@@ -87,7 +87,6 @@
       ctx.save();
       try{
         ctx.translate(0,-18*z);
-        ctx.rotate(catFacingAngle);
         ellipse(0,0,sleep?11*z:10*z,sleep?8*z:9*z,"#f7f0dc");
         ctx.fillStyle="#e9b3ad";
         ctx.beginPath();ctx.moveTo(-8*z,-5*z);ctx.lineTo(-6*z,-15*z);ctx.lineTo(-2*z,-7*z);ctx.fill();
