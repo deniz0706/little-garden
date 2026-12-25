@@ -36,7 +36,7 @@ const worldToScreen = (x, y) => ({ x: x * 10, y: y * 10 });
 const ellipse = () => {};
 const drawDecoration = vm.runInNewContext(
   "(()=>{" + source.slice(start, end) + "; return drawDecoration;})()",
-  { ctx, DECORATIONS, worldToScreen, ellipse }
+  { ctx, DECORATIONS, worldToScreen, ellipse, state: { camera: { zoom: 1 } } }
 );
 
 drawDecoration({ x: 2, y: 3, type: 0 });
