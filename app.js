@@ -78,7 +78,8 @@
     ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#7d9b70");
     ctx.restore();
   }
-  function tree(x,y){drawProceduralTreeRear(x,y)}
+  function drawProceduralTree(x,y){drawProceduralTreeRear(x,y);drawProceduralTreeFront(x,y)}
+  function tree(x,y){drawProceduralTree(x,y)}
   function enqueueSplitTree(enqueue,x,y,order){
     enqueue(x,y,order,()=>drawProceduralTreeRear(x,y),{depthOffset:-0.45});
     enqueue(x,y,order+0.01,()=>drawProceduralTreeFront(x,y),{depthOffset:0.45});
