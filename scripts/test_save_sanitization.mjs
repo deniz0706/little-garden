@@ -122,6 +122,22 @@ assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,savedAt:300,plots:{},l
   "Sayısal olmayan bakiye içeren kayıt reddedilmeli.");
 assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:1,savedAt:300,plots:{},catName:42}),oldIndexed,
   "Geçersiz kedi adı içeren kayıt reddedilmeli.");
+assert.equal(isValidSaveSnapshot({schemaVersion:2,savedAt:300,seedInventory:[1,2,3]}),false,
+  "Tek başına yüklenemeyen bir alan içeren kısmi kayıt geçerli sayılmamalı.");
+assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:2,savedAt:300,seedInventory:[1,2,3]}),oldIndexed,
+  "Daha yeni görünen kısmi kayıt sağlam eski yedeğin önüne geçmemeli.");
+assert.equal(chooseNewestSave(oldIndexed,{schemaVersion:2,savedAt:300,seedInventory:[1,2,3]}),oldIndexed,
+  "Tek başına yüklenemeyen bir envanter alanı, sağlam kaydın yerini almamalı.");
+const partialName={schemaVersion:2,savedAt:400,catName:"Yeni ama eksik"};
+assert.equal(isValidSaveSnapshot(partialName),false,
+  "Yalnızca isteğe bağlı kedi adı içeren eksik kayıt geçerli sayılmamalı.");
+assert.equal(chooseNewestSave(oldIndexed,partialName),oldIndexed,
+  "Daha yeni catName-only kayıt sağlam bahçe ilerlemesinin önüne geçmemeli.");
+const partialWorld={schemaVersion:2,savedAt:500,worldDiscoveries:["first-purr"]};
+assert.equal(isValidSaveSnapshot(partialWorld),false,
+  "Yalnızca dünya keşifleri içeren eksik kayıt geçerli sayılmamalı.");
+assert.equal(chooseNewestSave(oldIndexed,partialWorld),oldIndexed,
+  "Daha yeni worldDiscoveries-only kayıt sağlam bahçe ilerlemesinin önüne geçmemeli.");
 
 console.log("İki depo arasında en yeni geçerli kayıt seçimi testleri başarılı.");
 
@@ -150,7 +166,7 @@ async function runLoadRecoveryScenario({indexedSave,fallbackSave,writeFails=fals
           return {
             get(){
               const request={};
-              queueMicrotask(()=>{request.result=indexedValue;request.onsuccess?.()});
+              queueMicrotask(()=>{request.result=indexedValue;request.onsuccess?.();queueMicrotask(()=>tx.oncomplete?.())});
               return request;
             },
             put(value){

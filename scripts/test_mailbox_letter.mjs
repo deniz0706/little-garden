@@ -10,7 +10,7 @@ assert.notEqual(end,-1,"Posta kutusu işlevinin sonu bulunamadı.");
 
 const classes=new Set(["hidden"]);
 const defaultStart=source.indexOf("  const DEFAULT_LETTER_TEXT=");
-const defaultEnd=source.indexOf(";\n  function getLetterText(",defaultStart);
+const defaultEnd=source.indexOf(";\n  function readPrivateLetter(",defaultStart);
 assert.notEqual(defaultStart,-1,"Varsayılan mektup metni bulunamadı.");
 assert.notEqual(defaultEnd,-1,"Varsayılan mektup metni sonu bulunamadı.");
 const DEFAULT_LETTER_TEXT=vm.runInNewContext("("+source.slice(defaultStart+"  const DEFAULT_LETTER_TEXT=".length,defaultEnd)+")");
