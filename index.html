@@ -19,7 +19,7 @@
     <section class="scene-wrap" aria-label="Bahçe oyun alanı">
       <canvas id="garden" role="img" aria-describedby="hint plot-status" aria-label="İzometrik bahçe oyun alanı. Parmağınla sürükleyerek gez."></canvas>
       <div class="plot-status" id="plot-status" role="status" aria-live="polite" hidden></div>
-      <div class="scene-hint" id="hint">Bahçeni keşfetmek için sürükle</div>
+      <div class="scene-hint" id="hint" role="status" aria-live="polite"><span id="hint-text">Bahçeni keşfetmek için sürükle</span><button id="hint-dismiss" type="button" aria-label="Başlangıç ipucunu kapat" hidden>×</button></div>
       <button class="home-camera" id="camera-home" aria-label="Kamerayı başlangıca getir">⌖</button>
     </section>
     <section class="status-row">
