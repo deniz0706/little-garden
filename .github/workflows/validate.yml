@@ -58,6 +58,12 @@ jobs:
         run: node scripts/test_ambient_moments.mjs
       - name: Prosedürel çizim ve görsel dosyasız oyun testini çalıştır
         run: node scripts/test_procedural_art.mjs
+      - name: Yerleştirilmiş dekor opaklığını ve Canvas durum yalıtımını test et
+        run: node scripts/test_decoration_rendering.mjs
+      - name: Araç seçimi, kamera kaydırma ve Canvas kare temizliğini test et
+        run: node scripts/test_canvas_frame_clear.mjs
+      - name: Kedinin sekiz yönlü bakışını ve yürüyüş döngüsünü test et
+        run: node scripts/test_cat_directional_movement.mjs
       - name: İzometrik kamera projeksiyonunu test et
         run: node scripts/test_projection.mjs
       - name: İzometrik derinlik sıralaması ve zemin bağlantılarını test et

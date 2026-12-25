@@ -43,7 +43,7 @@ function createCat(itemType, weather = "cloudy", itemX = 9, itemY = 11) {
   }
   const moveCat = vm.runInNewContext(
     "(" + source.slice(moveStart, moveEnd).trim() + ")",
-    { state, DECORATIONS, recordWorldDiscovery: (id) => { if (state.worldDiscoveries.includes(id)) return false; state.worldDiscoveries.push(id); return true; }, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition, isCatWalkableAt:()=>true }
+    { state, DECORATIONS, recordWorldDiscovery: (id) => { if (state.worldDiscoveries.includes(id)) return false; state.worldDiscoveries.push(id); return true; }, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition, catScreenFacingAngle:(dx,dy)=>Math.atan2((dx+dy)*19,(dx-dy)*38)+Math.PI/2,catFacingAngle:0,isCatWalkableAt:()=>true }
   );
   return { state, moveCat };
 }

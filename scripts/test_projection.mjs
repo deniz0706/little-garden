@@ -12,7 +12,7 @@ function extract(startMarker, endMarker) {
 }
 
 const isoStart = source.indexOf("  const iso=");
-const isoEnd = source.indexOf(";\n  function resize", isoStart);
+const isoEnd = source.indexOf(";", isoStart);
 assert.notEqual(isoStart, -1, "İzometrik koordinat fonksiyonu bulunamadı.");
 assert.notEqual(isoEnd, -1, "İzometrik koordinat fonksiyonu sonu bulunamadı.");
 const isoExpression = source.slice(isoStart + "  const iso=".length, isoEnd);
