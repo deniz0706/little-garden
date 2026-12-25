@@ -95,7 +95,7 @@ const moveEnd=source.indexOf("\n  function sanitizeBackupCat",moveStart);
 const TestDate=class extends Date{static now(){return 1000}};
 const moveCat=vm.runInNewContext("("+source.slice(moveStart,moveEnd).trim()+")",{
   state,MAP_W:15,MAP_H:15,Math,Date:TestDate,DECORATIONS,
-  hasButterflyVisitor:()=>false,butterflyPosition:()=>({x:0,y:0}),isCatWalkableAt,findCatRoute
+  hasButterflyVisitor:()=>false,butterflyPosition:()=>({x:0,y:0}),catScreenFacingAngle:(dx,dy)=>Math.atan2((dx+dy)*19,(dx-dy)*38)+Math.PI/2,catFacingAngle:0,isCatWalkableAt,findCatRoute
 });
 for(let frame=0;frame<1800&&Math.hypot(state.cat.targetX-state.cat.x,state.cat.targetY-state.cat.y)>.15;frame++){
   moveCat();
