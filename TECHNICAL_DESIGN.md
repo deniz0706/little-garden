@@ -31,8 +31,12 @@ Keep simulation state separate from drawing. Rendering must not mutate game stat
 - Initial logical tile target: 64x32 world units; tune after art import.
 - World coordinates are independent from screen pixels.
 - Camera supports one-finger pan, two-finger pinch zoom anchored beneath the gesture midpoint, mouse-wheel zoom and a reset/home action. Pinch zoom is clamped to 0.65–1.5x and should not jump the scene beneath the fingers.
-- No rotation in current gift scope.
-- Draw world props through a stable back-to-front queue keyed by world-space ground anchor (x + y), with secondary x and explicit order tie-breakers. Grass/edge/path tiles and the pond remain in the terrain pass; cottage, mailbox, trees, planted plots, decorative flowers, placed decorations and the cat participate in the shared object pass. Tall sprite art must keep its logical ground-contact anchor independent from its visual top.
+- Camera rotation remains out of scope, but the approved visual direction is now whole-world **2.5D / pseudo-3D** (Issue #187). This is achieved with Canvas 2D layers, geometry, directional views, shading and occlusion, not a real 3D engine.
+- The entire visible world participates in one coherent 2.5D contract: terrain, paths, pond/water, soil/beds, flowers/plants, trees, cottage/structures, fences/props, decorations, mailbox, cat, ambient creatures and effects.
+- Every renderable entity exposes logical world position, ground-contact anchor, visual bounds, depth key, optional contact shadow and explicit occlusion behavior. Keep logical collision/hit bounds separate from visual bounds.
+- Draw world props through a stable back-to-front queue keyed by world-space ground anchor (x + y), with secondary x and explicit deterministic tie-breakers. Sprite top/height never determines ground depth. Use explicit rear/body/front layers or occlusion masks for tall objects where one anchor is insufficient.
+- Terrain base, ground details, water edges, paths and soil may use dedicated passes, but all passes must obey a documented compositing order and common camera/light convention. Moving entities must be able to pass both behind and in front of world objects according to their actual ground position.
+- Visual depth must never change occupancy, walkability, plantable cells, pathfinding, simulation coordinates, save data or interaction rules. Use procedural/test geometry to validate the architecture before final art production.
 - Interactive hit testing uses world coordinates and explicit object bounds, not only the visual sprite rectangle.
 - Essential touch targets should be larger than the visible detail where appropriate.
 - Avoid excessive canvas redraw work; use requestAnimationFrame for visual updates and separate slower state/save cadence.
@@ -40,6 +44,8 @@ Keep simulation state separate from drawing. Rendering must not mutate game stat
 ## 4. Asset pipeline
 
 Asset requirements:
+
+All final assets must be authored against the whole-world 2.5D contract in Issue #187: shared perspective, logical scale, light direction, ground-contact anchors, optional contact-shadow rules and explicit front/rear occlusion layers. A sprite that looks volumetric but has an incompatible anchor or camera angle is not acceptable. This is a final-art constraint; it does not authorize early asset production.
 - Transparent PNG or WebP, local files, 2x/3x source art with an explicitly documented in-game display size.
 - Keep interactive objects modular. Do not flatten the entire garden into one background.
 - Sprite sheets may use either a uniform frame grid (best for animation) or explicit atlas rectangles (best for category sheets with differently sized objects). Multiple manifest entries may point to the same atlas file, each with its own crop rectangle, logical display size and ground anchor. The runtime loads each shared image once and the service worker precaches each source once.
