@@ -1,6 +1,6 @@
 # Little Garden: Personal Gift Roadmap
 
-> **P0 evidence index:** [P0 Acceptance Matrix](docs/P0_ACCEPTANCE_MATRIX.md). It separates implementation, automated validation, physical-device acceptance and owner-only handoff.
+> **P0 evidence index:** [P0 Acceptance Matrix](docs/P0_ACCEPTANCE_MATRIX.md) and [Physical-Device Acceptance Runbook](docs/P0_DEVICE_ACCEPTANCE_RUNBOOK.md). They separate implementation, automated validation, physical-device acceptance and owner-only handoff.
 
 > Goal: Create a small, cozy and personal garden world to give as a New Year gift. This is not a commercial game or a public product. Prioritize gameplay, little discoveries, the cat, progression, save reliability and the letter experience. Artwork and visual polish come last; until then, keep the simple procedural Canvas drawings.
 
