@@ -10,6 +10,28 @@
 4. Record device model, OS version, browser name/version, whether the app is installed, date and time.
 5. Do not clear browser data or uninstall the existing PWA until the backup is safely stored.
 
+## G0. Map composition and camera baseline
+
+Run this section before any new pond interaction or map/layout change. Use the current production build, not a PR preview.
+
+Preferred target devices for this project:
+- Huawei MatePad 11.5 S (tablet).
+- iPhone 13 Pro (phone).
+
+Record the exact OS and browser/PWA versions used. A prior MatePad test covered PR #158 only; it does not accept the later merged rendering changes or the current production build.
+
+- [ ] Capture one screenshot at the default camera position on each device.
+- [ ] Capture one screenshot at the closest usable zoom and one at the widest usable zoom on each device.
+- [ ] Confirm all 12 home beds are visible/reachable as intended, without implying that all must fit in one viewport.
+- [ ] Confirm the three meadow beds read as a coherent small expansion and remain reachable after the gate opens.
+- [ ] Inspect the pond outline, shoreline, bridge/path connection and water hit area at each zoom level.
+- [ ] Inspect the cottage, veranda, mailbox and letter-access route. No essential hotspot should be obscured by a decoration or HUD element.
+- [ ] Pan to all map edges. Confirm the camera neither exposes unintended empty space nor traps a meaningful area outside the usable viewport.
+- [ ] Compare tap targets before and after pan/zoom. Record any hotspot that becomes misaligned or difficult to reach.
+- [ ] Keep screenshots free of private letter content, personal names and account information.
+
+Record a concise result for each device: default view, zoomed view, 12+3 bed composition, pond/path/cottage/mailbox access, camera bounds and touch-target alignment. Attach screenshots only if they contain no private content.
+
 ## A. Current-build gameplay and touch
 
 Run on the installed Android tablet and iPhone where available.
