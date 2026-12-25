@@ -182,8 +182,21 @@ This is a candidate for the first implementation PR, not a claim that it has bee
 - [ ] Capture and inspect current garden screenshots at phone and tablet viewports.
 - [ ] Verify camera bounds and touch target sizes after pan/zoom on actual devices.
 - [ ] Compare the 12+3 bed footprint against the visible composition and reachable routes.
-- [ ] Run the current automated suite against the exact current main commit and link the run.
-- [ ] Confirm current main PR/issue merge state for cat, ambient and placement work.
-- [ ] Only then select and implement the first vertical slice.
+- [x] Run the full 51-step validation suite on the documentation-only PR branch based on current `main`; no application code differs from the base: [run #51818083504](https://github.com/deniz0706/little-garden/actions/runs/51818083504).
+- [x] Confirm current PR merge state: #158/#160/#164/#191/#192/#194/#195/#198/#200/#201/#203 are merged. #204 is the current documentation PR and is not yet merged.
+- [ ] Capture and inspect the deployed garden on the intended physical phone and tablet at normal and zoomed camera positions.
+- [ ] Compare the visible 12+3 beds, pond shoreline, paths, cottage/mailbox access and interaction hotspots against those device screenshots.
+- [ ] Record physical touch, pan/pinch, target-size and camera-bound observations for the same deployed build.
+- [ ] Only after the physical composition review, close G0 and select the first vertical slice.
 
 **Conclusion:** The codebase already has meaningful map, occupancy, cat, weather, ambient and persistence foundations. The clearest low-risk gameplay gap is the pond's missing direct water response. Keep the first implementation runtime-only and isolated; do not bundle it with a map redesign or save migration.
+
+
+## 11. G0 evidence refresh (25 Dec 2026)
+
+The following repository-side checks are now confirmed:
+- Full 51-step Little Garden Validation passed on PR #204 head `94c397ffa69b4bc1dc6df748f4cba21780b8ae03`, which is based on current `main` and changes documentation only: [run #51818083504](https://github.com/deniz0706/little-garden/actions/runs/51818083504).
+- The production Pages deployment for current `main` commit `80826e555330f034c3b390ccd582c879f96c9bd0` succeeded: [run #51817228234](https://github.com/deniz0706/little-garden/actions/runs/51817228234).
+- Current implementation PR states were checked directly: #158, #160, #164, #191, #192, #194, #195, #198, #200, #201 and #203 are merged. No stale draft implementation PR is being treated as current work.
+
+**G0 remains open.** Repository inspection cannot substitute for the intended phone/tablet screenshots or actual touch observations. The remaining evidence must come from the installed/deployed build on the physical devices; do not mark map composition, camera limits or target sizes accepted from desktop/browser emulation.
