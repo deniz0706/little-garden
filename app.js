@@ -123,6 +123,39 @@
   }
   function drawProceduralPond(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y,51*z,25*z,"#9ab9ae");ellipse(p.x,p.y-2*z,44*z,19*z,"#8eb8b0");ctx.strokeStyle="#c4ddd0";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.ellipse(p.x+4*z,p.y-3*z,17*z,5*z,0,0,Math.PI*2);ctx.stroke()}
   function pond(x,y){drawProceduralPond(x,y)}
+  // G1: runtime-only pond ripples. Never saved, no reward.
+  const POND={x:3.5,y:7.3},RIPPLE_MS=900,RIPPLE_MAX=4;
+  let pondRipples=[];
+  function isPondWaterAt(px,py){
+    const p=worldToScreen(POND.x,POND.y),z=state.camera.zoom;
+    const dx=(px-p.x)/(44*z),dy=(py-(p.y-2*z))/(19*z);
+    if(dx*dx+dy*dy>1)return false;
+    const b=worldToScreen(4.45,7.35);
+    return !(Math.abs(px-b.x)<=37*z&&py>=b.y-30*z&&py<=b.y+10*z);
+  }
+  function tapPond(px,py){
+    if(!isPondWaterAt(px,py))return false;
+    const p=worldToScreen(POND.x,POND.y),z=state.camera.zoom;
+    pondRipples.push({dx:(px-p.x)/z,dy:(py-p.y)/z,at:Date.now()});
+    if(pondRipples.length>RIPPLE_MAX)pondRipples.shift();
+    playSound("water");draw();
+    if(reducedMotion)setTimeout(draw,RIPPLE_MS+20);
+    return true;
+  }
+  function drawPondRipples(){
+    const now=Date.now();
+    pondRipples=pondRipples.filter(r=>now-r.at<RIPPLE_MS);
+    if(!pondRipples.length)return;
+    const p=worldToScreen(POND.x,POND.y),z=state.camera.zoom;
+    ctx.save();
+    ctx.beginPath();ctx.ellipse(p.x,p.y-2*z,44*z,19*z,0,0,Math.PI*2);ctx.clip();
+    for(const r of pondRipples){
+      const t=reducedMotion?0.45:(now-r.at)/RIPPLE_MS;
+      ctx.strokeStyle="rgba(240,252,246,"+(0.85*(1-t))+")";ctx.lineWidth=1.5*z;
+      ctx.beginPath();ctx.ellipse(p.x+r.dx*z,p.y+r.dy*z,(4+16*t)*z,(2+7*t)*z,0,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
+  }
   function bridge(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,5,40,11,"#657e5a55");roundRect(-34,-9,68,15,4,"#9a795c");for(let i=-27;i<=27;i+=13){ctx.fillStyle="#c5a27d";ctx.fillRect(i,-9,8,15)}ctx.strokeStyle="#795f4b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-35,-12);ctx.quadraticCurveTo(0,-29,35,-12);ctx.stroke();ctx.restore()}
   function fern(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,3,15,5,"#657e5a44");for(let i=0;i<5;i++){const a=-Math.PI/2+i*.42;ctx.strokeStyle="#66865d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.cos(a)*12,Math.sin(a)*13,Math.cos(a)*22,Math.sin(a)*24);ctx.stroke();for(let j=1;j<=3;j++){const px=Math.cos(a)*j*5,py=Math.sin(a)*j*6;ellipse(px-4,py,5,2,"#86a978");ellipse(px+4,py-2,5,2,"#6f9565")}}ctx.restore()}
   function mushroomCluster(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,4,18,5,"#657e5a44");for(const [dx,dy,r,c] of [[-8,-7,7,"#c98278"],[5,-10,9,"#d69a83"],[13,-5,5,"#b77e72"]]){ctx.fillStyle="#f0e4cf";ctx.fillRect(dx-2,dy,4,10);ellipse(dx,dy,r,r*.55,c);ellipse(dx,dy-1,r*.5,1.5,"#f4d9bd")}ctx.restore()}
@@ -168,7 +201,7 @@
   function draw(){if(!ctx||!canvas.width)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvasPixelRatio,0,0,canvasPixelRatio,0,0);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#dce9d7");bg.addColorStop(1,"#cbdcc3");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
     for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const edge=Math.min(x,y,MAP_W-1-x,MAP_H-1-y);tile(x,y,edge===0?"#a8bd91":((x*7+y*11)%9===0?"#a9c294":"#b6cba0"))}
     for(let i=0;i<MAP_W;i++){const p=worldToScreen(i,0);if(i%2===0)ellipse(p.x,p.y-15*state.camera.zoom,4*state.camera.zoom,3*state.camera.zoom,"#829d73")}
-    pond(3.5,7.3);
+    pond(3.5,7.3);drawPondRipples();
     for(let x=5;x<10;x++)tile(x,9,"#c8b99a");
     // Soil beds are ground surfaces, so they belong to the background pass and never occlude the cat or other entities.
     for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);drawPlotGround(x,y,v.planted)}
@@ -713,6 +746,7 @@
     const mp=worldToScreen(6.1,7.7),cp=worldToScreen(state.cat.x,state.cat.y);
     if(Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter()}
     else if(Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){petCat()}
+    else if(tapPond(px,py)){}
     else{const tile=nearestTile(px,py);if(tile){interact(tile.x,tile.y);updatePlotStatus(tile.x,tile.y)}}
   }
   function releasePointer(event,cancelled=false){
