@@ -70,6 +70,8 @@ jobs:
         run: node scripts/test_isometric_rendering.mjs
       - name: Dokunmatik kaydırma ve pinch zoom test et
         run: node scripts/test_gestures.mjs
+      - name: Kamera pan sınırlarını test et
+        run: node scripts/test_camera_bounds.mjs
       - name: Bahçe dekorasyon yerleşimini test et
         run: node scripts/test_placement.mjs
       - name: Çiçek koleksiyonu kilometre taşlarını test et
