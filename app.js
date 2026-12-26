@@ -475,6 +475,7 @@
     if(gardenLoop){clearInterval(gardenLoop);gardenLoop=null}
     if(reducedMotion)state.cat.moving=false;
     if(document.hidden)return;
+    if(document.body?.inert)return;
     if(reducedMotion){draw();return}
     gardenLoop=setInterval(()=>{moveCat();draw()},33);
   }
@@ -644,7 +645,7 @@
       }
       item.x=x;item.y=y;state.pendingDecorationMove=null;notify(DECORATIONS[item.type].name+" taşındı. ♡");playSound("place");save();draw();return;
     }
-    if(state.tool==="decor"){if(state.decorInventory[state.selectedDecor]<1){notify("Bu dekorasyondan yok. Dükkândan alabilirsin.");openDecorShop();return}if(!canPlaceDecorationAt(x,y)){notify("Bu kare uygun değil. Açık ve boş bir bahçe karesi seç.");return}state.decorInventory[state.selectedDecor]--;state.decorations.push({x,y,type:state.selectedDecor});notify(DECORATIONS[state.selectedDecor].name+" yerleştirildi. ♡");playSound("place");renderDecorShop();save();draw();return}if(state.tool==="select"&&state.decorations.some(d=>d.x===x&&d.y===y)){const at=state.decorations.findIndex(d=>d.x===x&&d.y===y),item=state.decorations.splice(at,1)[0];state.decorInventory[item.type]++;notify("Dekorasyon kaldırıldı. Stoğuna döndü.");playSound("place");renderDecorShop();save();draw();return}if(state.tool==="select"&&state.plots[k]?.planted){if(!getGrowth(state.plots[k]).ready){notify("Bu çiçek henüz hasada hazır değil. Biraz daha büyümesine izin ver. ♡");return}const type=state.plots[k].type||0,name=FLOWERS[type].name,first=!state.discoveredFlowers.includes(type);if(isPlantablePlotTile(x,y))state.plots[k]={planted:false,tilled:true};else delete state.plots[k];state.leaves+=first?4:2;if(first)state.discoveredFlowers.push(type);const milestoneAwards=first?awardCollectionMilestones():[],milestoneBonus=milestoneAwards.reduce((sum,item)=>sum+item.reward,0);updateCounts();notify(first?name+" keşfedildi! +4 yaprak 🍃"+(milestoneBonus?" Koleksiyon ödülü: +"+milestoneBonus+" yaprak!":"")+(new Set(state.discoveredFlowers).size===6?" Çayır kapısı açıldı! Üç yeni ekim alanı seni bekliyor.":""):name+" toplandı! +2 yaprak 🍃");playSound("harvest");renderCollection();draw();save();return}if(state.tool==="select"&&state.plots[k]?.tilled&&!state.plots[k]?.planted){delete state.plots[k];notify("Boş toprak yatağı temizlendi. ♡");playSound("place");draw();save();return}if(state.tool==="hoe"){if(state.plots[k]?.planted){notify("Burada büyüyen bir çiçek var.");return}if(state.plots[k]?.tilled){notify("Bu yatak zaten hazır. Tohum ekebilir veya Seç ile temizleyebilirsin.");return}if(!isPlantablePlotTile(x,y)){notify("Burada ekim yatağı yok. Bahçedeki belirlenmiş toprak alanlarını kullan. ♡");return}state.plots[k]={planted:false,tilled:true};advanceOnboarding("soil-prepared");notify("Toprak hazırlandı. Tohumunu seçebilirsin. 🌱");playSound("place");}else if(state.tool==="seed"){const plot=state.plots[k];if(!plot?.tilled){notify("Önce toprak aracılığıyla burayı hazırla.");return}if(plot.planted){notify("Burada zaten bir çiçek var.");return}const type=state.selectedSeed||0;if((state.seedInventory[type]||0)<1){notify(FLOWERS[type].name+" tohumun kalmamış. Tohum dükkânına uğra.");openSeedShop();return}state.seedInventory[type]--;state.plots[k]={planted:true,type,plantedAt:Date.now(),wateredAt:state.weather==="rainy"?Date.now():null};advanceOnboarding("seed-planted");notify(FLOWERS[type].name+" ektin! Kalan tohum: "+state.seedInventory[type]);playSound("plant");updateCounts();renderSeedShop()}else if(state.tool==="water"){if(state.plots[k]?.planted){if(waterPlant(state.plots[k])){notify("Çiçeğin sulandı. Bundan sonraki büyümesi biraz hızlanacak! 💧");playSound("water")}else notify("Bu çiçeğin sulama desteği zaten aktif. ♡")}else notify("Önce buraya bir tohum ek.");}else if(state.tool==="cat"){catVisitorTarget=null;catVisitorReaction=null;state.cat.targetX=x;state.cat.targetY=y;state.cat.moving=true;state.cat.mood="idle";state.cat.moodUntil=0;notify((state.catName||"Minik dostun")+" sana doğru geliyor. 🐾");playSound("tap")}else{notify("Buraya bir çiçek ekebilirsin.");if(state.tool==="select")return}save()}
+    if(state.tool==="decor"){if(state.decorInventory[state.selectedDecor]<1){notify("Bu dekorasyondan yok. Dükkândan alabilirsin.");openDecorShop();return}if(!canPlaceDecorationAt(x,y)){notify("Bu kare uygun değil. Açık ve boş bir bahçe karesi seç.");return}state.decorInventory[state.selectedDecor]--;state.decorations.push({x,y,type:state.selectedDecor});notify(DECORATIONS[state.selectedDecor].name+" yerleştirildi. ♡");playSound("place");renderDecorShop();save();draw();return}if(state.tool==="select"&&state.decorations.some(d=>d.x===x&&d.y===y)){const at=state.decorations.findIndex(d=>d.x===x&&d.y===y),item=state.decorations[at];if(state.decorInventory[item.type]>=9999){notify("Stok dolu. Önce bu türden bir eşya yerleştir.");return}state.decorations.splice(at,1);state.decorInventory[item.type]++;notify("Dekorasyon kaldırıldı. Stoğuna döndü.");playSound("place");renderDecorShop();save();draw();return}if(state.tool==="select"&&state.plots[k]?.planted){if(!getGrowth(state.plots[k]).ready){notify("Bu çiçek henüz hasada hazır değil. Biraz daha büyümesine izin ver. ♡");return}const type=state.plots[k].type||0,name=FLOWERS[type].name,first=!state.discoveredFlowers.includes(type);if(isPlantablePlotTile(x,y))state.plots[k]={planted:false,tilled:true};else delete state.plots[k];state.leaves=Math.min(1000000,state.leaves+(first?4:2));if(first)state.discoveredFlowers.push(type);const milestoneAwards=first?awardCollectionMilestones():[],milestoneBonus=milestoneAwards.reduce((sum,item)=>sum+item.reward,0);updateCounts();notify(first?name+" keşfedildi! +4 yaprak 🍃"+(milestoneBonus?" Koleksiyon ödülü: +"+milestoneBonus+" yaprak!":"")+(new Set(state.discoveredFlowers).size===6?" Çayır kapısı açıldı! Üç yeni ekim alanı seni bekliyor.":""):name+" toplandı! +2 yaprak 🍃");playSound("harvest");renderCollection();draw();save();return}if(state.tool==="select"&&state.plots[k]?.tilled&&!state.plots[k]?.planted){delete state.plots[k];notify("Boş toprak yatağı temizlendi. ♡");playSound("place");draw();save();return}if(state.tool==="hoe"){if(state.plots[k]?.planted){notify("Burada büyüyen bir çiçek var.");return}if(state.plots[k]?.tilled){notify("Bu yatak zaten hazır. Tohum ekebilir veya Seç ile temizleyebilirsin.");return}if(!isPlantablePlotTile(x,y)){notify("Burada ekim yatağı yok. Bahçedeki belirlenmiş toprak alanlarını kullan. ♡");return}state.plots[k]={planted:false,tilled:true};advanceOnboarding("soil-prepared");notify("Toprak hazırlandı. Tohumunu seçebilirsin. 🌱");playSound("place");}else if(state.tool==="seed"){const plot=state.plots[k];if(!plot?.tilled){notify("Önce toprak aracılığıyla burayı hazırla.");return}if(plot.planted){notify("Burada zaten bir çiçek var.");return}const type=state.selectedSeed||0;if((state.seedInventory[type]||0)<1){notify(FLOWERS[type].name+" tohumun kalmamış. Tohum dükkânına uğra.");openSeedShop();return}state.seedInventory[type]--;state.plots[k]={planted:true,type,plantedAt:Date.now(),wateredAt:state.weather==="rainy"?Date.now():null};advanceOnboarding("seed-planted");notify(FLOWERS[type].name+" ektin! Kalan tohum: "+state.seedInventory[type]);playSound("plant");updateCounts();renderSeedShop()}else if(state.tool==="water"){if(state.plots[k]?.planted){if(waterPlant(state.plots[k])){notify("Çiçeğin sulandı. Bundan sonraki büyümesi biraz hızlanacak! 💧");playSound("water")}else notify("Bu çiçeğin sulama desteği zaten aktif. ♡")}else notify("Önce buraya bir tohum ek.");}else if(state.tool==="cat"){catVisitorTarget=null;catVisitorReaction=null;state.cat.targetX=x;state.cat.targetY=y;state.cat.moving=true;state.cat.mood="idle";state.cat.moodUntil=0;notify((state.catName||"Minik dostun")+" sana doğru geliyor. 🐾");playSound("tap")}else{notify("Buraya bir çiçek ekebilirsin.");if(state.tool==="select")return}save()}
   function petCat(){const c=state.cat;c.pets=(c.pets||0)+1;const firstPurr=recordWorldDiscovery("first-purr",false,false);c.heartUntil=Date.now()+1250;c.mood="meow";c.moodUntil=Date.now()+2200;const name=state.catName||"Minik dostun";const message=firstPurr?name+" ile ilk mırlama anınız bahçe günlüğüne eklendi. ♡":c.pets%10===0?name+" sana bayılıyor! "+c.pets+" sevgi biriktirdiniz. 💗":c.pets%5===0?name+" başını eline sürtüyor. ♡ ("+c.pets+")":name+" mırlıyor. ♡ ("+c.pets+")";notify(message);playSound("cat");updateCounts();save();draw()}
   function updateCounts(){const plants=Object.values(state.plots).filter(p=>p.planted);$("plant-count").textContent=plants.length+" çiçek";$("leaf-count").textContent=state.leaves+" yaprak";$("cat-pets").textContent=(state.cat.pets||0)+" sevgi";const ready=plants.filter(p=>getGrowth(p).ready).length;if(ready) $("plant-count").title=ready+" çiçek hasada hazır"}
   const SAVE_KEY="little-garden-save-v1",DB_NAME="little-garden",DB_VERSION=2;
@@ -662,14 +663,22 @@
     return dbPromise;
   }
   function saveSnapshot(){
-    return {schemaVersion:2,savedAt:Date.now(),plots:state.plots,leaves:state.leaves,cat:state.cat,catName:state.catName,letterOpened:state.letterOpened,seedInventory:state.seedInventory,selectedSeed:state.selectedSeed,discoveredFlowers:state.discoveredFlowers,claimedMilestones:state.claimedMilestones,decorInventory:state.decorInventory,decorations:state.decorations,worldDiscoveries:state.worldDiscoveries};
+    // Both stores must receive exactly the state at enqueue time, even if
+    // an earlier transaction is still pending. Keep the allowlist explicit.
+    const savedAt=Math.max(Date.now(),(saveSnapshot.lastStamp||0)+1);
+    saveSnapshot.lastStamp=savedAt;
+    const {plots,leaves,cat,catName,letterOpened,seedInventory,selectedSeed,
+      discoveredFlowers,claimedMilestones,decorInventory,decorations,worldDiscoveries}=state;
+    return JSON.parse(JSON.stringify({schemaVersion:2,savedAt,plots,leaves,cat,catName,
+      letterOpened,seedInventory,selectedSeed,discoveredFlowers,claimedMilestones,
+      decorInventory,decorations,worldDiscoveries}));
   }
   function sanitizeSavePlots(raw){
     const clean={};
     if(!raw||typeof raw!=="object"||Array.isArray(raw))return clean;
     for(const [position,plot] of Object.entries(raw)){
       const match=/^(\d+),(\d+)$/.exec(position);
-      if(!match)continue;
+      if(!match||position!==Number(match[1])+","+Number(match[2]))continue;
       const x=Number(match[1]),y=Number(match[2]);
       if(x<0||x>=MAP_W||y<0||y>=MAP_H||!plot||typeof plot!=="object"||Array.isArray(plot)||typeof plot.planted!=="boolean")continue;
       if(plot.planted){
@@ -712,16 +721,25 @@
     if(!hasKnownField)return false;
     state.plots=sanitizeSavePlots(s.plots);
     state.leaves=Number.isFinite(s.leaves)?Math.max(0,Math.min(1000000,Math.floor(s.leaves))):0;
-    if(s.cat&&typeof s.cat==="object"&&!Array.isArray(s.cat))state.cat=sanitizeBackupCat(s.cat);
+    state.cat=sanitizeBackupCat(s.cat&&typeof s.cat==="object"&&!Array.isArray(s.cat)?s.cat:{});
     state.catName=typeof s.catName==="string"?s.catName.slice(0,18):"";
     state.letterOpened=!!s.letterOpened;
-    if(Array.isArray(s.seedInventory))state.seedInventory=FLOWERS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(s.seedInventory[i])||0))));
+    state.seedInventory=Array.isArray(s.seedInventory)?FLOWERS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(s.seedInventory[i])||0)))):[2,2,1,0,0,0];
     state.selectedSeed=Number.isInteger(s.selectedSeed)&&s.selectedSeed>=0&&s.selectedSeed<FLOWERS.length?s.selectedSeed:0;
     state.discoveredFlowers=Array.isArray(s.discoveredFlowers)?[...new Set(s.discoveredFlowers.filter(n=>Number.isInteger(n)&&n>=0&&n<FLOWERS.length))]:[];
     state.claimedMilestones=reconcileClaimedMilestones(state.discoveredFlowers,s.claimedMilestones);
     state.worldDiscoveries=Array.isArray(s.worldDiscoveries)?[...new Set(s.worldDiscoveries.filter(id=>WORLD_DISCOVERIES.some(item=>item.id===id)))]:[];
-    if(Array.isArray(s.decorInventory))state.decorInventory=DECORATIONS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(s.decorInventory[i])||0))));
-    if(Array.isArray(s.decorations))state.decorations=s.decorations.filter(d=>d&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<MAP_W&&d.y>=0&&d.y<MAP_H&&Number.isInteger(d.type)&&d.type>=0&&d.type<DECORATIONS.length).map(d=>({x:d.x,y:d.y,type:d.type}));
+    state.decorInventory=Array.isArray(s.decorInventory)?DECORATIONS.map((_,i)=>Math.max(0,Math.min(9999,Math.floor(Number(s.decorInventory[i])||0)))):DECORATIONS.map((_,i)=>i===0?1:0);
+    state.decorations=Array.isArray(s.decorations)?s.decorations.filter(d=>d&&Number.isInteger(d.x)&&Number.isInteger(d.y)&&d.x>=0&&d.x<MAP_W&&d.y>=0&&d.y<MAP_H&&Number.isInteger(d.type)&&d.type>=0&&d.type<DECORATIONS.length).map(d=>({x:d.x,y:d.y,type:d.type})):[];
+    // One item per cell. Older overlapping entries remain owned in stock.
+    const occupied=new Set(Object.keys(state.plots));
+    state.decorations=state.decorations.filter(item=>{
+      const position=item.x+","+item.y;
+      if(!occupied.has(position)){occupied.add(position);return true}
+      state.decorInventory[item.type]=Math.min(9999,(state.decorInventory[item.type]||0)+1);
+      return false;
+    });
+    state.pendingDecorationMove=null;state.decorationPreview=null;
     return true;
   }
   function writeSave(db,snapshot){
@@ -771,6 +789,7 @@
     catch(error){console.warn("Yerel yedek okunamadı.",error)}
     const selectedSave=chooseNewestSave(indexedSave,fallbackSave);
     if(!selectedSave||!applySave(selectedSave))return;
+    saveSnapshot.lastStamp=selectedSave.savedAt||0;
     const recoveredSnapshot=saveSnapshot();
     try{localStorage.setItem(SAVE_KEY,JSON.stringify(recoveredSnapshot))}
     catch(error){console.warn("Yerel yedek güncellenemedi; mevcut kopya korunuyor.",error)}
@@ -864,6 +883,7 @@
     return ["sunny","cloudy","rainy","foggy"][hash%4];
   }
   function clock(){
+    if(restoring)return;
     const d=new Date(),hr=d.getHours(),dayKey=getLocalDayKey(d);
     state.weather=weatherForDayKey(dayKey);
     safeStorageSet("little-garden-weather-date",dayKey);
@@ -968,7 +988,7 @@
       moving:typeof cat.moving==="boolean"?cat.moving:false,
       pets:Number.isFinite(cat.pets)?Math.max(0,Math.min(1000000,Math.floor(cat.pets))):0,
       heartUntil:Number.isFinite(cat.heartUntil)?Math.max(0,cat.heartUntil):0,
-      mood:["idle","sit","sleep","meow","stretch","leap"].includes(cat.mood)?cat.mood:"idle",
+      mood:["idle","sit","sleep","meow","stretch","leap","drink"].includes(cat.mood)?cat.mood:"idle",
       moodUntil:Number.isFinite(cat.moodUntil)?Math.max(0,cat.moodUntil):0,
       nextMoodAt:Number.isFinite(cat.nextMoodAt)?Math.max(0,cat.nextMoodAt):0
     };
@@ -978,7 +998,7 @@
     if(!raw.plots||typeof raw.plots!=="object"||Array.isArray(raw.plots))throw new Error("Bahçe verisi geçersiz.");
     const plots={};
     for(const [k,v] of Object.entries(raw.plots)){
-      const match=/^(\d+),(\d+)$/.exec(k);if(!match)throw new Error("Yedekte geçersiz bahçe konumu var.");
+      const match=/^(\d+),(\d+)$/.exec(k);if(!match||k!==Number(match[1])+","+Number(match[2]))throw new Error("Yedekte geçersiz bahçe konumu var.");
       const x=Number(match[1]),y=Number(match[2]);if(x<0||x>=MAP_W||y<0||y>=MAP_H||!v||typeof v!=="object"||Array.isArray(v))throw new Error("Yedekte geçersiz tarla kaydı var.");
       if(typeof v.planted!=="boolean")throw new Error("Yedekte tarla durumu eksik.");
       if(v.planted&&(!Number.isInteger(v.type)||v.type<0||v.type>=FLOWERS.length||!Number.isFinite(v.plantedAt)||v.plantedAt<=0))throw new Error("Yedekte çiçek bilgisi geçersiz.");
@@ -1008,12 +1028,20 @@
   $("backup-close").addEventListener("click",()=>$("backup-modal").classList.add("hidden"));
   $("backup-modal").addEventListener("click",e=>{if(e.target.id==="backup-modal")$("backup-modal").classList.add("hidden")});
   $("backup-export").addEventListener("click",exportBackup);
+  let restoring=false;
   $("backup-import").addEventListener("change",async e=>{
+    if(restoring)return;
     const file=e.target.files?.[0];if(!file)return;
     try{
       if(file.size>2*1024*1024)throw new Error("Yedek dosyası 2 MB sınırını aşıyor.");
-      const parsed=JSON.parse(await file.text()),backup=validateBackup(parsed);
+      let parsed;
+      try{parsed=JSON.parse(await file.text())}catch{throw new Error("Yedek dosyası okunamadı. JSON biçimini kontrol et.")}
+      const backup=validateBackup(parsed);
       if(!confirm("Bu yedek mevcut bahçenin yerini alacak. Devam edilsin mi?"))return;
+      document.body.inert=true;
+      restoring=true;
+      syncGardenLoop();
+      await saveQueue;
       const previousSnapshot=saveSnapshot();
       if(!applySave(backup))throw new Error("Yedek uygulanamadı.");
       const persisted=await save();
@@ -1025,7 +1053,10 @@
       updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
       notify("Bahçen yedekten geri yüklendi. 🌱");
     }catch(error){notify(error.message||"Yedek dosyası okunamadı.");}
-    finally{e.target.value=""}
+    finally{
+      if(restoring){restoring=false;document.body.inert=false;syncGardenLoop()}
+      e.target.value="";
+    }
   });
   function openDecorShop(){renderDecorShop();$("decor-modal").classList.remove("hidden")}
   function canBuyDecoration(cost){
@@ -1036,7 +1067,7 @@
     // When the player has no seed or growing flower, preserve enough Yaprak to restart the garden.
     return hasSeeds||hasGrowingFlower||state.leaves-cost>=cheapestSeed;
   }
-  function renderDecorShop(){const list=$("decor-list");if(!list)return;list.replaceChildren();DECORATIONS.forEach((item,i)=>{const row=document.createElement("div");row.className="seed-row";const info=document.createElement("div");info.className="seed-info";const name=document.createElement("strong");name.textContent=item.icon+" "+item.name;const count=document.createElement("small");count.textContent=(state.decorInventory[i]||0)+" adet";info.append(name,count);const actions=document.createElement("div");actions.className="seed-actions";const place=document.createElement("button");place.textContent=state.selectedDecor===i&&state.tool==="decor"?"Seçili":"Yerleştir";place.disabled=(state.decorInventory[i]||0)<1;place.className=state.selectedDecor===i&&state.tool==="decor"?"seed-selected":"";place.addEventListener("click",()=>{state.selectedDecor=i;state.pendingDecorationMove=null;state.decorationPreview=null;state.tool="decor";draw();document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool==="decor"));$("decor-modal").classList.add("hidden");notify(item.name+" için bahçede boş bir kare seç.");save()});const buy=document.createElement("button");buy.textContent=item.cost?item.cost+" 🍃":"Ücretsiz";buy.disabled=!item.cost||!canBuyDecoration(item.cost);buy.addEventListener("click",()=>{if(!canBuyDecoration(item.cost)){notify("Bahçeyi büyütmeye devam edebilmek için en az bir tohum alabilecek kadar yaprak bırak. 🌱");return}state.leaves-=item.cost;state.decorInventory[i]=(state.decorInventory[i]||0)+1;updateCounts();renderDecorShop();save();notify(item.name+" satın alındı.")});actions.append(place,buy);row.append(info,actions);list.append(row)});$("decor-balance").textContent=state.leaves+" yaprak"}
+  function renderDecorShop(){const list=$("decor-list");if(!list)return;list.replaceChildren();DECORATIONS.forEach((item,i)=>{const row=document.createElement("div");row.className="seed-row";const info=document.createElement("div");info.className="seed-info";const name=document.createElement("strong");name.textContent=item.icon+" "+item.name;const count=document.createElement("small");count.textContent=(state.decorInventory[i]||0)+" adet";info.append(name,count);const actions=document.createElement("div");actions.className="seed-actions";const place=document.createElement("button");place.textContent=state.selectedDecor===i&&state.tool==="decor"?"Seçili":"Yerleştir";place.disabled=(state.decorInventory[i]||0)<1;place.className=state.selectedDecor===i&&state.tool==="decor"?"seed-selected":"";place.addEventListener("click",()=>{state.selectedDecor=i;state.pendingDecorationMove=null;state.decorationPreview=null;state.tool="decor";draw();document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool==="decor"));$("decor-modal").classList.add("hidden");notify(item.name+" için bahçede boş bir kare seç.");save()});const buy=document.createElement("button");buy.textContent=item.cost?item.cost+" 🍃":"Ücretsiz";buy.disabled=state.decorInventory[i]>=9999||!item.cost||!canBuyDecoration(item.cost);buy.addEventListener("click",()=>{if(state.decorInventory[i]>=9999)return;if(!canBuyDecoration(item.cost)){notify("Bahçeyi büyütmeye devam edebilmek için en az bir tohum alabilecek kadar yaprak bırak. 🌱");return}state.leaves-=item.cost;state.decorInventory[i]=(state.decorInventory[i]||0)+1;updateCounts();renderDecorShop();save();notify(item.name+" satın alındı.")});actions.append(place,buy);row.append(info,actions);list.append(row)});$("decor-balance").textContent=state.leaves+" yaprak"}
   $("decor-open").addEventListener("click",openDecorShop);
   $("decor-close").addEventListener("click",()=>$("decor-modal").classList.add("hidden"));
   $("decor-modal").addEventListener("click",e=>{if(e.target.id==="decor-modal")$("decor-modal").classList.add("hidden")});
@@ -1054,7 +1085,7 @@
     const count=new Set(state.discoveredFlowers).size,awarded=[];
     for(const item of COLLECTION_MILESTONES){
       if(count>=item.required&&!state.claimedMilestones.includes(item.id)){
-        state.claimedMilestones.push(item.id);state.leaves+=item.reward;awarded.push(item);
+        state.claimedMilestones.push(item.id);state.leaves=Math.min(1000000,state.leaves+item.reward);awarded.push(item);
       }
     }
     return awarded;
@@ -1110,8 +1141,8 @@
       const actions=document.createElement("div");actions.className="seed-actions";
       const choose=document.createElement("button");choose.type="button";choose.textContent=state.selectedSeed===i?"Seçili":"Seç";choose.className=state.selectedSeed===i?"seed-selected":"";
       choose.addEventListener("click",()=>{state.selectedSeed=i;state.tool="seed";document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool==="seed"));$("seed-modal").classList.add("hidden");renderOnboardingHint();notify(flower.name+" tohumu seçildi.");save()});
-      const buy=document.createElement("button");buy.type="button";buy.textContent="+"+flower.cost+" 🍃";buy.disabled=state.leaves<flower.cost;
-      buy.addEventListener("click",()=>{if(state.leaves<flower.cost)return;state.leaves-=flower.cost;state.seedInventory[i]=(state.seedInventory[i]||0)+1;updateCounts();renderSeedShop();save();notify(flower.name+" tohumu alındı. 🌱")});
+      const buy=document.createElement("button");buy.type="button";buy.textContent="+"+flower.cost+" 🍃";buy.disabled=state.seedInventory[i]>=9999||state.leaves<flower.cost;
+      buy.addEventListener("click",()=>{if(state.seedInventory[i]>=9999||state.leaves<flower.cost)return;state.leaves-=flower.cost;state.seedInventory[i]=(state.seedInventory[i]||0)+1;updateCounts();renderSeedShop();save();notify(flower.name+" tohumu alındı. 🌱")});
       actions.append(choose,buy);row.append(info,actions);list.append(row);
     });
     $("shop-balance").textContent=state.leaves+" yaprak";
@@ -1158,6 +1189,6 @@ Little Garden ♡`;
   });
   function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=getLetterText();state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
-  await load();beginOnboarding(!state.catName);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();moveCat();draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();moveCat();draw()});
-  if("serviceWorker"in navigator&&location.protocol!=="file:"){const registerServiceWorker=()=>navigator.serviceWorker.register("./sw.js").catch(()=>{});if(document.readyState==="complete")registerServiceWorker();else window.addEventListener("load",registerServiceWorker,{once:true})}
+  await load();beginOnboarding(!state.catName);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)moveCat();draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)moveCat();draw()});
+  if("serviceWorker"in navigator&&location.protocol!=="file:"){const registerServiceWorker=()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>notify("Çevrimdışı kurulum tamamlanamadı."));if(document.readyState==="complete")registerServiceWorker();else window.addEventListener("load",registerServiceWorker,{once:true})}
 })();
