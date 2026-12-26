@@ -4,7 +4,7 @@ import vm from "node:vm";
 
 const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 const start=source.indexOf("  function clampCamera(");
-const end=source.indexOf("\n  // All render depths",start);
+const end=source.indexOf("\n  // Shared 2.5D contract",start);
 assert.notEqual(start,-1,"Kamera sınır fonksiyonu bulunamadı.");
 assert.notEqual(end,-1,"Kamera sınır fonksiyonu sonu bulunamadı.");
 const clampCamera=vm.runInNewContext("("+source.slice(start,end).trim()+")",{
