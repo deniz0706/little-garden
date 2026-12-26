@@ -41,6 +41,7 @@
     const p=iso(anchor.x,anchor.y),w=canvas.clientWidth,h=canvas.clientHeight;
     return{x:midpoint.x-w/2-p.x*zoom,y:midpoint.y-h*.43-p.y*zoom,zoom};
   }
+  // All render depths use the ground-contact cell, never the top of a tall prop.
   function clampCamera(camera,viewportWidth=canvas.clientWidth,viewportHeight=canvas.clientHeight){
     const zoom=Math.max(.65,Math.min(1.5,Number.isFinite(camera.zoom)?camera.zoom:1));
     const minWorldX=-(MAP_H-1)*TILE_W/2-TILE_W/2;
@@ -70,7 +71,6 @@
     camera.y=Math.max(minY,Math.min(maxY,Number.isFinite(camera.y)?camera.y:0));
     return camera;
   }
-  // All render depths use the ground-contact cell, never the top of a tall prop.
   // Shared 2.5D contract: logical ground anchors drive depth; visual height never does.
   const RENDER_LAYER=Object.freeze({WORLD:10,FOREGROUND:20,UI:30});
   function worldDepth(x,y){return x+y}
