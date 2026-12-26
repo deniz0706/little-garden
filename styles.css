@@ -65,3 +65,9 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{sc
 .garden-projects summary{min-height:44px;padding:12px 0;cursor:pointer;font-weight:650}
 .garden-projects p{margin:0;padding:0 0 10px}
 #projects p{color:#355539;font-weight:600}
+#update-ready{position:absolute;right:10px;top:62px;min-height:44px;border:0;border-radius:14px;color:white;background:#435f3c}
+#moment{position:absolute;left:10px;right:10px;bottom:62px;background:#fff9e7ed;padding:10px 14px;border-radius:16px;color:#405143;font-size:13px;pointer-events:none}
+#note-editor{display:block;width:100%;font:inherit;font-size:16px;margin-block:10px}
+#note-save{min-height:44px;background:#405c40;color:#fff;border:0;border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.letter-paper,.letter-editor-card{max-height:88dvh;overflow:auto}
+.letter-state{overflow-wrap:anywhere}

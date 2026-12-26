@@ -11,7 +11,7 @@
   const WORLD_DISCOVERIES=[{id:"first-purr",title:"İlk mırlama",description:"Kedinle ilk kez sevgi dolu bir an paylaştın.",icon:"♡"},{id:"flower-visit",title:"Çiçek meraklısı",description:"Kedin bahçedeki bir çiçeği ziyaret etti.",icon:"🌼"},{id:"butterfly-play",title:"Kelebek arkadaşı",description:"Kedin bahçeye gelen kelebeği fark etti.",icon:"🦋"},{id:"bed-nap",title:"Güvenli köşe",description:"Kedin yatağında dinlendi.",icon:"🧺"},{id:"yarn-play",title:"Yün topun peşinde",description:"Kedin yün topuyla oynadı.",icon:"🧶"},{id:"water-bowl",title:"Bir yudum",description:"Kedin su kabını ziyaret etti.",icon:"🥣"},{id:"rain-shelter",title:"Yağmur molası",description:"Kedin yağmurda sığınağa geçti.",icon:"☔"},{id:"lantern-rest",title:"Fenerin altında",description:"Kedin ışıkla çevrili bankta bir süre dinlendi.",icon:"✧"}];
   const HOME_GARDEN_PLOT_TILES=[[5,10],[6,10],[7,10],[8,10],[5,11],[6,11],[7,11],[8,11],[5,12],[6,12],[7,12],[8,12]];
   const MEADOW_PLOT_TILES=[[6,3],[7,3],[8,3]];
-  const RESERVED_DECOR_AREAS=[[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
+  const RESERVED_DECOR_AREAS=[[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,3,10,12],[4,4,11,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
   // Artwork is intentionally procedural in this gameplay-first phase.
   const state={camera:{x:0,y:0,zoom:1},tool:"select",plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0,heartUntil:0},lastTime:Date.now(),weather:"sunny",catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0,0],selectedDecor:0,decorations:[],worldDiscoveries:[],pendingDecorationMove:null,decorationPreview:null,plants:[],drag:null,toastTimer:0};
   const ONBOARDING_KEY="little-garden-onboarding-v1";
@@ -998,6 +998,8 @@
       else inviteCat(x,y);
       return;
     }
+    const beforeProjects=GardenLife.projects(state);
+    const unlocked=isMeadowUnlocked();
     if(state.tool==="move"||state.tool==="decor"||state.tool==="hoe"||
        (state.tool==="select"&&(item||plot?.tilled&&!plot.planted))){
       editor.edit(()=>{
@@ -1005,6 +1007,18 @@
         interact(x,y);
       });
     }else{interact(x,y);editor.sync()}
+    const project=GardenLife.projects(state).find(note=>!beforeProjects.includes(note));
+    if(project)showMoment(project);
+    if(!unlocked&&isMeadowUnlocked()){
+      showMoment("Çayır kapısı açıldı · Köprüyü geçip üç yeni yatağa ulaşabilirsin.");
+      if(readMeadowNote())$("mailbox-open").textContent="Posta ♡";
+    }
+  }
+  function showMoment(text){
+    const moment=$("moment");
+    moment.textContent=text;moment.hidden=false;
+    clearTimeout(showMoment.timer);
+    showMoment.timer=setTimeout(()=>{moment.hidden=true},5500);
   }
   function inviteCat(x,y){
     const tool=state.tool;
@@ -1033,7 +1047,7 @@
     const mp=worldToScreen(6.1,7.7),cp=worldToScreen(state.cat.x,state.cat.y);
     const cell=nearestTile(px,py),z=state.camera.zoom;
     const occupied=cell&&(state.plots[key(cell.x,cell.y)]||state.decorations.some(d=>d.x===cell.x&&d.y===cell.y));
-    if(state.tool==="select"&&!occupied&&Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter()}
+    if(state.tool==="select"&&!occupied&&Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter();refreshNote()}
     else if(state.tool==="select"&&!occupied&&Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){petCat()}
     else if(state.tool==="select"&&!occupied&&tapPond(px,py)){
       selectedPlotTile=null;$("plot-status").hidden=false;
@@ -1422,6 +1436,24 @@
   $("shop-open").addEventListener("click",openSeedShop);
   $("seed-close").addEventListener("click",()=>$("seed-modal").classList.add("hidden"));
   $("seed-modal").addEventListener("click",e=>{if(e.target.id==="seed-modal")$("seed-modal").classList.add("hidden")});
+  // No garden snapshot, file backup, debug output or URL receives either text.
+  const NOTE_KEY="little-garden-private-meadow-note-v1";
+  function readMeadowNote(){return safeStorageGet(NOTE_KEY)||""}
+  function refreshNote(){
+    const note=$("meadow-note");
+    note.textContent=isMeadowUnlocked()?readMeadowNote():"";
+    note.hidden=!note.textContent;
+    $("mailbox-open").textContent="Posta";
+  }
+  $("note-save").addEventListener("click",()=>{
+    const value=$("note-editor").value.trim();
+    try{
+      if(value)localStorage.setItem(NOTE_KEY,value);
+      else localStorage.removeItem(NOTE_KEY);
+      refreshNote();notify(value?"Çayır notu bu cihazda kaydedildi.":"Çayır notu silindi.");
+    }catch{notify("Çayır notu kaydedilemedi.")}
+  });
+  $("mailbox-open").addEventListener("click",()=>{openLetter();refreshNote()});
   const PRIVATE_LETTER_KEY="little-garden-private-letter-v1";
   const DEFAULT_LETTER_TEXT=`Sevgili bahçıvan,
 
@@ -1449,7 +1481,10 @@ Little Garden ♡`;
     $("letter-editor-modal").classList.remove("hidden");
     $("letter-editor-text").focus();
   }
-  $("letter-edit").addEventListener("click",openLetterEditor);
+  $("letter-edit").addEventListener("click",()=>{
+    $("note-editor").value=readMeadowNote();
+    openLetterEditor();
+  });
   $("letter-editor-cancel").addEventListener("click",()=>$("letter-editor-modal").classList.add("hidden"));
   $("letter-editor-modal").addEventListener("click",e=>{if(e.target.id==="letter-editor-modal")$("letter-editor-modal").classList.add("hidden")});
   $("letter-editor-save").addEventListener("click",()=>{
@@ -1462,5 +1497,14 @@ Little Garden ♡`;
   function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=getLetterText();state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
   await load();beginOnboarding(!state.catName);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)moveCat();draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)moveCat();draw()});
-  if("serviceWorker"in navigator&&location.protocol!=="file:"){const registerServiceWorker=()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>notify("Çevrimdışı kurulum tamamlanamadı."));if(document.readyState==="complete")registerServiceWorker();else window.addEventListener("load",registerServiceWorker,{once:true})}
+  if("serviceWorker"in navigator&&location.protocol!=="file:"){
+    let controlled=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(controlled)$("update-ready").hidden=false;
+      controlled=true;
+    });
+    $("update-ready").addEventListener("click",async()=>{
+      if(!restoring&&await save())location.reload();
+    });
+    const registerServiceWorker=()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>notify("Çevrimdışı kurulum tamamlanamadı."));if(document.readyState==="complete")registerServiceWorker();else window.addEventListener("load",registerServiceWorker,{once:true})}
 })();

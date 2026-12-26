@@ -24,3 +24,25 @@ for(const type of [0,2]){
   garden.decorations[1].x=12;
   assert.equal(life.projects(garden).length,0);
 }
+
+for(const [name,first,second] of [
+  ["Ev yolu",[{x:10,y:7,type:0},{x:9,y:8,type:2}],[{x:10,y:7,type:3},{x:9,y:8,type:0}]],
+  ["Gölet kıyısı",[{x:1,y:7,type:3},{x:1,y:6,type:0}],[{x:2,y:5,type:2},{x:3,y:5,type:0}]]
+]){
+  for(const decorations of [first,second]){
+    const state={decorations,plots:{},discoveredFlowers:[]};
+    assert.ok(life.projects(state).some(note=>note.startsWith(name)));
+    state.decorations.pop();
+    assert.ok(!life.projects(state).some(note=>note.startsWith(name)));
+  }
+}
+for(const x of [6,8]){
+  const state={plots:{"7,3":{planted:true},[x+",3"]:{planted:true}},decorations:[],discoveredFlowers:[0,1,2,3,4]};
+  assert.equal(life.projects(state).length,0);
+  state.discoveredFlowers.push(5);
+  assert.match(life.projects(state)[0],/Çayır/);
+  delete state.plots["7,3"];
+  state.decorations.push({x:7,y:2,type:0});
+  assert.match(life.projects(state)[0],/Çayır/);
+}
+assert.match(life.projects({decorations:[{x:4,y:10,type:0}],plots:{"5,10":{planted:true}},discoveredFlowers:[]})[0],/Gölet kıyısı/);

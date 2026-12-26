@@ -40,9 +40,23 @@ const GardenLife = (() => {
     return items.find(seat=>seat.type===1&&items.some(other=>
       (other.type===0||other.type===2)&&nearby(seat,other)));
   }
-  function projects({decorations}) {
+  function projects({decorations,plots,discoveredFlowers}) {
     const places=[];
     if(cozySeat(decorations))places.push("Sessiz köşe · Bankın çevresi dinlenmek için hazır.");
+    const entrance=decorations.filter(d=>distance(d,{x:9,y:7})<=3.3||distance(d,{x:6,y:8})<3);
+    if(entrance.some(d=>[0,2,3].includes(d.type)&&entrance.some(o=>o!==d&&nearby(d,o)&&o.type!==d.type)))
+      places.push("Ev yolu · Verandanın çevresinde bir karşılama köşesi oluştu.");
+    const water=decorations.filter(d=>d.x>=1&&d.x<=6&&d.y>=4&&d.y<=10);
+    if(water.some(d=>[0,1,2,3].includes(d.type)&&(water.some(o=>o!==d&&nearby(d,o))||
+      Object.entries(plots).some(([key,p])=>{const [x,y]=key.split(",").map(Number);
+        return p.planted&&habitat(x,y)==="bank"&&nearby(d,{x,y});
+      }))))
+      places.push("Gölet kıyısı · Su kenarında küçük bir durak var.");
+    if(new Set(discoveredFlowers).size===6){
+      const meadow=[6,7,8].filter(x=>plots[x+",3"]?.planted);
+      if(meadow.length>=2||meadow.some(x=>decorations.some(d=>nearby({x,y:3},d))))
+        places.push("Çayır · Çiçekler kapının ötesine uzanıyor.");
+    }
     return places;
   }
   return {projects, profiles, habitats, habitat, paired, arrangement, pollinator, cozySeat};

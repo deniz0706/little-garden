@@ -15,7 +15,7 @@ const state = {
 };
 const HOME_GARDEN_PLOT_TILES = [[5,10],[6,10],[7,10],[8,10],[5,11],[6,11],[7,11],[8,11],[5,12],[6,12],[7,12],[8,12]];
 const MEADOW_PLOT_TILES = [[6,3],[7,3],[8,3]];
-const RESERVED_DECOR_AREAS = [[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
+const RESERVED_DECOR_AREAS = [[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,3,10,12],[4,4,11,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
 const DECORATIONS = [{icon:"🪴",catAction:null},{icon:"🪑",catAction:null},{icon:"🏮",catAction:null},{icon:"🪨",catAction:null},{icon:"🛏️",catAction:"sleep"}];
 const key = (x,y) => x+","+y;
 const isMeadowUnlocked = () => true;
