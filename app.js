@@ -26,7 +26,7 @@
   const key=(x,y)=>x+","+y;
   const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
   let canvasPixelRatio=1;
-  function resize(){const r=canvas.getBoundingClientRect();canvasPixelRatio=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*canvasPixelRatio);canvas.height=Math.round(r.height*canvasPixelRatio);ctx.setTransform(canvasPixelRatio,0,0,canvasPixelRatio,0,0);draw()}
+  function resize(){const r=canvas.getBoundingClientRect();canvasPixelRatio=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*canvasPixelRatio);canvas.height=Math.round(r.height*canvasPixelRatio);ctx.setTransform(canvasPixelRatio,0,0,canvasPixelRatio,0,0);clampCamera(state.camera);draw()}
   function roundRect(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
   function diamond(x,y,w,h,fill,stroke){ctx.beginPath();ctx.moveTo(x,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x,y+h/2);ctx.lineTo(x-w/2,y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
   function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
@@ -40,6 +40,35 @@
   function cameraForPinch(anchor,midpoint,zoom){
     const p=iso(anchor.x,anchor.y),w=canvas.clientWidth,h=canvas.clientHeight;
     return{x:midpoint.x-w/2-p.x*zoom,y:midpoint.y-h*.43-p.y*zoom,zoom};
+  }
+  function clampCamera(camera,viewportWidth=canvas.clientWidth,viewportHeight=canvas.clientHeight){
+    const zoom=Math.max(.65,Math.min(1.5,Number.isFinite(camera.zoom)?camera.zoom:1));
+    const minWorldX=-(MAP_H-1)*TILE_W/2-TILE_W/2;
+    const maxWorldX=(MAP_W-1)*TILE_W/2+TILE_W/2;
+    const minWorldY=-TILE_H/2;
+    const maxWorldY=((MAP_W-1)+(MAP_H-1))*TILE_H/2+TILE_H/2;
+    const mapWidth=(maxWorldX-minWorldX)*zoom;
+    const mapHeight=(maxWorldY-minWorldY)*zoom;
+    let minX,maxX,minY,maxY;
+    if(mapWidth<=viewportWidth){
+      minX=-viewportWidth/2-minWorldX*zoom;
+      maxX=viewportWidth/2-maxWorldX*zoom;
+    }else{
+      minX=viewportWidth/2-maxWorldX*zoom;
+      maxX=-viewportWidth/2-minWorldX*zoom;
+    }
+    const verticalOrigin=viewportHeight*.43;
+    if(mapHeight<=viewportHeight){
+      minY=-verticalOrigin-minWorldY*zoom;
+      maxY=viewportHeight-verticalOrigin-maxWorldY*zoom;
+    }else{
+      minY=viewportHeight-verticalOrigin-maxWorldY*zoom;
+      maxY=-verticalOrigin-minWorldY*zoom;
+    }
+    camera.zoom=zoom;
+    camera.x=Math.max(minX,Math.min(maxX,Number.isFinite(camera.x)?camera.x:0));
+    camera.y=Math.max(minY,Math.min(maxY,Number.isFinite(camera.y)?camera.y:0));
+    return camera;
   }
   // All render depths use the ground-contact cell, never the top of a tall prop.
   // Shared 2.5D contract: logical ground anchors drive depth; visual height never does.
@@ -779,18 +808,18 @@
       const points=[...activePointers.values()].slice(0,2),midpoint=pointMidpoint(points[0],points[1]);
       const distance=pointDistance(points[0],points[1]);
       const zoom=Math.max(.65,Math.min(1.5,gesture.initialZoom*distance/gesture.initialDistance));
-      state.camera=cameraForPinch(gesture.anchor,midpoint,zoom);draw();
+      state.camera=clampCamera(cameraForPinch(gesture.anchor,midpoint,zoom));draw();
     }else if(gesture&&gesture.pointerId===event.pointerId){
       const dx=point.x-gesture.last.x,dy=point.y-gesture.last.y;
       if(pointDistance(point,gesture.start)>5)gesture.moved=true;
-      if(gesture.moved){gesture.type="pan";state.camera.x+=dx;state.camera.y+=dy;draw()}
+      if(gesture.moved){gesture.type="pan";state.camera.x+=dx;state.camera.y+=dy;clampCamera(state.camera);draw()}
       gesture.last=point;
     }
   });
   canvas.addEventListener("pointerup",event=>releasePointer(event,false));
   canvas.addEventListener("pointercancel",event=>releasePointer(event,true));
   canvas.addEventListener("lostpointercapture",event=>{if(activePointers.has(event.pointerId))releasePointer(event,true)});
-  canvas.addEventListener("wheel",event=>{event.preventDefault();state.camera.zoom=Math.max(.65,Math.min(1.5,state.camera.zoom*(event.deltaY>0?.92:1.08)));draw()},{passive:false});
+  canvas.addEventListener("wheel",event=>{event.preventDefault();state.camera.zoom=Math.max(.65,Math.min(1.5,state.camera.zoom*(event.deltaY>0?.92:1.08)));clampCamera(state.camera);draw()},{passive:false});
   document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tool").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));state.pendingDecorationMove=null;state.decorationPreview=null;state.tool=b.dataset.tool;renderOnboardingHint();draw();notify(({select:"Bahçeyi keşfet",hoe:"Toprağı hazırlamak için dokun",seed:"Tohum ekmek için toprağa dokun",water:"Sulamak için çiçeğe dokun",cat:"Kediyi göndermek için bir yere dokun",decor:"Dekorasyonu yerleştirmek için boş bir kareye dokun",move:"Dekorasyonu seç, sonra boş bir kareye dokun"})[state.tool])}));
   $("hint-dismiss").addEventListener("click",dismissOnboarding);
   $("camera-home").addEventListener("click",()=>{state.camera={x:0,y:0,zoom:1};draw()});
