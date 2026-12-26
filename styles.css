@@ -61,3 +61,7 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{sc
   .toolbar{height:56px;padding-block:2px}
   .scene-hint.onboarding{font-size:11px;padding:4px 8px}
 }
+.garden-projects{padding:0 12px;background:#eef2e4;border-radius:14px;margin:8px 0 14px;font-size:13px;line-height:1.45}
+.garden-projects summary{min-height:44px;padding:12px 0;cursor:pointer;font-weight:650}
+.garden-projects p{margin:0;padding:0 0 10px}
+#projects p{color:#355539;font-weight:600}

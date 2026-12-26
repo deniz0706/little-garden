@@ -15,3 +15,12 @@ for(const [type,{partner}] of life.profiles.entries()){
 assert.equal(life.habitat(5,10),"bank");
 assert.equal(life.habitat(7,10),"sun");
 assert.equal(life.habitat(8,12),"shade");
+
+for(const type of [0,2]){
+  const garden={decorations:[{type:1,x:1,y:2},{type,x:2,y:3}],plots:{},discoveredFlowers:[]};
+  const note=life.projects(garden)[0];
+  assert.match(note,/Sessiz köşe/);
+  assert.equal(life.projects(JSON.parse(JSON.stringify(garden)))[0],note);
+  garden.decorations[1].x=12;
+  assert.equal(life.projects(garden).length,0);
+}

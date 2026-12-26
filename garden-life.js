@@ -40,5 +40,10 @@ const GardenLife = (() => {
     return items.find(seat=>seat.type===1&&items.some(other=>
       (other.type===0||other.type===2)&&nearby(seat,other)));
   }
-  return {profiles, habitats, habitat, paired, arrangement, pollinator, cozySeat};
+  function projects({decorations}) {
+    const places=[];
+    if(cozySeat(decorations))places.push("Sessiz köşe · Bankın çevresi dinlenmek için hazır.");
+    return places;
+  }
+  return {projects, profiles, habitats, habitat, paired, arrangement, pollinator, cozySeat};
 })();

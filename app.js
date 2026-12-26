@@ -1369,6 +1369,9 @@
       detail.textContent=found?profile.shape+" · "+flower.hours+" saat · "+GardenLife.habitats[profile.habitat]+" · "+FLOWERS[profile.partner].name+" ile uyumlu":"İlk hasadını bekliyor";
       info.append(name,detail);row.append(swatch,info);list.append(row);
     });
+    $("projects").replaceChildren(...GardenLife.projects(state).map(note=>{
+      const paragraph=document.createElement("p");paragraph.textContent=note;return paragraph;
+    }));
     const discoveryList=$("world-discovery-list");
     if(discoveryList){
       discoveryList.replaceChildren();
