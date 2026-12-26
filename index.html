@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#e9efdf">
   <meta name="description" content="Kendi küçük bahçeni kur, çiçeklerini büyüt ve minik dostunla vakit geçir.">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -17,9 +17,13 @@
       <div class="weather-pill" role="status" aria-live="polite"><span id="weather-icon">☀</span><span id="weather-label">Güneşli</span></div>
     </header>
     <section class="scene-wrap" aria-label="Bahçe oyun alanı">
-      <canvas id="garden" role="img" aria-describedby="hint plot-status" aria-label="İzometrik bahçe oyun alanı. Parmağınla sürükleyerek gez."></canvas>
+      <canvas id="garden" tabindex="0" role="application" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter Escape" aria-describedby="hint plot-status" aria-label="İzometrik bahçe oyun alanı. Parmağınla sürükleyerek gez."></canvas>
       <div class="plot-status" id="plot-status" role="status" aria-live="polite" hidden></div>
       <div class="scene-hint" id="hint" role="status" aria-live="polite"><span id="hint-text">Bahçeni keşfetmek için sürükle</span><button id="hint-dismiss" type="button" aria-label="Başlangıç ipucunu kapat" hidden>×</button></div>
+      <div class="edit-actions">
+        <button id="undo" hidden>Geri al</button>
+        <button id="cancel-edit" hidden>Vazgeç</button>
+      </div>
       <button class="home-camera" id="camera-home" aria-label="Kamerayı başlangıca getir">⌖</button>
     </section>
     <section class="status-row">
@@ -28,6 +32,7 @@
       <div><span class="status-icon">🌷</span><span id="plant-count">0 çiçek</span></div>
       <div><span class="status-icon">🐾</span><span id="cat-pets">0 sevgi</span></div>
       <button class="shop-open" id="shop-open" type="button">Tohumlar</button>
+      <button class="shop-open" id="use-object" aria-pressed="false">Kullan</button>
       <button class="shop-open backup-open" id="backup-open" type="button">Yedek</button>
       <button class="shop-open collection-open" id="collection-open" type="button">Kitap</button>
       <button class="shop-open" id="decor-open" type="button">Dekor</button>
@@ -42,7 +47,7 @@
       <button class="tool" data-tool="water" aria-pressed="false" aria-label="Çiçekleri sula"><span>💧</span><small>Sula</small></button>
       <button class="tool" data-tool="cat" aria-pressed="false" aria-label="Kediyi gönder"><span>🐾</span><small>Kedi</small></button>
       <button class="tool" data-tool="decor" aria-pressed="false" aria-label="Dekorasyon yerleştir"><span>🪴</span><small>Dekor</small></button>
-      <button class="tool" data-tool="move" aria-pressed="false" aria-label="Dekorasyonu taşı"><span>↔️</span><small>Taşı</small></button>
+      <button class="tool" data-tool="move" aria-pressed="false" aria-label="Yatak, çiçek veya dekorasyon taşı"><span>↔️</span><small>Taşı</small></button>
     </nav>
     <footer class="bottom-note">Yavaşla, nefes al. Burası senin küçük bahçen. <span>♡</span></footer>
   </main>
@@ -56,6 +61,7 @@
   <section class="seed-modal hidden letter-editor-modal" id="letter-editor-modal" role="dialog" aria-modal="true" aria-labelledby="letter-editor-title"><article class="seed-card letter-editor-card"><header><div><p>SADECE BU CİHAZDA</p><h2 id="letter-editor-title">Mektubu kişiselleştir</h2></div><strong>♡</strong></header><p class="seed-intro">Kendi mesajını yaz. Bu metin yalnızca bu cihazın tarayıcısında saklanır; bahçe yedeğine veya herkese açık proje dosyalarına eklenmez.</p><label class="letter-editor-label" for="letter-editor-text">Mektup metni</label><textarea id="letter-editor-text" rows="9" maxlength="1800" aria-describedby="letter-editor-note"></textarea><p class="letter-editor-note" id="letter-editor-note"><code>{kedi}</code> yazdığın yerlerde kedinin adı otomatik görünür.</p><div class="letter-editor-actions"><button id="letter-editor-save" type="button">Kaydet</button><button id="letter-editor-reset" type="button">Varsayılan mektup</button><button id="letter-editor-cancel" type="button">Vazgeç</button></div></article></section>
   <section class="seed-modal install-modal hidden" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-title"><article class="seed-card"><header><div><p>LITTLE GARDEN</p><h2 id="install-title">Bahçeni ana ekrana ekle</h2></div><strong>♡</strong></header><p class="seed-intro" id="install-instructions">Little Garden'ı uygulama gibi kullanmak için ana ekrana ekleyebilirsin.</p><ol class="install-steps" id="install-steps"></ol><button id="install-close" class="seed-close" type="button">Bahçeye dön</button></article></section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./garden-design.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

@@ -43,3 +43,21 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{sc
 .status-row{height:44px;min-height:44px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;gap:10px;padding:0 8px;scrollbar-width:none;overscroll-behavior-x:contain;white-space:nowrap}.status-row>*{flex:0 0 auto}.status-row::-webkit-scrollbar{display:none}
 
 .scene-hint.onboarding{pointer-events:none;display:flex;align-items:center;gap:9px;max-width:calc(100% - 24px);white-space:normal;text-align:center;line-height:1.4;padding:8px 10px}.scene-hint.onboarding button{pointer-events:auto;flex:none;width:24px;height:24px;border:0;border-radius:50%;background:#e7eddf;color:#5f7857;font-size:17px;line-height:1;cursor:pointer}.scene-hint.onboarding #hint-text{max-width:310px}
+
+/* Keep transient controls away from the home beds and the camera button. */
+#game-shell{height:100%;padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right))}
+.scene-hint.onboarding{width:max-content;bottom:auto;top:10px;left:10px;transform:none;max-width:calc(100% - 74px);border-radius:14px;color:#405143}
+.scene-hint.onboarding.hide{display:none}
+.edit-actions{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.edit-actions button,#use-object[aria-pressed=true]{border:1px solid #506849;border-radius:15px;background:#405c40;color:#fff;min-height:44px;padding:6px 12px}
+.plot-status{pointer-events:none;background:#fffdf3ed;color:#3c5138}
+.toolbar{overflow-x:auto}
+.tool{min-width:44px}
+#garden:focus-visible{outline-offset:-4px}
+@media(max-height:510px){
+  #game-shell{gap:3px;padding-block:3px}
+  .topbar,.bottom-note{display:none}
+  .scene-wrap{min-height:100px}
+  .toolbar{height:56px;padding-block:2px}
+  .scene-hint.onboarding{font-size:11px;padding:4px 8px}
+}
