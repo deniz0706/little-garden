@@ -80,6 +80,28 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.waitForFunction(()=>document.querySelector("#garden").clientWidth<400);
   await press("#camera-home");
+  // Holding an inventory item switches from camera pan to an explicit drag.
+  await tool("decor");
+  const drag=async cancel=>canvas.evaluate(async(el,cancel)=>{
+    const rect=el.getBoundingClientRect();
+    const trigger=(name,x,y)=>{
+      const point=el.projectGardenPoint(x,y);
+      el.dispatchEvent(new PointerEvent("pointer"+name,{pointerId:11,pointerType:"touch",
+        clientX:rect.left+point.x,clientY:rect.top+point.y,bubbles:true}));
+    };
+    trigger("down",3,3);
+    await new Promise(resolve=>setTimeout(resolve,390));
+    trigger("move",4,3);
+    const preview=qa.world.decorationPreview;
+    trigger(cancel?"cancel":"up",4,3);
+    return preview;
+  },cancel);
+  assert.equal((await drag(true)).valid,true);
+  assert.equal((await read()).decorations.length,0);
+  assert.equal((await drag(false)).x,4);
+  assert.deepEqual((await read()).decorations,[{x:4,y:3,type:0}]);
+  await press("#undo");
+  assert.equal((await read()).decorInventory[0],1);
   await tool("hoe");await tap(6,10);
   await tool("seed");await tap(6,10);
   await tool("water");await tap(6,10);
@@ -96,7 +118,8 @@ try{
   await page.reload();
   await page.waitForFunction(()=>window.qa?.world.catName==="QA");
   assert.deepEqual((await read()).plots["7,10"],planted.plots["6,10"]);
-  await tool("hoe");await canvas.focus();await page.keyboard.press("ArrowDown");await page.keyboard.press("Enter");
+  await tool("hoe");await canvas.focus();await page.keyboard.press("ArrowRight");await page.keyboard.press("ArrowDown");await page.keyboard.press("Enter");
+  assert.equal((await read()).plots["8,10"].tilled,true);
   await page.keyboard.press("Escape");
   assert.equal(await page.locator('[data-tool="select"]').getAttribute("aria-pressed"),"true");
 

@@ -24,7 +24,7 @@ await page.route("**/app.js",route=>route.fulfill({contentType:"application/java
       }
       return state.decorations.length;
     },
-    run(offset){
+    run(){
       const samples=[];
       for(let i=0;i<100;i++){
         state.weather=["rainy","cloudy","sunny","foggy"][i%4];
@@ -53,11 +53,11 @@ try{
   await page.click("#cat-name-save");
   const count=await page.evaluate(()=>qa.prepare());
   assert.ok(count>=40);
-  await page.evaluate(()=>qa.run(0));
+  await page.evaluate(()=>qa.run());
   const before=await counters(),samples=[];
   for(let i=0;i<12;i++){
     if(i%3===0)await page.setViewportSize(i%2?{width:390,height:844}:{width:1180,height:820});
-    samples.push(...await page.evaluate(i=>qa.run(i),i));
+    samples.push(...await page.evaluate(()=>qa.run()));
     assert.deepEqual(await page.evaluate(()=>qa.invariant()),[count,15,0,0,true]);
   }
   const after=await counters();
