@@ -1,5 +1,24 @@
 # Little Garden: Personal Gift Roadmap
 
+## Integration branch evidence
+
+[PR #208](https://github.com/deniz0706/little-garden/pull/208) includes #207. Checkmarks below include branch implementation through c9170cd. They do not imply merge, deployment or physical acceptance. Older main and deployment reports describe their original revisions. See the [test matrix](docs/P0_ACCEPTANCE_MATRIX.md) for the current split.
+
+- **G0–G1** — Retain the 15×15 grid and 12+3 plots. Cross the water at x=4 from y=9 to y=5. The approach joins the cottage, mailbox and marked meadow gate. Test shore taps separately from the deck. The cat can pause by the pond. No fish system is planned in this pass.
+- **G2–G3** — Shape clusters by preparing or clearing eligible cells. Move or swap beds, including growing flowers. Preview and cancel object placement, drag after holding or use taps, and undo one compatible edit. Stones remain walkable. Pots display discovered species. Six profiles describe shape, habitat and neighbors without growth penalties. The selected seed already persists. Reassess any additional shortcut on hardware.
+- **G4–G5** — Use a lamp, invite the cat or arrange a seat. The first sitting-corner slice (a21210a) was validated before extending the book (f34fd39). The four places reflect the current layout and can change freely. There are no claim flags or payouts.
+
+| Place | Example | Alternative nearby arrangement |
+|---|---|---|
+| Quiet corner | Bench and pot | Bench and lamp |
+| Cottage approach | Stone and lamp | Stone and pot |
+| Shore | Pot and bench | Pot beside a planted bank bed |
+| Open meadow | Two planted beds | One planted bed near decor |
+
+- **G6–G7** — Rest by a lit lamp can enter the existing book. Flower pairs attract a visitor. Four lighting periods complement weather, rain clearing and shelter. Short action sounds respect the sound preference. Continuous ambience and seasonal changes remain deferred.
+- **G8–G9** — Check keyboard and touch cancellation, reduced motion, and immediate mailbox reading. An optional device-local note appears after meadow unlock. Real content and handoff belong to the owner. Envelope styling stays in the final phase.
+- **#187** — Procedural gait, contact shadows, depth and split bridge rails are ready for device inspection. Final assets and sprite integration remain outside this branch.
+
 > **P0 evidence index:** [P0 Acceptance Matrix](docs/P0_ACCEPTANCE_MATRIX.md) and [Physical-Device Acceptance Runbook](docs/P0_DEVICE_ACCEPTANCE_RUNBOOK.md). They separate implementation, automated validation, physical-device acceptance and owner-only handoff.
 
 > **Revised product direction (Dec 25, 2026):** Little Garden is a compact, deep, player-owned garden, not a large world or a task simulator. The gameplay target is to create the garden, grow distinctive flowers and spend time in it. See [GAME_VISION.md](GAME_VISION.md), [CORE_GAMEPLAY_DESIGN.md](CORE_GAMEPLAY_DESIGN.md) and [WORLD_INTERACTION_DESIGN.md](WORLD_INTERACTION_DESIGN.md). These are target specifications; proposed mechanics are not implemented until code and acceptance evidence confirm them.
@@ -91,15 +110,15 @@ Implementation status uses `[x]` for verified in the current build, `[~]` for pa
 **Acceptance:** automated first-run and returning-player flows pass. Physical installed-device first-run and mailbox-discoverability acceptance remains open under #140/#4.
 
 ### P1-I: Living garden moments and discoveries ([#141](https://github.com/deniz0706/little-garden/issues/141))
-- [~] Define a small, restrained set of ambient visitors and events (a butterfly visitor is implemented; broader ambient variety remains).
-- [~] Add occasional world moments that can be noticed without requiring a response or creating chores.
-- [~] Expand cat reactions to nearby visitors and points of interest while keeping behavior calm and non-blocking.
-- [~] Record only meaningful first-time discoveries so they can be revisited in the collection.
+- [x] Define a small, restrained set of ambient visitors and events (birds, butterfly, pollinator and fireflies).
+- [x] Add occasional world moments that can be noticed without requiring a response or creating chores.
+- [x] Expand cat reactions to nearby visitors and points of interest while keeping behavior calm and non-blocking.
+- [x] Record only meaningful first-time discoveries so they can be revisited in the collection.
 **Acceptance:** ambient events are infrequent, deterministic enough to test, inexpensive to render and never create deadlines, penalties or required daily attendance. Keep new creatures and effects procedural until the final art phase.
 
 ### P0-J: Collection and gentle progression ([#142](https://github.com/deniz0706/little-garden/issues/142))
 - [x] Complete a compact collection view for the six flower species with discovered/undiscovered states.
-- [x] Decide which cat/world moments deserve a discovery entry; seven selected cat/world moments are represented, without collecting every ambient animation.
+- [x] Decide which cat/world moments deserve a discovery entry; eight selected cat/world moments are represented, without collecting every ambient animation.
 - [x] Add a simple way to revisit discovered garden moments in the collection view.
 - [x] Define bounded, one-time rewards for selected meaningful discoveries; persist claim IDs atomically to prevent duplicate rewards.
 - [x] Review the progression path from first flower to the six-flower meadow unlock and ensure it feels understandable without grinding.
@@ -113,8 +132,8 @@ Implementation status uses `[x]` for verified in the current build, `[~]` for pa
 **Acceptance:** automated placement/transaction/projection checks pass. Current installed-device acceptance and larger-count/long-session profiling remain open under #143/#155.
 
 ### P1-L: Time, seasons and atmosphere ([#144](https://github.com/deniz0706/little-garden/issues/144))
-- [~] Complete the four local-time periods (morning, afternoon, evening, night) with restrained ambient changes.
-- [~] Review cat preferences and behavior across the day without making them time-gated chores.
+- [x] Complete the four local-time periods (morning, afternoon, evening, night) with restrained ambient changes.
+- [x] Review cat preferences and behavior across the day without making them time-gated chores.
 - [ ] Decide whether seasons change automatically, are selected manually or remain a single spring setting for this gift.
 - [ ] Only if the seasonal scope is approved, implement a lightweight season state and define how it affects ambience and plants.
 - [x] Add reduced-motion behavior and verify readable contrast, safe areas and phone/tablet layouts (implementation merged; full device/layout acceptance remains tracked separately).
@@ -182,10 +201,10 @@ The mechanics audit is extended with reliability, interaction, privacy and devic
 - [~] **#4/#5 final acceptance:** automated browser checks pass; real phone/tablet gameplay, install/update, offline and backup-transfer acceptance remain.
 
 ### P1: Cross-system edge cases and quality
-- [ ] **#152 Inventory transactions:** purchase, reward, placement, move, cancel, remove and refund are atomic; no negative balance, duplicated object or lost item.
+- [~] **#152 Inventory transactions:** purchase, reward, placement, move, cancel, remove and refund are atomic; no negative balance, duplicated object or lost item.
 - [x] **#153 Deterministic simulation:** clock rollback/forward, midnight, date/timezone changes, long absence, rain deduplication and resume edge cases are covered; issue #153 is closed.
 - [~] **#154 Interaction/accessibility:** reduced-motion and mobile accessibility fixes are merged; the full control/hit-region and device interaction audit remains open.
-- [ ] **#155 Performance/compatibility:** profile Canvas, memory, idle/background work and large object counts on phone/tablet; test viewport resize/orientation and supported browsers.
+- [~] **#155 Performance/compatibility:** profile Canvas, memory, idle/background work and large object counts on phone/tablet; test viewport resize/orientation and supported browsers.
 
 ### QA dependency order
 1. #157 establishes the traceable matrix and records the baseline.
@@ -221,7 +240,7 @@ Track four separate states: **implemented**, **automated-tested**, **manual-test
 1. [x] Establish the tool/action flow: prepare soil, plant, water, wait and harvest.
 2. [x] Six flower types and five mapped growth stages are implemented.
 3. [x] Growth uses elapsed timestamps, so it progresses while the PWA is closed.
-4. [x] Watering gives a bounded growth bonus; rain waters exposed beds once per day.
+4. [x] Watering gives a bounded growth bonus; rain waters once per planting.
 5. [x] Plants do not die; no punitive plant-failure state exists. Cosmetic droop/recovery animation is deferred with final art.
 6. [x] Harvest rewards Yaprak and records first-time flower discoveries.
 7. [x] Seed inventory, seed shop and basic decoration shop are implemented.
@@ -334,7 +353,7 @@ A merged PR is not proof that the feature works on a real device. Keep implement
 
 The complete 32-page report and all 36 proposals (Ö1–Ö36) are recorded in [GEMINI_RESEARCH_REVIEW.md](GEMINI_RESEARCH_REVIEW.md). That document is the decision register and rationale. **This section is the execution roadmap:** it translates the accepted and modified proposals into ordered work packages, dependencies and acceptance criteria.
 
-The report's old code/issue/PR snapshot is historical only. Current implementation status comes from the current-main audit in [DESIGN_TO_CODE_AUDIT.md](DESIGN_TO_CODE_AUDIT.md), current code and current GitHub records.
+The report's old code/issue/PR snapshot is historical only. For the earlier baseline see the audit in [DESIGN_TO_CODE_AUDIT.md](DESIGN_TO_CODE_AUDIT.md), current code and current GitHub records.
 
 ### Proposal disposition at a glance
 
@@ -355,119 +374,119 @@ The roadmap is ordered by dependency, not by the order in which ideas appeared i
 - [x] Audit current pond, cat, weather/time, ambient, collection and persistence foundations.
 - [x] Record compatibility risks and the candidate first runtime-only interaction in [DESIGN_TO_CODE_AUDIT.md](DESIGN_TO_CODE_AUDIT.md).
 - [ ] Capture and inspect current production screenshots on the intended phone and tablet at normal and zoomed camera positions.
-- [ ] Review the actual 12+3 bed composition, pond shoreline, paths, cottage/mailbox access and interaction hotspots against those screenshots.
+- [~] Review the actual 12+3 bed composition, pond shoreline, paths, cottage/mailbox access and interaction hotspots against those screenshots.
 - [x] Record the current-main-based validation run: PR #204 is based on current `main`, changes documentation only, and its exact-head validation passed all 54 workflow steps ([run #51819941758](https://github.com/deniz0706/little-garden/actions/runs/51819941758)). The current production Pages deployment also succeeded ([run #51820267917](https://github.com/deniz0706/little-garden/actions/runs/51820267917)).
-- [x] Reconcile current-main merge state for the relevant implementation work: PRs #158, #160, #164, #191, #192, #194, #195 and #198 are merged; #200/#201/#203 are also merged. PR #204 is documentation-only and remains open.
+- [x] Reconcile current-main merge state for the relevant implementation work: PRs #158, #160, #164, #191, #192, #194, #195 and #198 are merged; #200/#201/#203 are also merged. This is the historical #204 audit. PR #205 subsequently landed the pond interaction.
 - [ ] Record physical touch/camera observations against the same deployed build.
 **Exit:** one agreed map/composition baseline exists. No bed, coordinate, occupancy or save changes are made during this phase.
 
 ### G1. Make the pond a real, touchable destination
 **Priority: first low-risk gameplay slice.** Related proposals: Ö15, a constrained part of Ö17 and the future cat/bench link in Ö13.
 
-- [ ] Implement one short-lived water ripple on a valid pond-water tap. Keep it runtime-only; no save field, reward, collection item or currency.
-- [ ] Derive the hit region from the pond's world anchor and current camera transform so it remains aligned after pan and pinch zoom.
-- [ ] Define input precedence: camera gestures, bridge/path, cat, mailbox and other existing hotspots must win when their targets overlap.
-- [ ] Bound the number and lifetime of ripples; avoid unbounded animation or continuous background work.
-- [ ] Respect reduced-motion with a static response or no expansion animation.
-- [ ] Test hit/miss, pan/pinch cancellation, zoom alignment, tap precedence, reduced-motion and unchanged save snapshots.
-- [ ] Only after the ripple works, assess one accessible pond-side pause/interaction point and a small number of shoreline details.
+- [x] Implement one short-lived water ripple on a valid pond-water tap. Keep it runtime-only; no save field, reward, collection item or currency.
+- [x] Derive the hit region from the pond's world anchor and current camera transform so it remains aligned after pan and pinch zoom.
+- [x] Define input precedence: camera gestures, bridge/path, cat, mailbox and other existing hotspots must win when their targets overlap.
+- [x] Bound the number and lifetime of ripples; avoid unbounded animation or continuous background work.
+- [x] Respect reduced-motion with a static response or no expansion animation.
+- [x] Test hit/miss, pan/pinch cancellation, zoom alignment, tap precedence, reduced-motion and unchanged save snapshots.
+- [x] Only after the ripple works, assess one accessible pond-side pause/interaction point and a small number of shoreline details.
 **Exit:** the pond has one reliable, tactile interaction on phone/tablet without stealing existing controls or changing persistent data.
 **Not in this phase:** fish simulation, fishing, feeding, a pond minigame, a large shoreline catalogue or final water artwork.
 
 ### G2. Validate the garden's spatial composition and design tools
 Related proposals: Ö5, Ö6, Ö7, Ö8 and the spatial requirements in WORLD_INTERACTION_DESIGN.md.
 
-- [ ] Use G0 screenshots to define four overlapping spatial roles: living area, growing area, natural/pond area and transition paths.
-- [ ] Decide whether the existing 12 home beds and three meadow beds create useful rhythm and access. Preserve them unless a measured alternative is demonstrably better.
-- [ ] Map the cottage/veranda/mailbox approach, pond edge, path continuity, seating and flower clusters. Keep the map compact.
-- [ ] Audit the existing decoration preview, move, cancel, remove, refund and occupancy behavior first; do not rebuild the already implemented placement foundation.
-- [ ] Prototype the smallest useful planting-bed creation/resize/reshape model only inside approved garden-design zones. Keep it separate from arbitrary map editing.
-- [ ] Define flower arrangement feedback and path/pot placement rules. Any new path or bed shape must use the shared world classifier and protect access.
-- [ ] Decide whether an undo history is feasible without introducing fragile save snapshots; begin with a bounded, reversible action if approved.
-- [ ] Evaluate stepping-stone paths and potted-flower display (Ö8) without creating a harvested-flower inventory.
-- [ ] Keep natural border styles (Ö6) as a visual-phase item, not a reason to start terrain/autotile work.
+- [~] Use G0 screenshots to define four overlapping spatial roles: living area, growing area, natural/pond area and transition paths.
+- [x] Decide whether the existing 12 home beds and three meadow beds create useful rhythm and access. Preserve them unless a measured alternative is demonstrably better.
+- [x] Map the cottage/veranda/mailbox approach, pond edge, path continuity, seating and flower clusters. Keep the map compact.
+- [x] Audit the existing decoration preview, move, cancel, remove, refund and occupancy behavior first; do not rebuild the already implemented placement foundation.
+- [x] Prototype the smallest useful planting-bed creation/resize/reshape model only inside approved garden-design zones. Keep it separate from arbitrary map editing.
+- [x] Define flower arrangement feedback and path/pot placement rules. Any new path or bed shape must use the shared world classifier and protect access.
+- [x] Decide whether an undo history is feasible without introducing fragile save snapshots; begin with a bounded, reversible action if approved.
+- [x] Evaluate stepping-stone paths and potted-flower display (Ö8) without creating a harvested-flower inventory.
+- [x] Keep natural border styles (Ö6) as a visual-phase item, not a reason to start terrain/autotile work.
 **Exit:** a tested spatial proposal and a minimal editing interaction preserve all existing plots, decorations, paths, mailbox access, cat walkability and backup compatibility.
 **Persistence gate:** no map or bed-shape state is added until migration, legacy-save behavior, JSON export/import and rollback are specified and tested.
 
 ### G3. Give the six existing flowers distinct, gentle identities
 Related proposals: Ö1, Ö2, Ö4 and Ö18.
 
-- [ ] Write a compact identity card for each of the six existing species using visible traits first: silhouette, mature shape, color and garden role.
-- [ ] Define soft location preferences for sun, shade and pond proximity. Every flower must remain viable in every currently valid bed.
-- [ ] Define optional grouping/adjacency as a visual composition benefit, not a hidden optimal-crop calculation.
-- [ ] Decide whether a small number of compatible groupings can invite an occasional pollinator. Do not add capture, feeding or collection chores.
+- [x] Write a compact identity card for each of the six existing species using visible traits first: silhouette, mature shape, color and garden role.
+- [x] Define soft location preferences for sun, shade and pond proximity. Every flower must remain viable in every currently valid bed.
+- [x] Define optional grouping/adjacency as a visual composition benefit, not a hidden optimal-crop calculation.
+- [x] Decide whether a small number of compatible groupings can invite an occasional pollinator. Do not add capture, feeding or collection chores.
 - [ ] Add a small “last planted species” convenience only if touch testing shows repeated selection is genuinely cumbersome (Ö4).
-- [ ] Keep species notes concise and useful; do not build a large botany encyclopedia.
-- [ ] Balance any visual/discovery benefit without changing the existing six-species progression or creating a new currency.
+- [x] Keep species notes concise and useful; do not build a large botany encyclopedia.
+- [x] Balance any visual/discovery benefit without changing the existing six-species progression or creating a new currency.
 **Exit:** each flower offers a legible aesthetic choice; preferred placements are gentle suggestions, not requirements or penalties.
 **Dependencies:** G2's spatial zones and a review of existing flower/collection IDs. Any persistent species preference or discovery field requires a migration and backup round-trip tests.
 
 ### G4. Connect the cat, objects and small garden places
 Related proposals: Ö7, Ö9, Ö11, Ö12, Ö13, Ö14, Ö16 and Ö17.
 
-- [ ] Audit existing cat behavior and object interactions against current code and #148 before adding anything. Preserve working petting, flower visits, weather shelter, resting and visitor reactions.
-- [ ] Define “cozy corner” (Ö7) as a spatial composition of a few nearby objects, not a score or collectible set.
-- [ ] Let the cat occasionally prefer a valid cozy corner or bench (Ö12/Ö13), with deterministic test hooks and safe fallback when the object is moved or removed.
-- [ ] Add only a few role-appropriate object reactions (Ö11): for example, a lamp toggle, a short bench pause or a brief yarn-toy response. Each must have a clear interaction and exit.
-- [ ] Review the cottage/veranda and birdhouse for one or two useful touch responses (Ö9); do not make every prop interactive.
+- [x] Audit existing cat behavior and object interactions against current code and #148 before adding anything. Preserve working petting, flower visits, weather shelter, resting and visitor reactions.
+- [x] Define “cozy corner” (Ö7) as a spatial composition of a few nearby objects, not a score or collectible set.
+- [x] Let the cat occasionally prefer a valid cozy corner or bench (Ö12/Ö13), with deterministic test hooks and safe fallback when the object is moved or removed.
+- [x] Add only a few role-appropriate object reactions (Ö11): for example, a lamp toggle, a short bench pause or a brief yarn-toy response. Each must have a clear interaction and exit.
+- [x] Review the cottage/veranda and birdhouse for one or two useful touch responses (Ö9); do not make every prop interactive.
 - [ ] Consider a very small number of fish/reed ambience elements (Ö16) only after the pond interaction and performance budget are stable. No feeding, catching, death or upkeep.
-- [ ] Add slow blink/ear expression if useful (Ö14); exclude finger tracking unless it can be proven not to conflict with camera pan.
-- [ ] Keep shoreline objects sparse and preserve walkable pond access (Ö17).
+- [x] Add slow blink/ear expression if useful (Ö14); exclude finger tracking unless it can be proven not to conflict with camera pan.
+- [x] Keep shoreline objects sparse and preserve walkable pond access (Ö17).
 **Exit:** the cat and selected objects make the garden feel inhabited without care meters, affection decay, blocked paths, daily chores or new mandatory interactions.
 **Dependencies:** G1 pond destination and G2 spatial/occupancy validation. Do not duplicate behavior already present in main.
 
 ### G5. Add optional, player-authored Garden Projects
 Related proposal: Ö33. This is the main long-term play-structure addition.
 
-- [ ] Define four open-ended outcomes: cottage entrance, pond edge, quiet sitting corner and meadow arrangement.
-- [ ] For each outcome, document multiple valid compositions rather than one exact item list or coordinate recipe.
-- [ ] Make the project emerge from the player's own placement and arrangement; never require repetitive action counts such as watering five times.
-- [ ] Show progress through the world itself. A small optional note may explain what the player has shaped, but no task dashboard should dominate the garden.
-- [ ] Decide whether completion is derived from current world state or needs a persistent claim marker. Prefer derived state; if a marker is necessary, specify migration and backup compatibility first.
-- [ ] Any reward must be modest, one-time and non-essential. Prefer a new design option or a collection note over currency inflation.
-- [ ] Projects must be pausable, resumable and deadline-free, with no streak, missed reward or notification pressure.
+- [x] Define four open-ended outcomes: cottage entrance, pond edge, quiet sitting corner and meadow arrangement.
+- [x] For each outcome, document multiple valid compositions rather than one exact item list or coordinate recipe.
+- [x] Make the project emerge from the player's own placement and arrangement; never require repetitive action counts such as watering five times.
+- [x] Show progress through the world itself. A small optional note may explain what the player has shaped, but no task dashboard should dominate the garden.
+- [x] Decide whether completion is derived from current world state or needs a persistent claim marker. Prefer derived state; if a marker is necessary, specify migration and backup compatibility first.
+- [x] Any reward must be modest, one-time and non-essential. Prefer a new design option or a collection note over currency inflation.
+- [x] Projects must be pausable, resumable and deadline-free, with no streak, missed reward or notification pressure.
 **Exit:** at least one project can be completed in multiple valid ways and is recognized reliably after reload without turning the garden into a checklist.
 **Dependencies:** G2 spatial rules and G4 object/place interactions. Do not implement all four projects in one large PR; validate one vertical slice first.
 
 ### G6. Make discoveries memorable without bloating the collection
 Related proposals: Ö22, Ö23, Ö24 and Ö25.
 
-- [ ] Select a very small set of meaningful rare moments, such as a rain-cleared view or the cat resting beneath a lit lamp (Ö23).
-- [ ] Give each moment a clear, testable trigger and a no-penalty fallback. No moment may be permanently missable because the player was offline.
-- [ ] Keep environmental details (Ö22) mostly observational; touching every mushroom, fern or stone must not create a reward loop.
-- [ ] Review whether the current collection needs separate “Flowers” and “Garden Moments” sections (Ö24). Reuse existing discovery IDs and preserve old saves.
-- [ ] Do not add date-stamped memory cards (Ö25) until time-zone, clock changes, save migration and backup semantics are specified.
+- [x] Select a very small set of meaningful rare moments, such as a rain-cleared view or the cat resting beneath a lit lamp (Ö23).
+- [x] Give each moment a clear, testable trigger and a no-penalty fallback. No moment may be permanently missable because the player was offline.
+- [x] Keep environmental details (Ö22) mostly observational; touching every mushroom, fern or stone must not create a reward loop.
+- [x] Review whether the current collection needs separate “Flowers” and “Garden Moments” sections (Ö24). Reuse existing discovery IDs and preserve old saves.
+- [x] Do not add date-stamped memory cards (Ö25) until time-zone, clock changes, save migration and backup semantics are specified.
 **Exit:** the collection remains small, revisitable and emotionally meaningful; it does not become a catalogue of every animation.
 
 ### G7. Refine weather, time and restrained ambient life
 Related proposals: Ö19, Ö20, Ö26 and Ö27; existing issue #144/#149/#141.
 
-- [ ] Verify the current four weather states (sunny, cloudy, rainy, foggy) and existing time-of-day events before proposing new effects (Ö20).
-- [ ] Audit morning birds, daytime pollinators, evening fireflies and cat reactions. Add only gaps that are confirmed in current main (Ö19).
-- [ ] Define a small set of material/action micro-sounds only where existing SFX leave a meaningful gap (Ö27).
+- [x] Verify the current four weather states (sunny, cloudy, rainy, foggy) and existing time-of-day events before proposing new effects (Ö20).
+- [x] Audit morning birds, daytime pollinators, evening fireflies and cat reactions. Add only gaps that are confirmed in current main (Ö19).
+- [x] Define a small set of material/action micro-sounds only where existing SFX leave a meaningful gap (Ö27).
 - [ ] If procedural Web Audio is still desired after device review (Ö26), start with short, sparse effects, default off, separate ambient/SFX controls and explicit iOS Safari/background/power testing.
-- [ ] Keep ambient visitors bounded and atmosphere-first. No capture, feeding, collection grind or time-limited rewards.
-- [ ] Do not add automatic seasons. Seasonal tint/simulation (Ö21) remains deferred until the owner explicitly chooses a scope.
+- [x] Keep ambient visitors bounded and atmosphere-first. No capture, feeding, collection grind or time-limited rewards.
+- [x] Do not add automatic seasons. Seasonal tint/simulation (Ö21) remains deferred until the owner explicitly chooses a scope.
 **Exit:** weather and time create coherent, calm atmosphere; sound never blocks play, drains battery or surprises a muted player.
 
 ### G8. Make action feedback and touch UI coherent
 Related proposals: Ö3, Ö4 and Ö28, plus the action-feedback standard in CORE_GAMEPLAY_DESIGN.md.
 
-- [ ] Audit prepare, plant, water, harvest, place, move, remove, discovery and contextual-object actions against the same feedback checklist.
-- [ ] Confirm which watering feedback already exists after PR #158. Add only a short visual ring/dew response if a real gap remains (Ö3); do not duplicate soil lifecycle logic.
+- [x] Audit prepare, plant, water, harvest, place, move, remove, discovery and contextual-object actions against the same feedback checklist.
+- [x] Confirm which watering feedback already exists after PR #158. Add only a short visual ring/dew response if a real gap remains (Ö3); do not duplicate soil lifecycle logic.
 - [ ] Review “Shop” versus “Place” wording and the contextual action model on actual phone/tablet screens (Ö28).
-- [ ] Preserve the existing toolbar until a tested contextual alternative is demonstrably clearer.
-- [ ] Keep the garden visible, reduce generic toast dependence and avoid extra taps for frequent actions.
-- [ ] Verify touch target size, safe areas, readable contrast and reduced-motion behavior.
+- [x] Preserve the existing toolbar until a tested contextual alternative is demonstrably clearer.
+- [x] Keep the garden visible, reduce generic toast dependence and avoid extra taps for frequent actions.
+- [~] Verify touch target size, safe areas, readable contrast and reduced-motion behavior.
 **Exit:** players can tell what changed from the world and the interface without obstructive overlays or ambiguous controls.
 
 ### G9. Personal gift moments and owner-only details
 Related proposals: Ö10 and Ö35, with privacy constraints from #156.
 
-- [ ] Consider a one-time, restrained meadow-opening moment (Ö10). Its visual leaf/sprite treatment stays in the final art phase.
+- [x] Consider a one-time, restrained meadow-opening moment (Ö10). Its visual leaf/sprite treatment stays in the final art phase.
 - [ ] Consider a short envelope-opening transition only if it does not delay or obscure reading the letter (Ö35).
-- [ ] A second personal note is owner-authored and stored locally on the intended device only. It must never enter the repository, logs, analytics or JSON backup.
-- [ ] Empty optional personal content remains invisible; no placeholder that implies the recipient is missing a task.
+- [~] A second personal note is owner-authored and stored locally on the intended device only. It must never enter the repository, logs, analytics or JSON backup.
+- [x] Empty optional personal content remains invisible; no placeholder that implies the recipient is missing a task.
 **Exit:** personal moments feel intentional and private; no private wording is committed or transmitted.
 
 ### FINAL. Visual and optional polish, only after gameplay acceptance
@@ -496,7 +515,7 @@ Related proposals: Ö6, Ö10 visual treatment, Ö21, Ö31, Ö32, Ö34 and Ö36.
 | Proposal area | Existing tracking / source of truth | Roadmap treatment |
 |---|---|---|
 | Soil lifecycle and watering | #146 / PR #158 | Preserve completed behavior; only verify missing feedback. |
-| Placement, move, undo, occupancy | #143, #150, #152, PR #160 | Audit current merged/main state before adding bed editing. |
+| Placement, move, undo, occupancy | #143, #150, #152, PR #160 | See #208 for bounded editing and replay tests. |
 | Cat/object reactions | #148, #149, PR #164 | Verify exact current-main behavior; add only demonstrated gaps. |
 | Ambient discoveries | #141, #142 | Keep bounded; do not create duplicate discovery systems. |
 | Seasons and weather | #144 | Four weather states are current baseline; seasons remain owner-decision/deferred. |

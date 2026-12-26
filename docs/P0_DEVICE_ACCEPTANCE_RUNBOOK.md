@@ -52,7 +52,7 @@ Run on the installed Android tablet and iPhone where available.
 - [ ] Check the cat against planted soil and tall props. It should render at the correct ground depth; no new overlap or ghosting should appear.
 - [ ] Open the mailbox, close the letter, and reopen it. The modal should be readable and dismissible.
 
-**Important:** directional cat locomotion/production animation remains deferred to final art. A simple procedural movement pose is not a P0 failure by itself. The old reported opacity, cat-depth and Canvas-ghosting failures must be retested against the merged fixes.
+**Important:** on #208 check eight-direction procedural motion, paw contact and still poses under reduced motion. Follow the cat across the bridge and past tall objects at both zoom limits. Check that the near rail covers the feet and the far rail stays behind. Production sprites remain deferred. The old reported opacity, cat-depth and Canvas-ghosting failures must be retested against the merged fixes.
 
 ## B. First-run onboarding and mailbox discovery
 

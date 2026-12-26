@@ -1,5 +1,16 @@
 # Little Garden Technical Design
 
+## Integration changes in PR #208
+
+These branch details supersede earlier baseline descriptions where they differ.
+
+- Use logical cells for placement, navigation and depth. Project ground contact through the live camera, then draw local geometry. Pick through the inverse transform. Water spans x=2…5 and y=6…8 with a walkable deck at x=4. Keep rear and front rails separate so a crossing actor remains visible between them. Check approaching and departing actors at both ends.
+- `garden-render.js` consumes heading, stride, pose and time. Eight projected headings drive the procedural cat. Reduced motion suppresses gait and blinking. `garden-life.js` derives profiles, neighboring pairs, visitor targets and projects from world data. Neither module owns storage.
+- `garden-design.js` records one before/after edit in memory. Undo requires matching plots, placed objects and decor stock, plus legal restoration around the cat. It never rewinds leaves, rewards or elapsed growth. A reload discards editor state.
+- Keep IndexedDB and JSON at v2. Continue reading legacy backups. Preserve plot keys and growth timestamps. A displaced object on protected terrain returns to inventory. Lamp `lit` and pot `bloom` are optional and type-specific. The book accepts `lantern-rest` without a reward. Older clients may omit these additions on re-export. Keep a pre-update export for rollback.
+- Queue detached snapshots with ordered timestamps. Serialize restore and inhibit interaction during replacement. On failed replacement retain the previous garden. Suppress automatic writes over unreadable or future data. Neither mailbox text belongs in a snapshot.
+- The v35 worker precaches all three modules with the shell. Failed installation leaves the previous worker available. Activation removes only old versioned garden caches. The player can refresh into a new shell. Bump the cache name when changing shell files.
+
 ## 1. Current stack and constraints
 
 - HTML, CSS and vanilla JavaScript.
