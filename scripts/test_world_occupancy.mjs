@@ -112,3 +112,20 @@ assert.ok(Math.hypot(state.cat.targetX-state.cat.x,state.cat.targetY-state.cat.y
 assert.match(source, /const route=findCatRoute\(c\.x,c\.y,c\.targetX,c\.targetY\)/);
 assert.match(source, /if\(isCatWalkableAt\(nx,ny,c\.targetX,c\.targetY\)\|\|remainsInCurrentTile\)/);
 console.log("Ortak dünya doluluk, dekorasyon yerleşimi ve kedi hareket testleri başarılı.");
+
+const crossing=findCatRoute(4,9,4,5);
+assert.deepEqual(Array.from(crossing.path,p=>[p.x,p.y]),[[4,8],[4,7],[4,6],[4,5]]);
+for(const {x,y} of crossing.path){
+  assert.equal(classifyWorldTile(x,y),"path");
+  assert.equal(canPlaceDecorationAt(x,y),false);
+}
+for(const [x,y] of [[4,5],[6,3],[8,1],[8,7],[7,8],[5,12],[10,8]]){
+  const route=findCatRoute(7,9,x,y);
+  assert.deepEqual([route.destination.x,route.destination.y],[x,y]);
+}
+state.cat={x:0,y:0};
+state.decorations=[{x:0,y:1,type:1}];
+assert.equal(canPlaceDecorationAt(1,0),false,"Do not close the cat's only exit.");
+assert.equal(canPlaceDecorationAt(0,0),false);
+state.decorations=[{x:0,y:1,type:3}];
+assert.ok(isCatWalkableAt(0,1,1,1),"Stepping stones remain walkable.");

@@ -146,21 +146,26 @@
     enqueue(x,y,order+0.01,()=>drawFront(x,y),{depthOffset});
   }
   function enqueueSplitTree(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralTreeRear,drawProceduralTreeFront)}
-  function enqueueSplitHouse(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralHouseRear,drawProceduralHouseFront)}
   function enqueueSplitMailbox(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralMailboxRear,drawProceduralMailboxFront)}
   function enqueueSplitBirdhouse(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralBirdhouseRear,drawProceduralBirdhouseFront)}
   function enqueueSplitGardenSign(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenSignRear,drawProceduralGardenSignFront)}
   function enqueueSplitGardenArch(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenArchRear,drawProceduralGardenArchFront)}
   function drawProceduralHouseRear(x,y){
     const p=worldToScreen(x,y),z=state.camera.zoom;
-    ellipse(p.x,p.y+8*z,51*z,15*z,"#637c5950");
+    ellipse(p.x+7*z,p.y+8*z,61*z,18*z,"#637c5950");
+    ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);
+    ctx.fillStyle="#c3ac8e";ctx.beginPath();ctx.moveTo(38,3);ctx.lineTo(62,-10);ctx.lineTo(62,-78);ctx.lineTo(38,-65);ctx.fill();
+    ctx.fillStyle="#945949";ctx.beginPath();ctx.moveTo(0,-105);ctx.lineTo(21,-117);ctx.lineTo(69,-76);ctx.lineTo(47,-63);ctx.fill();
+    ctx.fillRect(23,-116,10,21);
+    for(let i=0;i<3;i++)roundRect(-45+i*6,3+i*5,90-12*i,6,2,i%2?"#967459":"#b99570");
+    ctx.restore();
     ctx.fillStyle="#b77d68";ctx.beginPath();ctx.moveTo(p.x-48*z,p.y-64*z);ctx.lineTo(p.x,p.y-105*z);ctx.lineTo(p.x+48*z,p.y-64*z);ctx.closePath();ctx.fill();
     ctx.fillStyle="#e9dfc8";ctx.fillRect(p.x-39*z,p.y-65*z,78*z,68*z);
   }
   function drawProceduralHouseFront(x,y){
     const p=worldToScreen(x,y),z=state.camera.zoom;
     ctx.fillStyle="#8e6257";ctx.fillRect(p.x-8*z,p.y-34*z,17*z,37*z);
-    ctx.fillStyle="#9db6a0";ctx.fillRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.fillRect(p.x+17*z,p.y-48*z,14*z,16*z);
+    ctx.fillStyle=new Date().getHours()>=17||new Date().getHours()<6?"#ffdc91":"#9db6a0";ctx.fillRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.fillRect(p.x+17*z,p.y-48*z,14*z,16*z);
     ctx.strokeStyle="#fff8e8";ctx.lineWidth=2*z;ctx.strokeRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.strokeRect(p.x+17*z,p.y-48*z,14*z,16*z);
   }
   function drawProceduralHouse(x,y){drawProceduralHouseRear(x,y);drawProceduralHouseFront(x,y)}
@@ -169,48 +174,88 @@
     enqueue(x,y,order,()=>drawProceduralHouseRear(x,y),{depthOffset:-0.4});
     enqueue(x,y,order+0.01,()=>drawProceduralHouseFront(x,y),{depthOffset:0.4});
   }
-  function drawProceduralPond(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y,51*z,25*z,"#9ab9ae");ellipse(p.x,p.y-2*z,44*z,19*z,"#8eb8b0");ctx.strokeStyle="#c4ddd0";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.ellipse(p.x+4*z,p.y-3*z,17*z,5*z,0,0,Math.PI*2);ctx.stroke()}
-  function pond(x,y){drawProceduralPond(x,y)}
-  // G1: runtime-only pond ripples. Never saved, no reward.
-  const POND={x:3.5,y:7.3},RIPPLE_MS=900,RIPPLE_MAX=4;
-  let pondRipples=[];
+  // The same projected diamonds define shoreline clipping, bridge and hit tests.
+  const RIPPLE_MS=900,RIPPLE_MAX=4;
+  let pondRipples=[],rippleTimer;
   function isPondWaterAt(px,py){
-    const p=worldToScreen(POND.x,POND.y),z=state.camera.zoom;
-    const dx=(px-p.x)/(44*z),dy=(py-(p.y-2*z))/(19*z);
-    if(dx*dx+dy*dy>1)return false;
-    const b=worldToScreen(4.45,7.35);
-    return !(Math.abs(px-b.x)<=37*z&&py>=b.y-30*z&&py<=b.y+10*z);
+    const cell=nearestTile(px,py);
+    return !!cell&&classifyWorldTile(cell.x,cell.y)==="water";
   }
   function tapPond(px,py){
     if(!isPondWaterAt(px,py))return false;
-    const p=worldToScreen(POND.x,POND.y),z=state.camera.zoom;
-    pondRipples.push({dx:(px-p.x)/z,dy:(py-p.y)/z,at:Date.now()});
-    if(pondRipples.length>RIPPLE_MAX)pondRipples.shift();
+    const now=Date.now(),point=screenToWorld(px,py);
+    pondRipples=pondRipples.filter(r=>now-r.at<RIPPLE_MS).slice(1-RIPPLE_MAX);
+    pondRipples.push({...point,at:now});
     playSound("water");draw();
-    if(reducedMotion)setTimeout(draw,RIPPLE_MS+20);
+    clearTimeout(rippleTimer);
+    rippleTimer=setTimeout(()=>{pondRipples=[];if(!document.hidden)draw()},RIPPLE_MS+10);
     return true;
   }
-  function drawPondRipples(){
-    const now=Date.now();
-    pondRipples=pondRipples.filter(r=>now-r.at<RIPPLE_MS);
-    if(!pondRipples.length)return;
-    const p=worldToScreen(POND.x,POND.y),z=state.camera.zoom;
-    ctx.save();
-    ctx.beginPath();ctx.ellipse(p.x,p.y-2*z,44*z,19*z,0,0,Math.PI*2);ctx.clip();
+  function drawPondRipples(now,z){
     for(const r of pondRipples){
-      const t=reducedMotion?0.45:(now-r.at)/RIPPLE_MS;
-      ctx.strokeStyle="rgba(240,252,246,"+(0.85*(1-t))+")";ctx.lineWidth=1.5*z;
-      ctx.beginPath();ctx.ellipse(p.x+r.dx*z,p.y+r.dy*z,(4+16*t)*z,(2+7*t)*z,0,0,Math.PI*2);ctx.stroke();
+      const age=now-r.at;
+      if(age<0||age>=RIPPLE_MS)continue;
+      const t=reducedMotion?.45:age/RIPPLE_MS,p=worldToScreen(r.x,r.y);
+      ctx.strokeStyle="rgba(240,252,246,"+(.9*(1-t))+")";ctx.lineWidth=1.7*z;
+      ctx.beginPath();ctx.ellipse(p.x,p.y,(4+18*t)*z,(2+9*t)*z,0,0,Math.PI*2);ctx.stroke();
+    }
+  }
+  function drawProceduralPond(){
+    const z=state.camera.zoom,now=Date.now();
+    ctx.save();ctx.beginPath();
+    for(const [x,y] of waterCells){
+      const p=worldToScreen(x,y);
+      ctx.moveTo(p.x,p.y-19*z);ctx.lineTo(p.x+38*z,p.y);
+      ctx.lineTo(p.x,p.y+19*z);ctx.lineTo(p.x-38*z,p.y);ctx.closePath();
+    }
+    ctx.fillStyle="#80b6b6";ctx.fill();ctx.clip();
+    for(const [x,y] of waterCells){
+      const p=worldToScreen(x,y);
+      for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){
+        if(inPond(x+dx,y+dy))continue;
+        ctx.strokeStyle="#bcd5b6";ctx.lineWidth=9*z;ctx.beginPath();
+        ctx.moveTo(p.x+38*(dx-dy)*z,p.y);ctx.lineTo(p.x,p.y+19*(dx+dy)*z);ctx.stroke();
+      }
+    }
+    for(let i=0;i<2;i++){
+      const p=worldToScreen(i?5:3,i?8:7);
+      const drift=reducedMotion?0:Math.sin(now/2800+i)*10*z;
+      ellipse(p.x+drift,p.y,8*z,2.8*z,"#537f8080");
+      ellipse(p.x+drift+6*z,p.y-1*z,2*z,1.6*z,"#f2c094");
+    }
+    if(state.weather==="rainy"&&!reducedMotion){
+      for(let i=0;i<4;i++){
+        const p=worldToScreen(2+i%2,6+Math.floor(i/2)),t=(now/1100+i*.27)%1;
+        ctx.strokeStyle="rgba(245,255,251,"+(1-t)+")";ctx.lineWidth=z;
+        ctx.beginPath();ctx.ellipse(p.x,p.y,12*t*z,5*t*z,0,0,Math.PI*2);ctx.stroke();
+      }
+    }
+    drawPondRipples(now,z);ctx.restore();
+  }
+  function bridge(y,front=false){
+    const p=worldToScreen(4,y),z=state.camera.zoom;
+    ctx.save();ctx.translate(p.x,p.y);ctx.transform(38*z,-19*z,38*z,19*z,0,0);
+    if(!front){
+      ctx.fillStyle="#755940";ctx.fillRect(-.51,-.48,1.02,.96);
+      ctx.fillStyle="#ccaa7a";
+      for(let i=0;i<5;i++)ctx.fillRect(-.49+i*.2,-.46,.17,.92);
     }
     ctx.restore();
+    const side=front?.42:-.42;
+    const a=worldToScreen(4+side,y-.5),b=worldToScreen(4+side,y+.5);
+    ctx.strokeStyle="#79593f";ctx.lineWidth=3*z;ctx.beginPath();
+    ctx.moveTo(a.x,a.y);ctx.lineTo(a.x,a.y-11*z);ctx.lineTo(b.x,b.y-11*z);ctx.lineTo(b.x,b.y);ctx.stroke();
   }
-  function bridge(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,5,40,11,"#657e5a55");roundRect(-34,-9,68,15,4,"#9a795c");for(let i=-27;i<=27;i+=13){ctx.fillStyle="#c5a27d";ctx.fillRect(i,-9,8,15)}ctx.strokeStyle="#795f4b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-35,-12);ctx.quadraticCurveTo(0,-29,35,-12);ctx.stroke();ctx.restore()}
   function fern(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,3,15,5,"#657e5a44");for(let i=0;i<5;i++){const a=-Math.PI/2+i*.42;ctx.strokeStyle="#66865d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.cos(a)*12,Math.sin(a)*13,Math.cos(a)*22,Math.sin(a)*24);ctx.stroke();for(let j=1;j<=3;j++){const px=Math.cos(a)*j*5,py=Math.sin(a)*j*6;ellipse(px-4,py,5,2,"#86a978");ellipse(px+4,py-2,5,2,"#6f9565")}}ctx.restore()}
   function mushroomCluster(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,4,18,5,"#657e5a44");for(const [dx,dy,r,c] of [[-8,-7,7,"#c98278"],[5,-10,9,"#d69a83"],[13,-5,5,"#b77e72"]]){ctx.fillStyle="#f0e4cf";ctx.fillRect(dx-2,dy,4,10);ellipse(dx,dy,r,r*.55,c);ellipse(dx,dy-1,r*.5,1.5,"#f4d9bd")}ctx.restore()}
   function drawProceduralGardenArchRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.strokeStyle="#9a795c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-28,4);ctx.lineTo(-28,-36);ctx.quadraticCurveTo(0,-70,28,-36);ctx.stroke();for(let i=-1;i<=1;i++)ellipse(i*16,-48-Math.abs(i)*5,5,4,"#d99b9b");ctx.restore()}
   function drawProceduralGardenArchFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.strokeStyle="#9a795c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(28,-36);ctx.lineTo(28,4);ctx.stroke();ctx.restore()}
   function gardenArch(x,y){drawProceduralGardenArchRear(x,y);drawProceduralGardenArchFront(x,y)}
-  function gardenGate(x,y){const p=worldToScreen(x,y),z=state.camera.zoom,open=isMeadowUnlocked();ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#9a795c";ctx.fillRect(-27,-31,5,34);ctx.fillRect(22,-31,5,34);ctx.fillRect(-27,-31,54,5);if(open){ctx.save();ctx.translate(-24,-25);ctx.rotate(-.52);ctx.fillRect(-1,0,3,28);for(let y=-18;y<=8;y+=9)ctx.fillRect(-1,y,3,2);ctx.restore();ctx.save();ctx.translate(24,-25);ctx.rotate(.52);ctx.fillRect(-2,0,3,28);for(let y=-18;y<=8;y+=9)ctx.fillRect(-2,y,3,2);ctx.restore();ctx.fillStyle="#e9d9a9";ctx.beginPath();ctx.arc(0,-37,3,0,Math.PI*2);ctx.fill()}else{for(let i=-16;i<=16;i+=11)ctx.fillRect(i,-26,3,28)}ctx.restore()}
+  function gardenGate(x,y){const p=worldToScreen(x,y),z=state.camera.zoom,open=isMeadowUnlocked();ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#9a795c";ctx.fillRect(-27,-31,5,34);ctx.fillRect(22,-31,5,34);ctx.fillRect(-27,-31,54,5);
+    roundRect(-28,-51,56,20,5,"#526c49");
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff9df";ctx.font="bold 12px system-ui";
+    ctx.fillText("Çayır",-1,-41);
+    if(open){ctx.save();ctx.translate(-24,-25);ctx.rotate(-.52);ctx.fillRect(-1,0,3,28);for(let y=-18;y<=8;y+=9)ctx.fillRect(-1,y,3,2);ctx.restore();ctx.save();ctx.translate(24,-25);ctx.rotate(.52);ctx.fillRect(-2,0,3,28);for(let y=-18;y<=8;y+=9)ctx.fillRect(-2,y,3,2);ctx.restore();ctx.fillStyle="#e9d9a9";ctx.beginPath();ctx.arc(0,-37,3,0,Math.PI*2);ctx.fill()}else{for(let i=-16;i<=16;i+=11)ctx.fillRect(i,-26,3,28)}ctx.restore()}
   function hasButterflyVisitor(){return new Set(state.discoveredFlowers||[]).size>=3}
   function butterflyPosition(at=Date.now()){return{x:10.55+Math.sin(at/1500)*.42,y:4.15+Math.cos(at/1800)*.26}}
   function drawButterfly(x,y){const p=worldToScreen(x,y),z=state.camera.zoom,flap=(reducedMotion?0:Math.abs(Math.sin(Date.now()/125))*3*z);ellipse(p.x-5*z,p.y-4*z,5*z,4*z+flap,"#e8a7a1");ellipse(p.x+5*z,p.y-4*z,5*z,4*z+flap,"#e8a7a1");ellipse(p.x-4*z,p.y+2*z,3*z,3*z+flap*.55,"#e8c7a0");ellipse(p.x+4*z,p.y+2*z,3*z,3*z+flap*.55,"#e8c7a0");ctx.strokeStyle="#665d4d";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x,p.y-5*z);ctx.lineTo(p.x,p.y+5*z);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y-4*z);ctx.quadraticCurveTo(p.x-3*z,p.y-9*z,p.x-5*z,p.y-8*z);ctx.moveTo(p.x,p.y-4*z);ctx.quadraticCurveTo(p.x+3*z,p.y-9*z,p.x+5*z,p.y-8*z);ctx.stroke()}
@@ -227,6 +272,11 @@
   function drawProceduralCat(){const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom,sleep=c.mood==="sleep",drinking=c.mood==="drink",sit=c.mood==="sit"||drinking,bob=sleep?0:(sit?Math.sin(c.phase)*.25:Math.sin(c.phase*2)*.7),tail=Math.sin(c.phase*1.6)*5;ellipse(p.x,p.y+4*z,15*z,6*z,"#637b5a55");if(sleep){ellipse(p.x,p.y-5*z,17*z,9*z,"#f7f0dc");ellipse(p.x-10*z,p.y-10*z,7*z,7*z,"#f7f0dc")}else{ellipse(p.x,p.y-(sit?5:7)*z+bob*z,sit?14*z:13*z,sit?12*z:10*z,"#f7f0dc");ellipse(p.x-8*z,p.y-16*z,7*z,8*z,"#f7f0dc");ellipse(p.x+8*z,p.y-16*z,7*z,8*z,"#f7f0dc")}ctx.fillStyle="#e9b3ad";ctx.beginPath();ctx.moveTo(p.x-12*z,p.y-20*z);ctx.lineTo(p.x-9*z,p.y-30*z);ctx.lineTo(p.x-4*z,p.y-22*z);ctx.fill();ctx.beginPath();ctx.moveTo(p.x+4*z,p.y-22*z);ctx.lineTo(p.x+10*z,p.y-30*z);ctx.lineTo(p.x+13*z,p.y-19*z);ctx.fill();if(sleep){ctx.strokeStyle="#52644e";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x-6*z,p.y-15*z);ctx.quadraticCurveTo(p.x-4*z,p.y-12*z,p.x-2*z,p.y-15*z);ctx.moveTo(p.x+2*z,p.y-15*z);ctx.quadraticCurveTo(p.x+4*z,p.y-12*z,p.x+6*z,p.y-15*z);ctx.stroke();ctx.font=(10*z)+"px serif";ctx.fillStyle="#fff";ctx.fillText("z",p.x+17*z,p.y-29*z);ctx.fillText("z",p.x+23*z,p.y-37*z)}else{const glance=catVisitorReaction&&catVisitorReaction.until>Date.now()?Math.sign(catVisitorReaction.x-c.x)*1.8*z:0;ellipse(p.x-4*z+glance,p.y-17*z,1.2*z,1.8*z,"#52644e");ellipse(p.x+4*z+glance,p.y-17*z,1.2*z,1.8*z,"#52644e")}ellipse(p.x,p.y-12*z,2*z,1.4*z,"#d99b9b");ctx.strokeStyle="#f7f0dc";ctx.lineWidth=4*z;ctx.beginPath();ctx.moveTo(p.x+10*z,p.y-5*z);ctx.quadraticCurveTo(p.x+(23+tail)*z,p.y-20*z,p.x+(17+tail)*z,p.y-27*z);ctx.stroke();if(c.heartUntil>Date.now()){ctx.font=(16*z)+"px serif";ctx.textAlign="center";ctx.fillText("♥",p.x+15*z,p.y-39*z);ctx.fillText("♥",p.x-13*z,p.y-34*z)}}
   function cat(){drawProceduralCat()}
 
+  const waterCells=[],pathCells=[];
+  for(let x=0;x<MAP_W;x++)for(let y=0;y<MAP_H;y++){
+    if(inPond(x,y))waterCells.push([x,y]);
+    if(isGardenPath(x,y))pathCells.push([x,y]);
+  }
   function drawDecoration(item){
     const p=worldToScreen(item.x,item.y),z=state.camera.zoom,definition=DECORATIONS[item.type];
     ctx.save();
@@ -244,13 +294,15 @@
     }
   }
   function drawPlotGround(x,y,planted){
-    const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,planted?"#8ca879":"#987d60");
+    const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,planted?(state.plots[key(x,y)]?.wateredAt?"#795f50":"#a58061"):state.plots[key(x,y)]?"#987d60":"#ceb28b","#9d825e");
   }
   function draw(){if(!ctx||!canvas.width)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvasPixelRatio,0,0,canvasPixelRatio,0,0);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#dce9d7");bg.addColorStop(1,"#cbdcc3");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const edge=Math.min(x,y,MAP_W-1-x,MAP_H-1-y);tile(x,y,edge===0?"#a8bd91":((x*7+y*11)%9===0?"#a9c294":"#b6cba0"))}
-    for(let i=0;i<MAP_W;i++){const p=worldToScreen(i,0);if(i%2===0)ellipse(p.x,p.y-15*state.camera.zoom,4*state.camera.zoom,3*state.camera.zoom,"#829d73")}
-    pond(3.5,7.3);drawPondRipples();
-    for(let x=5;x<10;x++)tile(x,9,"#c8b99a");
+    const center=worldToScreen(7,7),z=state.camera.zoom;
+    diamond(center.x,center.y,TILE_W*MAP_W*z,TILE_H*MAP_H*z,"#aec999");
+    drawProceduralPond();
+    for(const [x,y] of pathCells)if(!inPond(x,y))tile(x,y,"#decca7");
+    tile(8,7,"#decca7");tile(8,6,"#c6aa83");tile(6,4,"#e2d1ae");
+    for(const [x,y] of HOME_GARDEN_PLOT_TILES)if(!state.plots[key(x,y)])drawPlotGround(x,y,false);
     // Soil beds are ground surfaces, so they belong to the background pass and never occlude the cat or other entities.
     for(const [k,v] of Object.entries(state.plots)){const [x,y]=k.split(",").map(Number);drawPlotGround(x,y,v.planted)}
     if(isMeadowUnlocked())for(const [x,y] of MEADOW_PLOT_TILES){if(!state.plots[key(x,y)])drawPlotGround(x,y,false)}
@@ -259,13 +311,18 @@
     const queue=[],enqueue=(x,y,order,render,options)=>queue.push(createWorldRenderItem(x,y,order,render,queue.length,options));
     const enqueueTree=(x,y,order)=>enqueueSplitTree(enqueue,x,y,order);
     const enqueueHouse=(x,y,order)=>enqueueSplitHouse(enqueue,x,y,order);
-    enqueueHouse(8.1,5.3,0);
-    enqueue(8.0,0.65,0,()=>gardenGate(8.0,0.65));
+    enqueueHouse(9.5,6.5,0);
+    enqueue(6,4,0,()=>gardenGate(6,4));
+
     if(hasButterflyVisitor()){const butterfly=butterflyPosition();enqueue(butterfly.x,butterfly.y,35,()=>drawButterfly(butterfly.x,butterfly.y))}
-    enqueueSplitGardenSign(enqueue,9.35,1.35,1);
+    enqueueSplitGardenSign(enqueue,8,1,1);
     enqueueSplitBirdhouse(enqueue,13.2,4.7,4);
     enqueueSplitMailbox(enqueue,6.1,7.7,1);
-    enqueue(4.45,7.35,2,()=>bridge(4.45,7.35));
+    for(let y=6;y<=8;y++)enqueueSplitProp(enqueue,4,y,2,(_,row)=>bridge(row),(_,row)=>bridge(row,true),.52);
+    enqueue(3,9,1,()=>{
+      const p=worldToScreen(3,9);
+      for(let i=-2;i<=2;i++){ctx.fillStyle="#62815b";ctx.fillRect(p.x+i*4*z,p.y-15*z,2*z,(14+i)*z)}
+    });
     enqueueTree(11.5,3.2,3);
     enqueue(12.4,8.1,4,()=>fern(12.4,8.1));
     enqueue(2.25,9.2,5,()=>mushroomCluster(2.25,9.2));
@@ -273,7 +330,7 @@
     enqueueTree(3.1,11.2,7);
     enqueueTree(9.9,11.5,8);
     for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)})}
-    enqueue(5,6,20,()=>flower(5,6,0,.9));
+    enqueue(5.35,8.8,20,()=>flower(5.35,8.8,0,.9));
     enqueue(5.8,6.8,21,()=>flower(5.8,6.8,1,.85));
     enqueue(10.5,8.9,22,()=>flower(10.5,8.9,2,.9));
     for(const item of state.decorations)enqueue(item.x,item.y,30,()=>drawDecoration(item));
@@ -519,7 +576,13 @@
     }catch(error){console.warn("Ses efekti oynatılamadı.",error)}
   }
   function notify(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove("show"),1900)}
-  function nearestTile(px,py){const w=canvas.clientWidth,h=canvas.clientHeight;let best=null,dist=1e9;for(let y=0;y<MAP_H;y++)for(let x=0;x<MAP_W;x++){const p=worldToScreen(x,y),d=Math.hypot(px-p.x,(py-p.y)*1.7);if(d<dist-1e-9){dist=d;best={x,y}}}return dist<40*state.camera.zoom?best:null}
+  function nearestTile(px,py){
+    const origin=worldToScreen(0,0),z=state.camera.zoom;
+    const a=(px-origin.x)/(TILE_W*z),b=(py-origin.y)/(TILE_H*z);
+    // Half-cell ties select the earlier cell in scan order.
+    const x=Math.ceil(b+a-.5-1e-9),y=Math.ceil(b-a-.5-1e-9);
+    return x>=0&&y>=0&&x<MAP_W&&y<MAP_H?{x,y}:null;
+  }
   function isMeadowUnlocked(){return new Set(state.discoveredFlowers||[]).size>=6}
   function isHomeGardenPlotTile(x,y){return HOME_GARDEN_PLOT_TILES.some(([px,py])=>px===x&&py===y)}
   function isMeadowPlotTile(x,y){return MEADOW_PLOT_TILES.some(([px,py])=>px===x&&py===y)}
@@ -532,9 +595,9 @@
     if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=MAP_W||y<0||y>=MAP_H)return "out-of-bounds";
     if(isPlantablePlotTile(x,y))return "plantable-bed";
     if(isMeadowPlotTile(x,y)&&!isMeadowUnlocked())return "reserved";
-    if(x===4&&y===7)return "path";
-    if(x>=5&&x<=9&&y===9)return "path";
-    if(x>=2&&x<=5&&y>=6&&y<=9)return "water";
+    if(isGardenPath(x,y))return "path";
+    if(inPond(x,y))return "water";
+    if(x===6&&y===4)return isMeadowUnlocked()?"path":"reserved";
     if(x>=6&&x<=10&&y>=4&&y<=6)return "structure";
     if((x>=6&&x<=7&&y>=7&&y<=8)||(x===8&&y===7)||(x===8&&y===1))return "interaction-hotspot";
     if(RESERVED_DECOR_AREAS.some(([minX,maxX,minY,maxY])=>x>=minX&&x<=maxX&&y>=minY&&y<=maxY))return "structure";
@@ -542,12 +605,26 @@
     if(state.decorations.some(item=>item.x===x&&item.y===y))return "decoration";
     return "open";
   }
+  function inPond(x,y){return x>=2&&x<=5&&y>=6&&y<=8}
+  function isGardenPath(x,y){
+    return (x===9&&y===7)||(y===9&&x>=4&&x<=10)||(x===4&&y>=5&&y<=8)||
+      (y===5&&x>=4&&x<=6)||(x===8&&y===8)||(x===7&&y===8)||
+      (x===10&&y===8)||(x===8&&y===2);
+  }
   function canPlaceDecorationAt(x,y,ignoreItem=null){
     if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=MAP_W||y<0||y>=MAP_H)return false;
     if(ignoreItem&&ignoreItem.x===x&&ignoreItem.y===y)return false;
     if(state.decorations.some(item=>item!==ignoreItem&&item.x===x&&item.y===y))return false;
     const kind=classifyWorldTile(x,y);
-    return kind==="open";
+    if(kind!=="open")return false;
+    const c=state.cat;
+    if(!c||!Number.isFinite(c.x))return true;
+    const cx=Math.round(c.x),cy=Math.round(c.y);
+    if(x===cx&&y===cy)return false;
+    if(Math.abs(cx-x)+Math.abs(cy-y)!==1)return true;
+    return [[cx-1,cy],[cx+1,cy],[cx,cy-1],[cx,cy+1]].some(([a,b])=>
+      (a!==x||b!==y)&&isCatWalkableAt(a,b,cx,cy));
+
   }
   function getDecorationPreview(x,y){
     if(state.tool==="decor"){
@@ -572,8 +649,9 @@
     const tileX=Math.round(x),tileY=Math.round(y),kind=classifyWorldTile(tileX,tileY);
     if(kind==="out-of-bounds"||kind==="water"||kind==="reserved")return false;
     if(kind==="structure")return tileX===8&&tileY===6&&Math.round(targetX)===8&&Math.round(targetY)===6;
-    if(kind==="interaction-hotspot")return (tileX===8&&tileY===7)||(tileX===8&&tileY===1&&isMeadowUnlocked());
+    if(kind==="interaction-hotspot")return (tileX===7&&tileY===7)||(tileX===8&&tileY===7)||(tileX===8&&tileY===1&&isMeadowUnlocked());
     if(kind==="decoration"){
+      if(state.decorations.some(d=>d.type===3&&d.x===tileX&&d.y===tileY))return true;
       const targetItem=state.decorations.find(item=>item.x===tileX&&item.y===tileY&&DECORATIONS[item.type]?.catAction);
       return Boolean(targetItem&&Math.round(targetX)===tileX&&Math.round(targetY)===tileY);
     }
@@ -811,10 +889,29 @@
   }
   function handleCanvasTap(px,py){
     const mp=worldToScreen(6.1,7.7),cp=worldToScreen(state.cat.x,state.cat.y);
-    if(Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter()}
-    else if(Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){petCat()}
-    else if(tapPond(px,py)){}
-    else{const tile=nearestTile(px,py);if(tile){interact(tile.x,tile.y);updatePlotStatus(tile.x,tile.y)}}
+    const cell=nearestTile(px,py),z=state.camera.zoom;
+    const occupied=cell&&(state.plots[key(cell.x,cell.y)]||state.decorations.some(d=>d.x===cell.x&&d.y===cell.y));
+    if(state.tool==="select"&&!occupied&&Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter()}
+    else if(state.tool==="select"&&!occupied&&Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){petCat()}
+    else if(state.tool==="select"&&!occupied&&tapPond(px,py)){
+      selectedPlotTile=null;$("plot-status").hidden=false;
+      $("plot-status").textContent="Gölet · Kedi aracıyla kıyıya çağırabilirsin.";
+    }
+    else{
+      if(!cell)return;
+      const {x,y}=cell,kind=classifyWorldTile(x,y);
+      if(state.tool==="cat"&&kind==="water"){interact(4,9);notify("Kedin gölet kıyısına geliyor.");return}
+      if(state.tool==="select"&&!state.plots[key(x,y)]&&!state.decorations.some(d=>d.x===x&&d.y===y)){
+        const gate=worldToScreen(6,4);
+        if((Math.abs(px-gate.x)<28*z&&py>=gate.y-51*z&&py<=gate.y+4*z)||(x===6&&y===4)||(x===8&&y===1)){
+          notify(isMeadowUnlocked()?"Çayır açık · Üç yatağı keşfet.":"Çayır kapısı · Altı farklı çiçek keşfet.");return;
+        }
+        if(kind==="path"){notify(inPond(x,y)?"Gölet köprüsü":"Bahçe yolu");return}
+      }
+      interact(x,y);
+      if(["select","hoe","seed","water"].includes(state.tool))updatePlotStatus(x,y);
+      draw();
+    }
   }
   function releasePointer(event,cancelled=false){
     const point=canvasPoint(event);

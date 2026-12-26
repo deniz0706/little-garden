@@ -42,7 +42,7 @@ assert.ok(source.includes("function enqueueSplitMailbox"), "Mailbox must use spl
 assert.ok(source.includes("function enqueueSplitBirdhouse"), "Birdhouse must use split rear/front rendering.");
 assert.ok(source.includes("function enqueueSplitGardenSign"), "Garden sign must use split rear/front rendering.");
 assert.ok(source.includes("function enqueueSplitGardenArch"), "Garden arch must use split rear/front rendering.");
-for (const call of ["enqueueSplitGardenSign(enqueue,9.35,1.35,1)","enqueueSplitBirdhouse(enqueue,13.2,4.7,4)","enqueueSplitMailbox(enqueue,6.1,7.7,1)","enqueueSplitGardenArch(enqueue,7.2,9.7,6)"]) {
+for (const call of ["enqueueSplitGardenSign(enqueue,8,1,1)","enqueueSplitBirdhouse(enqueue,13.2,4.7,4)","enqueueSplitMailbox(enqueue,6.1,7.7,1)","enqueueSplitGardenArch(enqueue,7.2,9.7,6)"]) {
   assert.ok(source.includes(call), `Expected depth-split world prop call: ${call}`);
 }
 const splitProp = vm.runInNewContext(`(${extract("enqueueSplitProp", "enqueueSplitTree")})`);
