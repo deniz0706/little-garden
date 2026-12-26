@@ -34,21 +34,21 @@ try{
   await page.evaluate(async()=>{
     await caches.open("little-garden-unrelated");
     const reg=await navigator.serviceWorker.ready;
-    window.updated=()=>new Promise((resolve,reject)=>{
+    window.updated=(resume=false)=>new Promise((resolve,reject)=>{
       reg.addEventListener("updatefound",()=>{
         const pending=reg.installing;
         pending.addEventListener("statechange",()=>{
           if(["redundant","activated"].includes(pending.state))resolve(pending.state);
         });
       },{once:true});
-      reg.update().catch(reject);
+      if(resume)window.dispatchEvent(new Event("online"));else reg.update().catch(reject);
     });
   });
   stage="broken";
   assert.equal(await page.evaluate(()=>window.updated()),"redundant");
   assert.ok(await page.evaluate(()=>caches.has("little-garden-v1")));
   stage="new";
-  assert.equal(await page.evaluate(()=>window.updated()),"activated");
+  assert.equal(await page.evaluate(()=>window.updated(true)),"activated");
   await page.waitForSelector("#update-ready",{state:"visible"});
   const names=await page.evaluate(()=>caches.keys());
   assert.ok(names.includes("little-garden-unrelated"));
