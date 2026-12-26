@@ -16,7 +16,7 @@ const ambientTargetEnd = source.indexOf("\n  function drawAmbientMoment", ambien
 assert.notEqual(ambientTargetStart, -1, "Ambient ziyaretçi hedef seçicisi bulunamadı.");
 assert.notEqual(ambientTargetEnd, -1, "Ambient ziyaretçi hedef seçicisinin sonu bulunamadı.");
 const getAmbientCatVisitorTarget = vm.runInNewContext(
-  "(" + source.slice(ambientTargetStart, ambientTargetEnd).trim() + ")",{GardenLife}
+  "(" + source.slice(ambientTargetStart, ambientTargetEnd).trim() + ")",{GardenLife,fireflySpots:vm.runInNewContext(source.match(/const fireflySpots=(.*);/)[1])}
 );
 const bedIndex = DECORATIONS.findIndex(item => item.catAction === "sleep");
 const toyIndex = DECORATIONS.findIndex(item => item.catAction === "play");

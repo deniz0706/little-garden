@@ -68,7 +68,7 @@ try {
     if (!cacheName) return { cacheName: null, missing: ["versioned cache"] };
     const cache = await caches.open(cacheName);
     const required = [
-      "./", "./index.html", "./styles.css", "./app.js", "./manifest.webmanifest",
+      "./", "./index.html", "./styles.css", "./garden-life.js", "./garden-design.js", "./garden-render.js", "./app.js", "./manifest.webmanifest",
       "./assets/icon.svg", "./assets/icon-maskable.svg",
       "./assets/icon-192.png", "./assets/icon-512.png",
       "./assets/icon-maskable-192.png", "./assets/icon-maskable-512.png"
@@ -96,6 +96,15 @@ try {
     "The online mailbox must render the same-device private letter.");
   await onlinePage.locator("#letter-close").tap();
 
+  await onlinePage.evaluate(async()=>{
+    await fetch("./README.md?uncached");
+    await fetch("./app.js?revision-test");
+  });
+  assert.ok(await onlinePage.evaluate(async()=>{
+    const cache=await caches.open((await caches.keys()).find(name=>/^little-garden-v\d+$/.test(name)));
+    return (await cache.keys()).every(request=>!request.url.includes("?")&&!request.url.includes("README"));
+  }),"Only the shell can be cached.");
+  await onlinePage.close();
   await context.setOffline(true);
   const offlinePage = await context.newPage();
   offlinePage.on("pageerror", error => errors.push(error.message));
@@ -109,6 +118,11 @@ try {
   assert.equal(await offlinePage.locator("#letter-state").textContent(), privateLetterText,
     "The private letter must remain readable during an offline cold launch on the same device.");
   await offlinePage.locator("#letter-close").tap();
+  assert.equal(await offlinePage.evaluate(async()=>{
+    try{return (await fetch("./missing.js")).ok}catch{return false}
+  }),false,"An offline missing script must not receive the index page.");
+  await offlinePage.goto(origin+"?home", {waitUntil:"domcontentloaded",timeout:15000});
+  await offlinePage.waitForFunction(()=>typeof document.querySelector("#garden")?.projectGardenPoint==="function");
   await offlinePage.reload({ waitUntil: "domcontentloaded", timeout: 15000 });
   await offlinePage.waitForSelector("#garden", { timeout: 10000 });
   assert.equal(await offlinePage.evaluate(() => navigator.onLine), false, "Offline reload must remain offline.");

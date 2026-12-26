@@ -17,7 +17,7 @@
       <div class="weather-pill" role="status" aria-live="polite"><span id="weather-icon">☀</span><span id="weather-label">Güneşli</span></div>
     </header>
     <section class="scene-wrap" aria-label="Bahçe oyun alanı">
-      <canvas id="garden" tabindex="0" role="application" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter Escape" aria-describedby="hint plot-status" aria-label="İzometrik bahçe oyun alanı. Parmağınla sürükleyerek gez."></canvas>
+      <canvas id="garden" tabindex="0" role="application" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter Escape" aria-describedby="hint plot-status" aria-label="İzometrik bahçe oyun alanı. Ok tuşlarıyla kare seç, Enter ile uygula, Escape ile iptal et. Parmağınla sürükleyerek gez."></canvas>
       <div class="plot-status" id="plot-status" role="status" aria-live="polite" hidden></div>
       <div class="scene-hint" id="hint" role="status" aria-live="polite"><span id="hint-text">Bahçeni keşfetmek için sürükle</span><button id="hint-dismiss" type="button" aria-label="Başlangıç ipucunu kapat" hidden>×</button></div>
       <div id="moment" role="status" hidden></div>
@@ -70,6 +70,7 @@
     <div class="letter-editor-actions"><button id="letter-editor-save" type="button">Kaydet</button><button id="letter-editor-reset" type="button">Varsayılan mektup</button><button id="letter-editor-cancel" type="button">Vazgeç</button></div></article></section>
   <section class="seed-modal install-modal hidden" id="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-title"><article class="seed-card"><header><div><p>LITTLE GARDEN</p><h2 id="install-title">Bahçeni ana ekrana ekle</h2></div><strong>♡</strong></header><p class="seed-intro" id="install-instructions">Little Garden'ı uygulama gibi kullanmak için ana ekrana ekleyebilirsin.</p><ol class="install-steps" id="install-steps"></ol><button id="install-close" class="seed-close" type="button">Bahçeye dön</button></article></section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./garden-render.js" defer></script>
   <script src="./garden-life.js" defer></script>
   <script src="./garden-design.js" defer></script>
   <script src="./app.js" defer></script>

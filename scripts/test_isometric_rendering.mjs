@@ -132,3 +132,22 @@ assert.equal(tiedHit?.x, 6, "An exact overlap tie must resolve to the first tile
 assert.equal(tiedHit?.y, 10, "An exact overlap tie must resolve to the first tile in map scan order (Y).");
 
 console.log("2.5D render contract, depth/layer ordering, ground anchors, resized camera transforms and tile hit-testing passed.");
+
+assert.equal(splitRear.occlusion,"rear");
+assert.equal(splitFront.occlusion,"front");
+assert.equal(renderA.hitBounds,null);
+const boundsItem=createWorldRenderItem(3,7,0,()=>{},0,{visualBounds:{top:-150},hitBounds:{x:3,y:7}});
+assert.equal(boundsItem.depth,renderA.depth);
+assert.equal(boundsItem.visualBounds.top,-150);
+assert.deepEqual(boundsItem.hitBounds,{x:3,y:7});
+const renderer=vm.runInNewContext(await readFile(new URL("../garden-render.js",import.meta.url),"utf8")+"\nGardenRender");
+const directions=new Set();
+for(let direction=0;direction<8;direction++){
+  const cat={moving:true,mood:"idle",phase:1};
+  const a=renderer.pose(cat,direction,Math.PI/2,false),b=renderer.pose(cat,direction,3*Math.PI/2,false);
+  directions.add([a.dx.toFixed(1),a.dy.toFixed(1)].join());
+  assert.equal(a.step,-b.step);
+  assert.equal(renderer.pose(cat,direction,Math.PI/2,true).step,0);
+}
+assert.equal(directions.size,8);
+assert.deepEqual([0,5,11,17,21].map(h=>renderer.light(h)[0]),["night","morning","day","evening","night"]);

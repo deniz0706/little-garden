@@ -71,3 +71,12 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{sc
 #note-save{min-height:44px;background:#405c40;color:#fff;border:0;border-radius:12px;padding:8px 12px;margin-bottom:8px}
 .letter-paper,.letter-editor-card{max-height:88dvh;overflow:auto}
 .letter-state{overflow-wrap:anywhere}
+/* Place counters and actions on separate rows on tall phones. */
+@media(min-height:620px) and (max-width:700px){
+  .status-row{display:grid;grid-template-columns:repeat(4,auto);grid-template-rows:22px 44px;grid-auto-flow:column dense;height:70px;min-height:70px;gap:4px 9px}
+  .status-row>div{grid-row:1}
+  .status-row>button{grid-row:2}
+}
+#toast{bottom:auto;top:max(8px,env(safe-area-inset-top));pointer-events:none}
+#toast{z-index:50;white-space:normal;width:max-content;max-width:94vw;text-align:center;line-height:1.4}
+#hint.onboarding:not(.hide) ~ .edit-actions{bottom:10px}
