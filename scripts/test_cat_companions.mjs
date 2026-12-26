@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
+const GardenLife=vm.runInNewContext(readFileSync(new URL("../garden-life.js",import.meta.url),"utf8")+"\nGardenLife");
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const decorStart = source.indexOf("  const DECORATIONS=");
 const decorEnd = source.indexOf(";\n  const FLOWERS", decorStart);
@@ -15,7 +16,7 @@ const ambientTargetEnd = source.indexOf("\n  function drawAmbientMoment", ambien
 assert.notEqual(ambientTargetStart, -1, "Ambient ziyaretçi hedef seçicisi bulunamadı.");
 assert.notEqual(ambientTargetEnd, -1, "Ambient ziyaretçi hedef seçicisinin sonu bulunamadı.");
 const getAmbientCatVisitorTarget = vm.runInNewContext(
-  "(" + source.slice(ambientTargetStart, ambientTargetEnd).trim() + ")"
+  "(" + source.slice(ambientTargetStart, ambientTargetEnd).trim() + ")",{GardenLife}
 );
 const bedIndex = DECORATIONS.findIndex(item => item.catAction === "sleep");
 const toyIndex = DECORATIONS.findIndex(item => item.catAction === "play");
@@ -50,7 +51,7 @@ function createCat(itemType, weather = "cloudy", itemX = 9, itemY = 11, moment =
   }
   const moveCat = vm.runInNewContext(
     "(" + source.slice(moveStart, moveEnd).trim() + ")",
-    { state, DECORATIONS, catVisitorTarget: null, catVisitorReaction: null, getAmbientMoment: () => moment, getAmbientCatVisitorTarget, recordWorldDiscovery: (id) => { if (state.worldDiscoveries.includes(id)) return false; state.worldDiscoveries.push(id); return true; }, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition, isCatWalkableAt:()=>true }
+    { state, GardenLife, DECORATIONS, catVisitorTarget: null, catVisitorReaction: null, getAmbientMoment: () => moment, getAmbientCatVisitorTarget, recordWorldDiscovery: (id) => { if (state.worldDiscoveries.includes(id)) return false; state.worldDiscoveries.push(id); return true; }, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition, isCatWalkableAt:()=>true }
   );
   return { state, moveCat };
 }
@@ -145,3 +146,12 @@ assert.deepEqual(
 );
 
 console.log("Kedi yatağı, yün topu, yağmur önceliği ve eski kayıt uyumluluğu başarılı.");
+
+const corner=createCat(1,"cloudy",5,4);
+corner.state.decorations.push({type:2,x:5,y:3,lit:true});
+corner.moveCat();
+assert.deepEqual([corner.state.cat.targetX,corner.state.cat.targetY],[5,4]);
+Object.assign(corner.state.cat,{x:5,y:4});
+corner.moveCat();
+assert.equal(corner.state.cat.mood,"sit");
+assert.deepEqual(corner.state.worldDiscoveries,["lantern-rest"]);

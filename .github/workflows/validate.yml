@@ -30,6 +30,7 @@ jobs:
         run: |
           node --check app.js
           node --check garden-design.js
+          node --check garden-life.js
           node --check sw.js
       - name: Büyüme ve sulama mantığını test et
         run: node scripts/test_growth.mjs
@@ -77,6 +78,8 @@ jobs:
         run: node scripts/test_placement.mjs
       - name: Yatak düzenleme, taşıma ve geri alma
         run: node scripts/test_garden_design.mjs
+      - name: Çiçek uyumu ve bahçe köşeleri
+        run: node scripts/test_garden_life.mjs
       - name: Çiçek koleksiyonu kilometre taşlarını test et
         run: node scripts/test_collection_milestones.mjs
       - name: Koleksiyon kilometre taşı ödüllerini test et

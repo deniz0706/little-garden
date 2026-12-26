@@ -29,27 +29,27 @@ const recordWorldDiscovery = vm.runInNewContext(
   }
 );
 
-assert.equal(WORLD_DISCOVERIES.length, 7, "Yedi anlamlı companion keşfi tanımlı olmalı.");
+assert.equal(WORLD_DISCOVERIES.length, 8, "Sekiz anlamlı companion keşfi tanımlı olmalı.");
 for (const item of WORLD_DISCOVERIES) {
   const first = recordWorldDiscovery(item.id);
   assert.equal(first, true, item.id + " ilk kez kaydedilmeli.");
   assert.equal(state.worldDiscoveries.includes(item.id), true);
 }
-assert.equal(state.worldDiscoveries.length, 7, "Her keşif yalnızca bir kez listelenmeli.");
-assert.equal(saves, 7, "Her yeni keşif tek bir kayıt oluşturmalı.");
-assert.equal(renders, 7, "Her yeni keşif koleksiyon ekranını yenilemeli.");
-assert.equal(notices.length, 7, "Her yeni keşif bir kez duyurulmalı.");
+assert.equal(state.worldDiscoveries.length, 8, "Her keşif yalnızca bir kez listelenmeli.");
+assert.equal(saves, 8, "Her yeni keşif tek bir kayıt oluşturmalı.");
+assert.equal(renders, 8, "Her yeni keşif koleksiyon ekranını yenilemeli.");
+assert.equal(notices.length, 8, "Her yeni keşif bir kez duyurulmalı.");
 
 assert.equal(recordWorldDiscovery("first-purr"), false, "Tekrarlanan keşif yeni kayıt oluşturmamalı.");
 assert.equal(recordWorldDiscovery("not-a-real-discovery"), false, "Bilinmeyen keşif reddedilmeli.");
-assert.equal(saves, 7, "Tekrar veya bilinmeyen kimlikler yeni kayıt oluşturmamalı.");
-assert.equal(renders, 7);
-assert.equal(notices.length, 7);
+assert.equal(saves, 8, "Tekrar veya bilinmeyen kimlikler yeni kayıt oluşturmamalı.");
+assert.equal(renders, 8);
+assert.equal(notices.length, 8);
 assert.equal(state.leaves, 12, "Companion anıları ekonomi ödülü veya para üretmemeli.");
 
 const firstPurrCall = 'recordWorldDiscovery("first-purr",false,false)';
 assert.ok(source.includes(firstPurrCall), "İlk sevgi etkileşimi pet akışına bağlanmalı; mevcut pet kaydı ikinci kez yazılmamalı.");
-for (const id of ["flower-visit", "butterfly-play", "bed-nap", "yarn-play", "water-bowl", "rain-shelter"]) {
+for (const id of ["flower-visit", "butterfly-play", "bed-nap", "yarn-play", "water-bowl", "rain-shelter", "lantern-rest"]) {
   assert.ok(source.includes('recordWorldDiscovery("' + id + '")'), id + " gerçek companion etkileşimine bağlanmalı.");
 }
 assert.ok(html.includes('id="world-discovery-list"'), "Bahçe anıları koleksiyon ekranında görünmeli.");
