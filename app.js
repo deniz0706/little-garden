@@ -13,7 +13,7 @@
   const MEADOW_PLOT_TILES=[[6,3],[7,3],[8,3]];
   const RESERVED_DECOR_AREAS=[[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,3,10,12],[4,4,11,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
   // Artwork is intentionally procedural in this gameplay-first phase.
-  const state={camera:{x:0,y:0,zoom:1},tool:"select",plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0,heartUntil:0},lastTime:Date.now(),weather:"sunny",catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0,0],selectedDecor:0,decorations:[],worldDiscoveries:[],pendingDecorationMove:null,decorationPreview:null,plants:[],drag:null,toastTimer:0};
+  const state={camera:{x:0,y:0,zoom:1},tool:"select",plots:{},leaves:0,cat:{x:7.3,y:7.2,phase:0,targetX:7.3,targetY:7.2,moving:false,pets:0,heartUntil:0},weather:"sunny",catName:"",letterOpened:false,seedInventory:[2,2,1,0,0,0],selectedSeed:0,discoveredFlowers:[],claimedMilestones:[],decorInventory:[1,0,0,0,0,0,0],selectedDecor:0,decorations:[],worldDiscoveries:[],pendingDecorationMove:null,decorationPreview:null,toastTimer:0};
   const ONBOARDING_KEY="little-garden-onboarding-v1";
   let onboardingStep="inactive";
   function getOnboardingHint(step,tool){if(step==="soil")return tool==="hoe"?"1/2 · Hazır bir ekim yatağına dokunarak toprağı hazırla.":"Önce Toprak aracını seç, sonra bahçedeki ekim yataklarından birine dokun. Sürükleyerek gezebilir, iki parmağınla yakınlaştırabilirsin.";if(step==="seed")return tool==="seed"?"2/2 · Hazırladığın toprağa dokunarak ilk tohumunu ek.":"Şimdi Tohum aracını seç ve hazırladığın toprağa dokun.";if(step==="done")return "İlk çiçeğin ekildi! Büyürken sulayabilir, kedini sevebilir ve bahçenin solundaki posta kutusunda mektubunu keşfedebilirsin. ♡";return "";}
@@ -167,8 +167,6 @@
     ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#7d9b70");
     ctx.restore();
   }
-  function drawProceduralTree(x,y){drawProceduralTreeRear(x,y);drawProceduralTreeFront(x,y)}
-  function tree(x,y){drawProceduralTree(x,y)}
   function enqueueSplitProp(enqueue,x,y,order,drawRear,drawFront,depthOffset=0.45){
     enqueue(x,y,order,()=>drawRear(x,y),{depthOffset:-depthOffset});
     enqueue(x,y,order+0.01,()=>drawFront(x,y),{depthOffset});
@@ -196,8 +194,6 @@
     ctx.fillStyle=new Date().getHours()>=17||new Date().getHours()<6?"#ffdc91":"#9db6a0";ctx.fillRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.fillRect(p.x+17*z,p.y-48*z,14*z,16*z);
     ctx.strokeStyle="#fff8e8";ctx.lineWidth=2*z;ctx.strokeRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.strokeRect(p.x+17*z,p.y-48*z,14*z,16*z);
   }
-  function drawProceduralHouse(x,y){drawProceduralHouseRear(x,y);drawProceduralHouseFront(x,y)}
-  function house(x,y){drawProceduralHouse(x,y)}
   function enqueueSplitHouse(enqueue,x,y,order){
     enqueue(x,y,order,()=>drawProceduralHouseRear(x,y),{depthOffset:-0.4});
     enqueue(x,y,order+0.01,()=>drawProceduralHouseFront(x,y),{depthOffset:0.4});
@@ -278,7 +274,6 @@
   function mushroomCluster(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,4,18,5,"#657e5a44");for(const [dx,dy,r,c] of [[-8,-7,7,"#c98278"],[5,-10,9,"#d69a83"],[13,-5,5,"#b77e72"]]){ctx.fillStyle="#f0e4cf";ctx.fillRect(dx-2,dy,4,10);ellipse(dx,dy,r,r*.55,c);ellipse(dx,dy-1,r*.5,1.5,"#f4d9bd")}ctx.restore()}
   function drawProceduralGardenArchRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.strokeStyle="#9a795c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-28,4);ctx.lineTo(-28,-36);ctx.quadraticCurveTo(0,-70,28,-36);ctx.stroke();for(let i=-1;i<=1;i++)ellipse(i*16,-48-Math.abs(i)*5,5,4,"#d99b9b");ctx.restore()}
   function drawProceduralGardenArchFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.strokeStyle="#9a795c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(28,-36);ctx.lineTo(28,4);ctx.stroke();ctx.restore()}
-  function gardenArch(x,y){drawProceduralGardenArchRear(x,y);drawProceduralGardenArchFront(x,y)}
   function gardenGate(x,y){const p=worldToScreen(x,y),z=state.camera.zoom,open=isMeadowUnlocked();ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#9a795c";ctx.fillRect(-27,-31,5,34);ctx.fillRect(22,-31,5,34);ctx.fillRect(-27,-31,54,5);
     roundRect(-28,-51,56,20,5,"#526c49");
     ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff9df";ctx.font="bold 12px system-ui";
@@ -292,14 +287,10 @@
     ellipse(p.x-5*z,p.y-4*z,5*z,4*z+flap,"#e8a7a1");ellipse(p.x+5*z,p.y-4*z,5*z,4*z+flap,"#e8a7a1");ellipse(p.x-4*z,p.y+2*z,3*z,3*z+flap*.55,"#e8c7a0");ellipse(p.x+4*z,p.y+2*z,3*z,3*z+flap*.55,"#e8c7a0");ctx.strokeStyle="#665d4d";ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(p.x,p.y-5*z);ctx.lineTo(p.x,p.y+5*z);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y-4*z);ctx.quadraticCurveTo(p.x-3*z,p.y-9*z,p.x-5*z,p.y-8*z);ctx.moveTo(p.x,p.y-4*z);ctx.quadraticCurveTo(p.x+3*z,p.y-9*z,p.x+5*z,p.y-8*z);ctx.stroke();ctx.restore()}
   function drawProceduralGardenSignRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#8a6d53";ctx.fillRect(-2,-24,4,27);ctx.restore()}
   function drawProceduralGardenSignFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);roundRect(-18,-36,36,16,3,"#b88a65");ctx.fillStyle="#f7efdc";ctx.font="9px Georgia";ctx.textAlign="center";ctx.fillText("♡",0,-25);ctx.restore()}
-  function gardenSign(x,y){drawProceduralGardenSignRear(x,y);drawProceduralGardenSignFront(x,y)}
   function drawProceduralBirdhouseRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ellipse(0,4,10,4,"#657e5a44");ctx.fillStyle="#9a795c";ctx.fillRect(-2,-28,4,30);ctx.restore()}
   function drawProceduralBirdhouseFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#c58e70";ctx.fillRect(-10,-30,20,17);ctx.fillStyle="#8e6257";ctx.beginPath();ctx.moveTo(-13,-30);ctx.lineTo(0,-42);ctx.lineTo(13,-30);ctx.closePath();ctx.fill();ellipse(0,-23,3,3,"#654f43");ctx.restore()}
-  function birdhouse(x,y){drawProceduralBirdhouseRear(x,y);drawProceduralBirdhouseFront(x,y)}
   function drawProceduralMailboxRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+4*z,13*z,5*z,"#667c5b55");ctx.fillStyle="#7f6652";ctx.fillRect(p.x-2*z,p.y-18*z,4*z,20*z)}
   function drawProceduralMailboxFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;roundRect(p.x-10*z,p.y-30*z,20*z,14*z,3*z,"#b77e6d");ctx.fillStyle="#e7c9a9";ctx.fillRect(p.x-7*z,p.y-25*z,14*z,2*z);ctx.fillStyle="#f0dfc5";ctx.fillRect(p.x+4*z,p.y-34*z,2*z,9*z);ctx.fillStyle="#d8a56e";ctx.beginPath();ctx.moveTo(p.x+5*z,p.y-34*z);ctx.lineTo(p.x+12*z,p.y-30*z);ctx.lineTo(p.x+5*z,p.y-27*z);ctx.fill()}
-  function drawProceduralMailbox(x,y){drawProceduralMailboxRear(x,y);drawProceduralMailboxFront(x,y)}
-  function mailbox(x,y){drawProceduralMailbox(x,y)}
   function drawProceduralCat(){
     const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom,now=Date.now();
     const look=catVisitorReaction&&catVisitorReaction.until>now?Math.sign(catVisitorReaction.x-c.x):0;
@@ -680,7 +671,7 @@
     if(x===6&&y===4)return isMeadowUnlocked()?"path":"reserved";
     if(x>=6&&x<=10&&y>=4&&y<=6)return "structure";
     if((x>=6&&x<=7&&y>=7&&y<=8)||(x===8&&y===7)||(x===8&&y===1))return "interaction-hotspot";
-    if(RESERVED_DECOR_AREAS.some(([minX,maxX,minY,maxY])=>x>=minX&&x<=maxX&&y>=minY&&y<=maxY))return "structure";
+    if(isReservedDecorTile(x,y))return "structure";
     if(state.plots[key(x,y)])return "plot";
     if(state.decorations.some(item=>item.x===x&&item.y===y))return "decoration";
     return "open";
@@ -691,7 +682,7 @@
       (y===5&&x>=4&&x<=6)||(x===8&&y===8)||(x===7&&y===8)||
       (x===10&&y===8)||(x===8&&y===2);
   }
-  function canPlaceDecorationAt(x,y,ignoreItem=null){
+  function canPlaceDecorationAt(x,y,ignoreItem=null,type=ignoreItem?.type??state.selectedDecor){
     if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=MAP_W||y<0||y>=MAP_H)return false;
     if(ignoreItem&&ignoreItem.x===x&&ignoreItem.y===y)return false;
     if(state.decorations.some(item=>item!==ignoreItem&&item.x===x&&item.y===y))return false;
@@ -701,10 +692,11 @@
     if(!c||!Number.isFinite(c.x))return true;
     const cx=Math.round(c.x),cy=Math.round(c.y);
     if(x===cx&&y===cy)return false;
-    if(Math.abs(cx-x)+Math.abs(cy-y)!==1)return true;
-    return [[cx-1,cy],[cx+1,cy],[cx,cy-1],[cx,cy+1]].some(([a,b])=>
-      (a!==x||b!==y)&&isCatWalkableAt(a,b,cx,cy));
-
+    // Prove that the proposed arrangement leaves a route to the path.
+    // A free adjacent square alone could still be inside a closed pocket.
+    if(type===3)return true;
+    const route=findCatRoute(cx,cy,7,9,{x,y,ignoreItem});
+    return !!route&&route.destination.x===7&&route.destination.y===9;
   }
   function getDecorationPreview(x,y){
     if(state.tool==="decor"){
@@ -737,7 +729,7 @@
     }
     return kind==="path"||kind==="open"||kind==="plantable-bed"||kind==="plot";
   }
-  function findCatRoute(startX,startY,targetX,targetY){
+  function findCatRoute(startX,startY,targetX,targetY,proposed=null){
     const start={x:Math.round(startX),y:Math.round(startY)},goal={x:Math.round(targetX),y:Math.round(targetY)};
     const queue=[start],previous=new Map([[key(start.x,start.y),null]]);
     let best=start,bestDistance=Math.hypot(start.x-targetX,start.y-targetY),reachedGoal=false;
@@ -748,7 +740,10 @@
       if(current.x===goal.x&&current.y===goal.y&&isCatWalkableAt(current.x,current.y,targetX,targetY)){best=current;reachedGoal=true;break}
       for(const [dx,dy] of directions){
         const x=current.x+dx,y=current.y+dy,k=key(x,y);
-        if(x<0||x>=MAP_W||y<0||y>=MAP_H||previous.has(k)||!isCatWalkableAt(x,y,targetX,targetY))continue;
+        if(x<0||x>=MAP_W||y<0||y>=MAP_H||previous.has(k))continue;
+        if(proposed?.x===x&&proposed.y===y)continue;
+        const vacated=proposed?.ignoreItem;
+        if(!(vacated?.x===x&&vacated.y===y)&&!isCatWalkableAt(x,y,targetX,targetY))continue;
         previous.set(k,key(current.x,current.y));queue.push({x,y});
       }
     }
@@ -787,7 +782,8 @@
     state.worldDiscoveries.push(id);if(announce)notify("Bahçe günlüğüne yeni bir anı eklendi: "+discovery.title+" "+discovery.icon);
     renderCollection();if(persist)save();return true;
   }
-  function interact(x,y){const k=key(x,y);
+  function interact(x,y){
+    const k=key(x,y);
     if(isMeadowPlotTile(x,y)&&!isMeadowUnlocked()&&!state.plots[k]&&!state.decorations.some(d=>d.x===x&&d.y===y)){notify("Çayır kapısı altı farklı çiçek türünü keşfedince açılacak. ♡");return}
     if(state.tool==="move"){
       const pending=state.pendingDecorationMove;
@@ -804,33 +800,78 @@
       }
       item.x=x;item.y=y;state.pendingDecorationMove=null;notify(DECORATIONS[item.type].name+" taşındı. ♡");playSound("place");save();draw();return;
     }
-    if(state.tool==="decor"){if(state.decorInventory[state.selectedDecor]<1){notify("Bu dekorasyondan yok. Dükkândan alabilirsin.");openDecorShop();return}
-    if(!canPlaceDecorationAt(x,y)){notify("Bu kare uygun değil. Açık ve boş bir bahçe karesi seç.");return}state.decorInventory[state.selectedDecor]--;state.decorations.push({x,y,type:state.selectedDecor});
-      notify(DECORATIONS[state.selectedDecor].name+" yerleştirildi. ♡");
-      playSound("place");renderDecorShop();save();draw();return}
-    if(state.tool==="select"&&state.decorations.some(d=>d.x===x&&d.y===y)){const at=state.decorations.findIndex(d=>d.x===x&&d.y===y),item=state.decorations[at];if(state.decorInventory[item.type]>=9999){notify("Stok dolu. Önce bu türden bir eşya yerleştir.");return}state.decorations.splice(at,1);state.decorInventory[item.type]++;
-      notify("Dekorasyon kaldırıldı. Stoğuna döndü.");
-      playSound("place");renderDecorShop();save();draw();return}
-    if(state.tool==="select"&&state.plots[k]?.planted){if(!getGrowth(state.plots[k]).ready){notify("Bu çiçek henüz hasada hazır değil. Biraz daha büyümesine izin ver. ♡");return}const type=state.plots[k].type||0,name=FLOWERS[type].name,first=!state.discoveredFlowers.includes(type);if(isPlantablePlotTile(x,y))state.plots[k]={planted:false,tilled:true};else delete state.plots[k];state.leaves=Math.min(1000000,state.leaves+(first?4:2));if(first)state.discoveredFlowers.push(type);const milestoneAwards=first?awardCollectionMilestones():[],milestoneBonus=milestoneAwards.reduce((sum,item)=>sum+item.reward,0);updateCounts();
-      notify(first?name+" keşfedildi! +4 yaprak 🍃"+(milestoneBonus?" Koleksiyon ödülü: +"+milestoneBonus+" yaprak!":"")+(new Set(state.discoveredFlowers).size===6?" Çayır kapısı açıldı! Üç yeni ekim alanı seni bekliyor.":""):name+" toplandı! +2 yaprak 🍃");
-      playSound("harvest");renderCollection();draw();save();return}
-    if(state.tool==="select"&&state.plots[k]?.tilled&&!state.plots[k]?.planted){delete state.plots[k];
-      notify("Boş toprak yatağı temizlendi. ♡");
-      playSound("place");draw();save();return}
-    if(state.tool==="hoe"){if(state.plots[k]?.planted){notify("Burada büyüyen bir çiçek var.");return}
-    if(state.plots[k]?.tilled){notify("Bu yatak zaten hazır. Tohum ekebilir veya Seç ile temizleyebilirsin.");return}
-    if(!isPlantablePlotTile(x,y)){notify("Burada ekim yatağı yok. Bahçedeki belirlenmiş toprak alanlarını kullan. ♡");return}state.plots[k]={planted:false,tilled:true};advanceOnboarding("soil-prepared");
-      notify("Toprak hazırlandı. Tohumunu seçebilirsin. 🌱");
-      playSound("soil");}
-    else if(state.tool==="seed"){const plot=state.plots[k];if(!plot?.tilled){notify("Önce toprak aracılığıyla burayı hazırla.");return}
-    if(plot.planted){notify("Burada zaten bir çiçek var.");return}const type=state.selectedSeed||0;if((state.seedInventory[type]||0)<1){notify(FLOWERS[type].name+" tohumun kalmamış. Tohum dükkânına uğra.");openSeedShop();return}state.seedInventory[type]--;state.plots[k]={planted:true,type,plantedAt:Date.now(),wateredAt:state.weather==="rainy"?Date.now():null};advanceOnboarding("seed-planted");
+    if(state.tool==="decor"){
+      const type=state.selectedDecor;
+      if(!state.decorInventory[type]){notify("Bu dekorasyondan yok. Dükkândan alabilirsin.");openDecorShop();return}
+      if(!canPlaceDecorationAt(x,y)){notify("Bu kare uygun değil. Açık ve boş bir bahçe karesi seç.");return}
+      state.decorInventory[type]--;
+      state.decorations.push({x,y,type});
+      notify(DECORATIONS[type].name+" yerleştirildi. ♡");
+      playSound("place");renderDecorShop();save();draw();return;
+    }
+    const plot=state.plots[k];
+    if(state.tool==="select"){
+      const at=state.decorations.findIndex(d=>d.x===x&&d.y===y);
+      if(at>=0){
+        const item=state.decorations[at];
+        if(state.decorInventory[item.type]>=9999){notify("Stok dolu. Önce bu türden bir eşya yerleştir.");return}
+        state.decorations.splice(at,1);
+        state.decorInventory[item.type]++;
+        notify("Dekorasyon kaldırıldı. Stoğuna döndü.");
+        playSound("place");renderDecorShop();save();draw();return;
+      }
+      if(plot?.planted){
+        if(!getGrowth(plot).ready){notify("Bu çiçek henüz hasada hazır değil. Biraz daha büyümesine izin ver. ♡");return}
+        const type=plot.type||0,name=FLOWERS[type].name,first=!state.discoveredFlowers.includes(type);
+        if(isPlantablePlotTile(x,y))state.plots[k]={planted:false,tilled:true};
+        else delete state.plots[k];
+        state.leaves=Math.min(1000000,state.leaves+(first?4:2));
+        if(first)state.discoveredFlowers.push(type);
+        const milestoneAwards=first?awardCollectionMilestones():[];
+        const bonus=milestoneAwards.reduce((sum,item)=>sum+item.reward,0);
+        const reward=bonus?" Koleksiyon ödülü: +"+bonus+" yaprak!":"";
+        const meadow=first&&isMeadowUnlocked()?" Çayır kapısı açıldı! Üç yeni ekim alanı seni bekliyor.":"";
+        updateCounts();
+        notify(first?name+" keşfedildi! +4 yaprak 🍃"+reward+meadow:name+" toplandı! +2 yaprak 🍃");
+        playSound("harvest");renderCollection();draw();save();return;
+      }
+      if(plot?.tilled){
+        delete state.plots[k];
+        notify("Boş toprak yatağı temizlendi. ♡");
+        playSound("place");draw();save();return;
+      }
+      notify(isPlantablePlotTile(x,y)?"Buraya bir çiçek ekebilirsin.":"Bahçede boş bir köşe.");
+      return;
+    }
+    if(state.tool==="hoe"){
+      if(plot?.planted){notify("Burada büyüyen bir çiçek var.");return}
+      if(plot?.tilled){notify("Bu yatak zaten hazır. Tohum ekebilir veya Seç ile temizleyebilirsin.");return}
+      if(!isPlantablePlotTile(x,y)){notify("Burada ekim yatağı yok. Bahçedeki belirlenmiş toprak alanlarını kullan. ♡");return}
+      state.plots[k]={planted:false,tilled:true};
+      advanceOnboarding("soil-prepared");
+      notify("Toprak hazırlandı. Tohumunu seçebilirsin. 🌱");playSound("soil");
+    }else if(state.tool==="seed"){
+      if(plot?.planted){notify("Burada zaten bir çiçek var.");return}
+      if(!plot?.tilled){notify("Önce toprak aracılığıyla burayı hazırla.");return}
+      const type=state.selectedSeed||0;
+      if(!state.seedInventory[type]){notify(FLOWERS[type].name+" tohumun kalmamış. Tohum dükkânına uğra.");openSeedShop();return}
+      const now=Date.now();
+      state.seedInventory[type]--;
+      state.plots[k]={planted:true,type,plantedAt:now,wateredAt:state.weather==="rainy"?now:null};
+      advanceOnboarding("seed-planted");
       notify(FLOWERS[type].name+" ektin! Kalan tohum: "+state.seedInventory[type]);
-      playSound("plant");updateCounts();renderSeedShop()}
-    else if(state.tool==="water"){if(state.plots[k]?.planted){if(waterPlant(state.plots[k])){notify("Çiçeğin sulandı. Bundan sonraki büyümesi biraz hızlanacak! 💧");
-      playSound("water")}else notify("Bu çiçeğin sulama desteği zaten aktif. ♡")}else notify("Önce buraya bir tohum ek.");}
-    else if(state.tool==="cat"){catVisitorTarget=null;catVisitorReaction=null;state.cat.targetX=x;state.cat.targetY=y;state.cat.moving=true;state.cat.mood="idle";state.cat.moodUntil=0;
-      notify((state.catName||"Minik dostun")+" sana doğru geliyor. 🐾");
-      playSound("tap")}else{notify("Buraya bir çiçek ekebilirsin.");if(state.tool==="select")return}save()}
+      playSound("plant");updateCounts();renderSeedShop();
+    }else if(state.tool==="water"){
+      if(!plot?.planted){notify("Önce buraya bir tohum ek.");return}
+      if(!waterPlant(plot)){notify("Bu çiçeğin sulama desteği zaten aktif. ♡");return}
+      notify("Çiçeğin sulandı. Bundan sonraki büyümesi biraz hızlanacak! 💧");playSound("water");
+    }else if(state.tool==="cat"){
+      catVisitorTarget=null;catVisitorReaction=null;
+      Object.assign(state.cat,{targetX:x,targetY:y,moving:true,mood:"idle",moodUntil:0});
+      notify((state.catName||"Minik dostun")+" sana doğru geliyor. 🐾");playSound("tap");
+    }else return;
+    save();
+  }
   function petCat(){const c=state.cat;c.pets=(c.pets||0)+1;const firstPurr=recordWorldDiscovery("first-purr",false,false);c.heartUntil=Date.now()+1250;c.mood="meow";c.moodUntil=Date.now()+2200;const name=state.catName||"Minik dostun";const message=firstPurr?name+" ile ilk mırlama anınız bahçe günlüğüne eklendi. ♡":c.pets%10===0?name+" sana bayılıyor! "+c.pets+" sevgi biriktirdiniz. 💗":c.pets%5===0?name+" başını eline sürtüyor. ♡ ("+c.pets+")":name+" mırlıyor. ♡ ("+c.pets+")";notify(message);playSound("cat");updateCounts();save();draw()}
   function updateCounts(){const plants=Object.values(state.plots).filter(p=>p.planted);$("plant-count").textContent=plants.length+" çiçek";$("leaf-count").textContent=state.leaves+" yaprak";$("cat-pets").textContent=(state.cat.pets||0)+" sevgi";const ready=plants.filter(p=>getGrowth(p).ready).length;if(ready) $("plant-count").title=ready+" çiçek hasada hazır"}
   const SAVE_KEY="little-garden-save-v1",DB_NAME="little-garden",DB_VERSION=2;
@@ -941,6 +982,10 @@
     });
   }
   function save(){
+    if(saveSnapshot.protected){
+      notify("Eski kaydı korumak için otomatik kayıt durdu. Yedek menüsünden geri yükleyebilirsin.");
+      return Promise.resolve(false);
+    }
     const snapshot=saveSnapshot();
     let fallbackSaved=false;
     try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot));fallbackSaved=true}catch(e){}
@@ -961,7 +1006,7 @@
     return saveQueue;
   }
   async function load(){
-    let indexedSave=null,fallbackSave=null;
+    let indexedSave=null,fallbackSave=null,rawFallback=null;
     try{
       const db=await openSaveDB();
       if(db)indexedSave=await new Promise((resolve,reject)=>{
@@ -974,9 +1019,15 @@
         tx.onabort=()=>reject(tx.error||new Error("Kayıt okuma işlemi iptal edildi"));
       });
     }catch(error){console.warn("IndexedDB okunamadı; yerel yedek deneniyor.",error)}
-    try{fallbackSave=JSON.parse(localStorage.getItem(SAVE_KEY)||"null")}
-    catch(error){console.warn("Yerel yedek okunamadı.",error)}
+    try{rawFallback=localStorage.getItem(SAVE_KEY);fallbackSave=JSON.parse(rawFallback||"null")}
+    catch{console.warn("Yerel yedek okunamadı.")}
     const selectedSave=chooseNewestSave(indexedSave,fallbackSave);
+    const future=[indexedSave,fallbackSave].some(value=>value?.schemaVersion>2);
+    if(future||(!selectedSave&&(indexedSave||rawFallback))){
+      saveSnapshot.protected=true;
+      if(selectedSave)applySave(selectedSave);
+      return;
+    }
     if(!selectedSave||!applySave(selectedSave))return;
     saveSnapshot.lastStamp=selectedSave.savedAt||0;
     const recoveredSnapshot=saveSnapshot();
@@ -1000,7 +1051,7 @@
   }
   const editor=GardenDesign.createEditor(state,{
     isBed:isPlantablePlotTile,
-    canRestore:item=>canPlaceDecorationAt(item.x,item.y),
+    canRestore:item=>canPlaceDecorationAt(item.x,item.y,null,item.type),
     refresh(undo,source){
       $("undo").hidden=!undo;
       $("cancel-edit").hidden=!source&&!state.pendingDecorationMove&&!["use","decor","move"].includes(state.tool);
@@ -1419,8 +1470,11 @@
       await saveQueue;
       const previousSnapshot=saveSnapshot();
       if(!applySave(backup))throw new Error("Yedek uygulanamadı.");
+      const protectedSave=saveSnapshot.protected;
+      saveSnapshot.protected=false;
       const persisted=await save();
       if(!persisted){
+        saveSnapshot.protected=protectedSave;
         applySave(previousSnapshot);
         updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
         throw new Error("Yedek kaydedilemedi; mevcut bahçe bu oturum için geri yüklendi.");
@@ -1596,7 +1650,9 @@ Little Garden ♡`;
       if(audioContext?.state==="running")audioContext.suspend().catch(()=>{});
     }
   });
-  await load();beginOnboarding(!state.catName);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)moveCat();draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)moveCat();draw()});
+  await load();
+  if(saveSnapshot.protected)notify("Kayıt okunamadı veya daha yeni. Eski kopya korunuyor.");
+  beginOnboarding(!state.catName);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)moveCat();draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)moveCat();draw()});
   if("serviceWorker"in navigator&&location.protocol!=="file:"){
     let controlled=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange",()=>{

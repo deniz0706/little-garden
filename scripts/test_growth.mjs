@@ -85,7 +85,7 @@ assert.equal(handFirst.wateredAt, handTimestamp, "Manual watering's original tim
 
 assert.ok(source.includes("if(plot?.planted)changed=waterPlant(plot,at)||changed"),
   "Yağmur, her mevcut ekili bitkiyi aynı tek-seferlik sulama korumasından geçirmeli.");
-assert.ok(source.includes("if(waterPlant(state.plots[k]))"),
+assert.ok(source.includes("if(!waterPlant(plot))"),
   "Manuel sulama tek-seferlik kayıt işlevini kullanmalı.");
 
 

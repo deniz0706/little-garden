@@ -57,7 +57,7 @@ const sandbox = {
 const occupancyStart = source.indexOf("  function classifyWorldTile(");
 const occupancyEnd = source.indexOf("\n  function updatePlotStatus(", occupancyStart);
 const occupancy = vm.runInNewContext(
-  "(()=>{" + source.slice(occupancyStart, occupancyEnd) + ";return {classifyWorldTile,canPlaceDecorationAt}})()",
+  "(()=>{" + source.slice(source.indexOf("  function isReservedDecorTile("),source.indexOf("  let selectedPlotTile=")) + source.slice(occupancyStart, occupancyEnd) + ";return {classifyWorldTile,canPlaceDecorationAt}})()",
   {state,MAP_W:15,MAP_H:15,key:sandbox.key,isPlantablePlotTile,isMeadowPlotTile,isMeadowUnlocked,RESERVED_DECOR_AREAS,DECORATIONS}
 );
 Object.assign(sandbox, occupancy);

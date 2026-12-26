@@ -135,6 +135,8 @@ jobs:
         run: node scripts/test_cat_player_interaction.mjs
       - name: PWA çevrimdışı soğuk açılış ve yeniden yüklemeyi test et
         run: node scripts/test_offline_pwa.mjs
+      - name: Kesintiye uğrayan güncelleme ve çevrimdışı kurtarma
+        run: timeout 60 node scripts/test_worker_update.mjs
       - name: Kamera, gölet, tasarım ve yerel not akışı (Chromium)
         run: node scripts/test_world_journey.mjs
       - name: Aynı mobil akış (WebKit)

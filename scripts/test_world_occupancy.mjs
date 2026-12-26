@@ -22,7 +22,7 @@ const isMeadowUnlocked = () => true;
 const isMeadowPlotTile = (x,y) => MEADOW_PLOT_TILES.some(([px,py]) => px===x && py===y);
 const isPlantablePlotTile = (x,y) => HOME_GARDEN_PLOT_TILES.some(([px,py]) => px===x && py===y) || isMeadowPlotTile(x,y);
 const helpers = vm.runInNewContext(
-  "(()=>{" + source.slice(start,end) + ";return {classifyWorldTile,canPlaceDecorationAt,getDecorationPreview,isCatWalkableAt,findCatRoute}})()",
+  "(()=>{" + source.slice(source.indexOf("  function isReservedDecorTile("),source.indexOf("  let selectedPlotTile=")) + source.slice(start,end) + ";return {classifyWorldTile,canPlaceDecorationAt,getDecorationPreview,isCatWalkableAt,findCatRoute}})()",
   {state, MAP_W:15, MAP_H:15, key, isPlantablePlotTile, isMeadowPlotTile, isMeadowUnlocked, RESERVED_DECOR_AREAS, DECORATIONS}
 );
 const {classifyWorldTile,canPlaceDecorationAt,getDecorationPreview,isCatWalkableAt,findCatRoute} = helpers;
@@ -129,3 +129,7 @@ assert.equal(canPlaceDecorationAt(1,0),false,"Do not close the cat's only exit."
 assert.equal(canPlaceDecorationAt(0,0),false);
 state.decorations=[{x:0,y:1,type:3}];
 assert.ok(isCatWalkableAt(0,1,1,1),"Stepping stones remain walkable.");
+state.cat={x:0,y:0};
+state.decorations=[{x:1,y:0,type:0},{x:1,y:1,type:0}];
+assert.equal(canPlaceDecorationAt(0,2,null,1),false,"A free neighbor inside a closed pocket is not an exit.");
+assert.ok(canPlaceDecorationAt(0,2,null,3),"A stepping stone does not seal a pocket.");
