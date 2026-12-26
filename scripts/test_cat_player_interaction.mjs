@@ -1,3 +1,4 @@
+import { gardenPosition } from "./garden_position.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -18,10 +19,7 @@ async function tapTile(x, y) {
   const box = await canvas.boundingBox();
   assert.ok(box, "Garden canvas must be visible.");
   await canvas.tap({
-    position: {
-      x: box.width / 2 + (x - y) * 38,
-      y: box.height * 0.43 + (x + y) * 19
-    }
+    position: await gardenPosition(canvas, x, y)
   });
 }
 
@@ -30,10 +28,7 @@ async function tapCat() {
   const box = await canvas.boundingBox();
   assert.ok(box, "Garden canvas must be visible.");
   await canvas.tap({
-    position: {
-      x: box.width / 2 + (7.3 - 7.2) * 38,
-      y: box.height * 0.43 + (7.3 + 7.2) * 19 - 9
-    }
+    position: await gardenPosition(canvas, 7.3, 7.2, -9)
   });
 }
 

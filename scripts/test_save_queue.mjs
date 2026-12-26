@@ -176,3 +176,23 @@ assert.equal(syncedSnapshot.catName, "recovered-local",
   "The valid fallback must be synchronized after recovery.");
 
 console.log("Serileştirilmiş kayıt kuyruğu, yedek depolar, hata bildirimi ve IndexedDB transaction sonuçları başarılı.");
+
+// Exercise the real snapshot, including nested mutations before IDB runs.
+const live = {
+  plots: {"6,10": {planted:true, type:0}}, decorations:[{type:2,x:1,y:1}],
+  cat:{x:3}, seedInventory:[2], discoveredFlowers:[], worldDiscoveries:[]
+};
+const snapshot = vm.runInNewContext("(" + source.slice(source.indexOf("  function saveSnapshot("),
+  source.indexOf("  function sanitizeSavePlots(")).trim() + ")", {state:live, Date:{now:()=>1234}});
+const before = snapshot();
+live.plots["6,10"].type=1;
+live.decorations[0].x=2;
+live.seedInventory[0]--;
+live.cat.x++;
+live.worldDiscoveries.push("first-purr");
+assert.equal(before.plots["6,10"].type,0);
+assert.equal(before.decorations[0].x,1);
+assert.equal(before.cat.x,3);
+assert.equal(before.seedInventory[0],2);
+assert.equal(before.worldDiscoveries.length,0);
+assert.ok(snapshot().savedAt>before.savedAt,"Same-millisecond writes need an unambiguous ordering.");

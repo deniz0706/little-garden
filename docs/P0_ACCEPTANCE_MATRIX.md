@@ -1,6 +1,26 @@
 # Little Garden P0 Acceptance Matrix
 
-> Snapshot: 2026-12-25, based on the current `main` source and linked GitHub evidence.
+## PR #208 integration evidence
+
+Code revision c9170cd passed [61 workflow steps](https://github.com/deniz0706/little-garden/actions/runs/51953710569). Local coverage comprises 47 active scripts plus the WebKit repeat of the mobile journey. Workflow steps include setup and cleanup. All rows below refer to the branch. For scripts, expand each name to `scripts/test_NAME.mjs`.
+
+| Scope | Reproduce with | Expected result |
+|---|---|---|
+| #140 #145 #146 #147 #142 | onboarding, growth, economy_progression, meadow_gate_unlock, collection_milestone_rewards | New garden reaches three extra beds through six discoveries. No double claim or repeated watering bonus. |
+| #143 #150 #152 | garden_design, placement, decoration_transactions, decoration_move, world_occupancy, purchase_rejections | Invalid actions preserve stock. Cancel, swap, return and undo preserve access and ownership. |
+| #141 #144 #148 #149 | garden_life, ambient_moments, cat_companions, cat_rain_shelter, cat_target_navigation | Visitors, combinations, rest and routes respect available cells and weather. |
+| #151 #156 | save_queue, save_sanitization, backup_compatibility, browser_storage_failures, private_letter, world_journey | Detached writes, protected unknown records, legacy import, local-only texts and JSON round trip. |
+| #4 #5 #157 | offline_pwa, worker_update, browser_gameplay | Cold launch offline, failed shell install, recovery and refresh into the new version. |
+| #154 #174 #187 | camera_bounds, gestures, projection, isometric_rendering, reduced_motion, dialog_accessibility, world_journey | Pan, pinch, reset, hit testing, depth order, keyboard and touch cancellation. Run world_journey again with GARDEN_BROWSER=webkit. |
+| #155 | session | Check listener and DOM counts around 1,200 simulated frames with 63 decorations and 15 planted cells. |
+
+Local Chromium sample for session recorded 107 listeners and 669 nodes before and after, heap after GC 2.23 → 2.44 MB and 6.5 ms p95 synchronous frame work. This measures CPU work in the test harness. It does not establish screen FPS, battery cost or sustained memory use on a phone. A separate five-minute development run before the last drag change observed no page exceptions.
+
+**Still pending** — installed iPhone and MatePad runs, real process kills and quota pressure, offline transfer, safe areas, touch comfort, depth during movement, audio lifecycle and private owner handoff. Use the [device runbook](P0_DEVICE_ACCEPTANCE_RUNBOOK.md) with the actual deployed commit.
+
+## Earlier main snapshot
+
+> Snapshot: 2026-12-25, based on the then-current `main` source and linked GitHub evidence.
 >
 > This is a personal gift, not a public-release product. The matrix separates implementation, automated validation, physical-device acceptance and owner-only handoff. A green workflow never substitutes for a real-device test. The step-by-step device procedure is in [P0_DEVICE_ACCEPTANCE_RUNBOOK.md](P0_DEVICE_ACCEPTANCE_RUNBOOK.md).
 

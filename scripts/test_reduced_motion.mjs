@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
-assert.ok(source.includes("setInterval(()=>{clock();updateCounts();if(!document.hidden)draw();save()},15000)"),
+assert.ok(source.includes("setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000)"),
   "Gizli sekmede düşük frekanslı yenileme durum ve kaydı korumalı, Canvas'ı yeniden çizmemelidir.");
 assert.ok(source.includes("if(reducedMotion)state.cat.moving=false;")&&source.includes("if(reducedMotion){draw();return}"),
   "Azaltılmış hareket modunda kedi hareketi durmalı; görünür sayfada yalnızca statik kare çizilmeli.");
 assert.ok(source.includes("if(document.hidden)return;"),
   "Gizli sekmede sürekli bahçe animasyon döngüsü başlatılmamalı.");
-assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();moveCat();draw()}})'),
+assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)moveCat();draw()}})'),
   "Sekme görünürlüğü değiştiğinde animasyon döngüsü durdurulup yeniden başlatılmalı.");
-assert.ok(source.includes('window.addEventListener("pageshow",()=>{syncGardenLoop();clock();moveCat();draw()})'),
+assert.ok(source.includes('window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)moveCat();draw()})'),
   "Sayfaya geri dönüldüğünde animasyon döngüsü güvenli şekilde senkronize edilmeli.");
 assert.ok(source.includes("gardenLoop=setInterval(()=>{moveCat();draw()},33)"),
   "Görünür ve normal hareket modunda mevcut animasyon döngüsü korunmalı.");

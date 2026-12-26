@@ -216,3 +216,14 @@ assert.equal(JSON.parse(writeFailure.localValue).leaves,25,"IndexedDB yazma hata
 assert.equal(writeFailure.indexedValue.leaves,10,"Simüle edilen yazma hatasında eski IndexedDB kaydı değişmemeli.");
 
 console.log("Gerçek load() akışında kayıt kurtarma ve IndexedDB yazma hatası testleri başarılı.");
+
+const future=await runLoadRecoveryScenario({indexedSave:{schemaVersion:3,plots:{},leaves:50,savedAt:500},fallbackSave:oldIndexed});
+assert.equal(future.writes,0,"Loading an older fallback must not overwrite an unknown newer format.");
+assert.equal(future.indexedValue.leaves,50);
+assert.equal(future.state.leaves,10);
+assert.ok(applySave({...valid,decorInventory:[0,0,0],decorations:[
+  {x:2,y:2,type:2,lit:true},{x:2,y:2,type:1},{x:2,y:3,type:0}
+]}));
+assert.equal(state.decorations.length,1);
+assert.equal(state.decorations[0].lit,true);
+assert.deepEqual(Array.from(state.decorInventory).slice(0,3),[1,1,0],"Overlap must return existing items exactly once.");

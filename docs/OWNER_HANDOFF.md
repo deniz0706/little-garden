@@ -1,5 +1,11 @@
 # Little Garden owner handoff
 
+### Optional meadow note in #208
+
+On the intended device and in the intended browser or installed app, open **Posta**, edit the letter and expand **Çayır açılınca gösterilecek yerel not**. Use **Yalnızca notu kaydet** separately. Saving an empty note deletes it. It appears in the mailbox after all six flowers are discovered. Leaving it empty adds no prompt. The letter reset control only resets the letter.
+
+Both texts depend on local site storage. Clearing it can erase them. A garden export or transfer cannot recover them. Verify offline in the target app without recording the screen.
+
 This checklist is for the final personal handoff on the intended phone or tablet. It contains no private letter wording. Configure the actual letter only inside the app on the device that will be used.
 
 ## Important storage boundaries

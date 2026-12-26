@@ -43,3 +43,40 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{sc
 .status-row{height:44px;min-height:44px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;gap:10px;padding:0 8px;scrollbar-width:none;overscroll-behavior-x:contain;white-space:nowrap}.status-row>*{flex:0 0 auto}.status-row::-webkit-scrollbar{display:none}
 
 .scene-hint.onboarding{pointer-events:none;display:flex;align-items:center;gap:9px;max-width:calc(100% - 24px);white-space:normal;text-align:center;line-height:1.4;padding:8px 10px}.scene-hint.onboarding button{pointer-events:auto;flex:none;width:24px;height:24px;border:0;border-radius:50%;background:#e7eddf;color:#5f7857;font-size:17px;line-height:1;cursor:pointer}.scene-hint.onboarding #hint-text{max-width:310px}
+
+/* Keep transient controls away from the home beds and the camera button. */
+#game-shell{height:100%;padding-inline:max(9px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right))}
+.scene-hint.onboarding{width:max-content;bottom:auto;top:10px;left:10px;transform:none;max-width:calc(100% - 74px);border-radius:14px;color:#405143}
+.scene-hint.onboarding.hide{display:none}
+.edit-actions{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.edit-actions button,#use-object[aria-pressed=true]{border:1px solid #506849;border-radius:15px;background:#405c40;color:#fff;min-height:44px;padding:6px 12px}
+.plot-status{pointer-events:none;background:#fffdf3ed;color:#3c5138}
+.toolbar{overflow-x:auto}
+.tool{min-width:44px}
+#garden:focus-visible{outline-offset:-4px}
+@media(max-height:510px){
+  #game-shell{gap:3px;padding-block:3px}
+  .topbar,.bottom-note{display:none}
+  .scene-wrap{min-height:100px}
+  .toolbar{height:56px;padding-block:2px}
+  .scene-hint.onboarding{font-size:11px;padding:4px 8px}
+}
+.garden-projects{padding:0 12px;background:#eef2e4;border-radius:14px;margin:8px 0 14px;font-size:13px;line-height:1.45}
+.garden-projects summary{min-height:44px;padding:12px 0;cursor:pointer;font-weight:650}
+.garden-projects p{margin:0;padding:0 0 10px}
+#projects p{color:#355539;font-weight:600}
+#update-ready{position:absolute;right:10px;top:62px;min-height:44px;border:0;border-radius:14px;color:white;background:#435f3c}
+#moment{position:absolute;left:10px;right:10px;bottom:62px;background:#fff9e7ed;padding:10px 14px;border-radius:16px;color:#405143;font-size:13px;pointer-events:none}
+#note-editor{display:block;width:100%;font:inherit;font-size:16px;margin-block:10px}
+#note-save{min-height:44px;background:#405c40;color:#fff;border:0;border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.letter-paper,.letter-editor-card{max-height:88dvh;overflow:auto}
+.letter-state{overflow-wrap:anywhere}
+/* Place counters and actions on separate rows on tall phones. */
+@media(min-height:620px) and (max-width:700px){
+  .status-row{display:grid;grid-template-columns:repeat(4,auto);grid-template-rows:22px 44px;grid-auto-flow:column dense;height:70px;min-height:70px;gap:4px 9px}
+  .status-row>div{grid-row:1}
+  .status-row>button{grid-row:2}
+}
+#toast{bottom:auto;top:max(8px,env(safe-area-inset-top));pointer-events:none}
+#toast{z-index:50;white-space:normal;width:max-content;max-width:94vw;text-align:center;line-height:1.4}
+#hint.onboarding:not(.hide) ~ .edit-actions{bottom:10px}

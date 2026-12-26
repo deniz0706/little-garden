@@ -15,14 +15,14 @@ const state = {
 };
 const HOME_GARDEN_PLOT_TILES = [[5,10],[6,10],[7,10],[8,10],[5,11],[6,11],[7,11],[8,11],[5,12],[6,12],[7,12],[8,12]];
 const MEADOW_PLOT_TILES = [[6,3],[7,3],[8,3]];
-const RESERVED_DECOR_AREAS = [[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
+const RESERVED_DECOR_AREAS = [[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,3,10,12],[4,4,11,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
 const DECORATIONS = [{icon:"🪴",catAction:null},{icon:"🪑",catAction:null},{icon:"🏮",catAction:null},{icon:"🪨",catAction:null},{icon:"🛏️",catAction:"sleep"}];
 const key = (x,y) => x+","+y;
 const isMeadowUnlocked = () => true;
 const isMeadowPlotTile = (x,y) => MEADOW_PLOT_TILES.some(([px,py]) => px===x && py===y);
 const isPlantablePlotTile = (x,y) => HOME_GARDEN_PLOT_TILES.some(([px,py]) => px===x && py===y) || isMeadowPlotTile(x,y);
 const helpers = vm.runInNewContext(
-  "(()=>{" + source.slice(start,end) + ";return {classifyWorldTile,canPlaceDecorationAt,getDecorationPreview,isCatWalkableAt,findCatRoute}})()",
+  "(()=>{" + source.slice(source.indexOf("  function isReservedDecorTile("),source.indexOf("  let selectedPlotTile=")) + source.slice(start,end) + ";return {classifyWorldTile,canPlaceDecorationAt,getDecorationPreview,isCatWalkableAt,findCatRoute}})()",
   {state, MAP_W:15, MAP_H:15, key, isPlantablePlotTile, isMeadowPlotTile, isMeadowUnlocked, RESERVED_DECOR_AREAS, DECORATIONS}
 );
 const {classifyWorldTile,canPlaceDecorationAt,getDecorationPreview,isCatWalkableAt,findCatRoute} = helpers;
@@ -112,3 +112,24 @@ assert.ok(Math.hypot(state.cat.targetX-state.cat.x,state.cat.targetY-state.cat.y
 assert.match(source, /const route=findCatRoute\(c\.x,c\.y,c\.targetX,c\.targetY\)/);
 assert.match(source, /if\(isCatWalkableAt\(nx,ny,c\.targetX,c\.targetY\)\|\|remainsInCurrentTile\)/);
 console.log("Ortak dünya doluluk, dekorasyon yerleşimi ve kedi hareket testleri başarılı.");
+
+const crossing=findCatRoute(4,9,4,5);
+assert.deepEqual(Array.from(crossing.path,p=>[p.x,p.y]),[[4,8],[4,7],[4,6],[4,5]]);
+for(const {x,y} of crossing.path){
+  assert.equal(classifyWorldTile(x,y),"path");
+  assert.equal(canPlaceDecorationAt(x,y),false);
+}
+for(const [x,y] of [[4,5],[6,3],[8,1],[8,7],[7,8],[5,12],[10,8]]){
+  const route=findCatRoute(7,9,x,y);
+  assert.deepEqual([route.destination.x,route.destination.y],[x,y]);
+}
+state.cat={x:0,y:0};
+state.decorations=[{x:0,y:1,type:1}];
+assert.equal(canPlaceDecorationAt(1,0),false,"Do not close the cat's only exit.");
+assert.equal(canPlaceDecorationAt(0,0),false);
+state.decorations=[{x:0,y:1,type:3}];
+assert.ok(isCatWalkableAt(0,1,1,1),"Stepping stones remain walkable.");
+state.cat={x:0,y:0};
+state.decorations=[{x:1,y:0,type:0},{x:1,y:1,type:0}];
+assert.equal(canPlaceDecorationAt(0,2,null,1),false,"A free neighbor inside a closed pocket is not an exit.");
+assert.ok(canPlaceDecorationAt(0,2,null,3),"A stepping stone does not seal a pocket.");

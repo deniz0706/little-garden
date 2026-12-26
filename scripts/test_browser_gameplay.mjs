@@ -1,3 +1,4 @@
+import { gardenPosition } from "./garden_position.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -32,10 +33,7 @@ async function tapTile(x, y,targetPage=page) {
   const canvas = targetPage.locator("#garden");
   const box = await canvas.boundingBox();
   assert.ok(box, "Garden canvas must be visible.");
-  const position = {
-    x: box.width / 2 + (x - y) * 38,
-    y: box.height * 0.43 + (x + y) * 19
-  };
+  const position = await gardenPosition(canvas, x, y);
   assert.ok(position.x > 0 && position.x < box.width, "Tile X must be inside the canvas.");
   assert.ok(position.y > 0 && position.y < box.height, "Tile Y must be inside the canvas.");
   await canvas.tap({ position });
@@ -44,10 +42,8 @@ async function cancelPointerAtTile(x, y) {
   const canvas = page.locator("#garden");
   const box = await canvas.boundingBox();
   assert.ok(box, "Garden canvas must be visible.");
-  const position = {
-    x: box.x + box.width / 2 + (x - y) * 38,
-    y: box.y + box.height * 0.43 + (x + y) * 19
-  };
+  const point = await gardenPosition(canvas, x, y);
+  const position = { x: box.x + point.x, y: box.y + point.y };
   await page.evaluate(({ x, y }) => {
     const canvas = document.querySelector("#garden");
     const options = { bubbles: true, pointerId: 77, pointerType: "touch", isPrimary: true, clientX: x, clientY: y };

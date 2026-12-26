@@ -41,7 +41,7 @@ const isHomeGardenPlotTile = (x,y) => HOME_GARDEN_PLOT_TILES.some(([px,py])=>px=
 const isMeadowUnlocked = () => new Set(state.discoveredFlowers||[]).size>=6;
 const isMeadowPlotTile = (x,y) => MEADOW_PLOT_TILES.some(([px,py])=>px===x&&py===y);
 const isPlantablePlotTile = (x,y) => isHomeGardenPlotTile(x,y)||(isMeadowPlotTile(x,y)&&isMeadowUnlocked());
-const RESERVED_DECOR_AREAS = [[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,4,10,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
+const RESERVED_DECOR_AREAS = [[2,5,6,9],[6,10,4,6],[10,13,2,4],[5,7,7,8],[11,13,7,9],[2,3,10,12],[4,4,11,12],[9,11,10,12],[5,9,9,9],[10,10,8,9]];
 const sandbox = {
   state, DECORATIONS, FLOWERS, WORLD_DISCOVERIES, COLLECTION_MILESTONES, HOME_GARDEN_PLOT_TILES, MEADOW_PLOT_TILES, isHomeGardenPlotTile, isMeadowUnlocked, isMeadowPlotTile, isPlantablePlotTile, MAP_W: 15, MAP_H: 15,
   key: (x, y) => String(x) + "," + String(y),
@@ -57,7 +57,7 @@ const sandbox = {
 const occupancyStart = source.indexOf("  function classifyWorldTile(");
 const occupancyEnd = source.indexOf("\n  function updatePlotStatus(", occupancyStart);
 const occupancy = vm.runInNewContext(
-  "(()=>{" + source.slice(occupancyStart, occupancyEnd) + ";return {classifyWorldTile,canPlaceDecorationAt}})()",
+  "(()=>{" + source.slice(source.indexOf("  function isReservedDecorTile("),source.indexOf("  let selectedPlotTile=")) + source.slice(occupancyStart, occupancyEnd) + ";return {classifyWorldTile,canPlaceDecorationAt}})()",
   {state,MAP_W:15,MAP_H:15,key:sandbox.key,isPlantablePlotTile,isMeadowPlotTile,isMeadowUnlocked,RESERVED_DECOR_AREAS,DECORATIONS}
 );
 Object.assign(sandbox, occupancy);

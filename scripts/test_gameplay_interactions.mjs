@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 const source = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const GardenLife=vm.runInNewContext(readFileSync(new URL("../garden-life.js",import.meta.url),"utf8")+"\nGardenLife");
 const start = source.indexOf("  function interact(");
 const end = source.indexOf("\n  function petCat(", start);
 assert.notEqual(start, -1, "Etkileşim fonksiyonu bulunamadı.");
@@ -27,7 +28,7 @@ assert.ok(html.includes('id="plot-status" role="status" aria-live="polite"'),"Pl
 const statusElement={textContent:"",hidden:true};
 const statusState={plots:{},discoveredFlowers:[]};
 const updatePlotStatus=vm.runInNewContext("("+source.slice(source.indexOf("  function updatePlotStatus("),source.indexOf("\n  function recordWorldDiscovery(")).trim()+")",{
-  state:statusState,key,isMeadowPlotTile,isMeadowUnlocked,isPlantablePlotTile,FLOWERS,
+  GardenLife,state:statusState,key,isMeadowPlotTile,isMeadowUnlocked,isPlantablePlotTile,FLOWERS,
   getGrowth:()=>({progress:.5,ready:false}),$:()=>statusElement
 });
 updatePlotStatus(5,10);

@@ -29,6 +29,9 @@ jobs:
       - name: JavaScript sözdizimini denetle
         run: |
           node --check app.js
+          node --check garden-design.js
+          node --check garden-life.js
+          node --check garden-render.js
           node --check sw.js
       - name: Büyüme ve sulama mantığını test et
         run: node scripts/test_growth.mjs
@@ -70,8 +73,14 @@ jobs:
         run: node scripts/test_isometric_rendering.mjs
       - name: Dokunmatik kaydırma ve pinch zoom test et
         run: node scripts/test_gestures.mjs
+      - name: Kamera pan sınırlarını test et
+        run: node scripts/test_camera_bounds.mjs
       - name: Bahçe dekorasyon yerleşimini test et
         run: node scripts/test_placement.mjs
+      - name: Yatak düzenleme, taşıma ve geri alma
+        run: node scripts/test_garden_design.mjs
+      - name: Çiçek uyumu ve bahçe köşeleri
+        run: node scripts/test_garden_life.mjs
       - name: Çiçek koleksiyonu kilometre taşlarını test et
         run: node scripts/test_collection_milestones.mjs
       - name: Koleksiyon kilometre taşı ödüllerini test et
@@ -92,7 +101,7 @@ jobs:
         run: |
           npm init -y
           npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Yerel test sunucusunu başlat
         run: |
           python -m http.server 4173 --bind 127.0.0.1 > /tmp/little-garden-http.log 2>&1 &
@@ -126,6 +135,15 @@ jobs:
         run: node scripts/test_cat_player_interaction.mjs
       - name: PWA çevrimdışı soğuk açılış ve yeniden yüklemeyi test et
         run: node scripts/test_offline_pwa.mjs
+      - name: Kesintiye uğrayan güncelleme ve çevrimdışı kurtarma
+        timeout-minutes: 2
+        run: node scripts/test_worker_update.mjs
+      - name: Kamera, gölet, tasarım ve yerel not akışı (Chromium)
+        run: node scripts/test_world_journey.mjs
+      - name: Aynı mobil akış (WebKit)
+        run: GARDEN_BROWSER=webkit node scripts/test_world_journey.mjs
+      - name: Yoğun bahçede kare süresi, bellek ve olay dinleyicileri
+        run: node scripts/test_session.mjs
       - name: Manifest JSON kontrolü
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('PWA manifest geçerli')"
       - name: Gerekli uygulama dosyalarını kontrol et
@@ -133,6 +151,9 @@ jobs:
           test -s index.html
           test -s styles.css
           test -s app.js
+          test -s garden-design.js
+          test -s garden-life.js
+          test -s garden-render.js
           test -s manifest.webmanifest
           test -s sw.js
           test -s assets/icon.svg
@@ -146,7 +167,7 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          for (const file of ['styles.css', 'app.js', 'manifest.webmanifest']) {
+          for (const file of ['styles.css', 'garden-design.js', 'garden-life.js', 'garden-render.js', 'app.js', 'manifest.webmanifest']) {
             if (!html.includes(file)) throw new Error(`index.html içinde ${file} referansı yok`);
           }
           const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));

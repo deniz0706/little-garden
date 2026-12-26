@@ -85,7 +85,7 @@ assert.equal(handFirst.wateredAt, handTimestamp, "Manual watering's original tim
 
 assert.ok(source.includes("if(plot?.planted)changed=waterPlant(plot,at)||changed"),
   "Yağmur, her mevcut ekili bitkiyi aynı tek-seferlik sulama korumasından geçirmeli.");
-assert.ok(source.includes("if(waterPlant(state.plots[k]))"),
+assert.ok(source.includes("if(!waterPlant(plot))"),
   "Manuel sulama tek-seferlik kayıt işlevini kullanmalı.");
 
 
@@ -148,9 +148,9 @@ rainState.plots["8,10"] = { planted: true, type: 2, plantedAt: now, wateredAt: n
 assert.equal(applyRain(), false, "Sunny weather must not water crops.");
 assert.ok(source.includes("state.weather=weatherForDayKey(dayKey)"),
   "Daily weather must be derived deterministically from the local date.");
-assert.ok(source.includes('window.addEventListener("pageshow",()=>{syncGardenLoop();clock();moveCat();draw()})'),
+assert.ok(source.includes('window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)moveCat();draw()})'),
   "BFCache/pageshow resume must recalculate local time and weather.");
-assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();moveCat();draw()}})'),
+assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)moveCat();draw()}})'),
   "Returning from a hidden tab must recalculate weather and cat behavior.");
 
 
