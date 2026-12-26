@@ -28,13 +28,42 @@ async function waitForToast(text,targetPage=page) {
     throw new Error("Beklenen bildirim bulunamadı: " + text + ". Görülen: " + actual);
   }
 }
+function initialCameraOffset(width, height) {
+  const minWorldX = -(15 - 1) * 76 / 2 - 76 / 2;
+  const maxWorldX = (15 - 1) * 76 / 2 + 76 / 2;
+  const minWorldY = -38 / 2;
+  const maxWorldY = ((15 - 1) + (15 - 1)) * 38 / 2 + 38 / 2;
+  const mapWidth = maxWorldX - minWorldX;
+  const mapHeight = maxWorldY - minWorldY;
+  let minX, maxX, minY, maxY;
+  if (mapWidth <= width) {
+    minX = -width / 2 - minWorldX;
+    maxX = width / 2 - maxWorldX;
+  } else {
+    minX = width / 2 - maxWorldX;
+    maxX = -width / 2 - minWorldX;
+  }
+  const verticalOrigin = height * 0.43;
+  if (mapHeight <= height) {
+    minY = -verticalOrigin - minWorldY;
+    maxY = height - verticalOrigin - maxWorldY;
+  } else {
+    minY = height - verticalOrigin - maxWorldY;
+    maxY = -verticalOrigin - minWorldY;
+  }
+  return {
+    x: Math.max(minX, Math.min(maxX, 0)),
+    y: Math.max(minY, Math.min(maxY, 0))
+  };
+}
 async function tapTile(x, y,targetPage=page) {
   const canvas = targetPage.locator("#garden");
   const box = await canvas.boundingBox();
   assert.ok(box, "Garden canvas must be visible.");
+  const camera = initialCameraOffset(box.width, box.height);
   const position = {
-    x: box.width / 2 + (x - y) * 38,
-    y: box.height * 0.43 + (x + y) * 19
+    x: box.width / 2 + (x - y) * 38 + camera.x,
+    y: box.height * 0.43 + (x + y) * 19 + camera.y
   };
   assert.ok(position.x > 0 && position.x < box.width, "Tile X must be inside the canvas.");
   assert.ok(position.y > 0 && position.y < box.height, "Tile Y must be inside the canvas.");
@@ -44,9 +73,10 @@ async function cancelPointerAtTile(x, y) {
   const canvas = page.locator("#garden");
   const box = await canvas.boundingBox();
   assert.ok(box, "Garden canvas must be visible.");
+  const camera = initialCameraOffset(box.width, box.height);
   const position = {
-    x: box.x + box.width / 2 + (x - y) * 38,
-    y: box.y + box.height * 0.43 + (x + y) * 19
+    x: box.x + box.width / 2 + (x - y) * 38 + camera.x,
+    y: box.y + box.height * 0.43 + (x + y) * 19 + camera.y
   };
   await page.evaluate(({ x, y }) => {
     const canvas = document.querySelector("#garden");
