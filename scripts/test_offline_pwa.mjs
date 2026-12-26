@@ -1,3 +1,4 @@
+import { gardenPosition } from "./garden_position.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -31,18 +32,10 @@ await onlinePage.addInitScript(({ privateLetterText }) => {
 
 async function openMailbox(page) {
   await page.locator("#cat-name-modal").waitFor({ state: "hidden" });
-  const target = await page.locator("#garden").evaluate(canvas => {
-    const rect = canvas.getBoundingClientRect();
-    const zoom = 1;
-    const worldX = 6.1, worldY = 7.7;
-    const isoX = (worldX - worldY) * 38;
-    const isoY = (worldX + worldY) * 19;
-    return {
-      x: rect.left + canvas.clientWidth / 2 + isoX,
-      y: rect.top + canvas.clientHeight * 0.43 + isoY - 22 * zoom,
-      rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
-    };
-  });
+  const canvas = page.locator("#garden");
+  const rect = await canvas.boundingBox();
+  const point = await gardenPosition(canvas, 6.1, 7.7, -22);
+  const target = { x: rect.x + point.x, y: rect.y + point.y };
   // Use a mouse click at the exact centre of the mailbox's hit region. This
   // avoids touch-coordinate rounding at the edge on mobile emulation.
   await page.mouse.click(target.x, target.y);

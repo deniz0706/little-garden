@@ -26,7 +26,26 @@
   const key=(x,y)=>x+","+y;
   const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
   let canvasPixelRatio=1;
-  function resize(){const r=canvas.getBoundingClientRect();canvasPixelRatio=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*canvasPixelRatio);canvas.height=Math.round(r.height*canvasPixelRatio);ctx.setTransform(canvasPixelRatio,0,0,canvasPixelRatio,0,0);clampCamera(state.camera);draw()}
+  let viewSize=null;
+  function centerCamera(){
+    return cameraForPinch({x:(MAP_W-1)/2,y:(MAP_H-1)/2},{x:canvas.clientWidth/2,y:canvas.clientHeight/2},1);
+  }
+  function resize(){
+    const r=canvas.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    activePointers.clear();gesture=null;state.decorationPreview=null;
+    if(viewSize)state.camera.y+=(canvas.clientHeight-viewSize.height)*.07;
+    else state.camera=centerCamera();
+    viewSize={height:canvas.clientHeight};
+    canvasPixelRatio=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.round(r.width*canvasPixelRatio);canvas.height=Math.round(r.height*canvasPixelRatio);
+    ctx.setTransform(canvasPixelRatio,0,0,canvasPixelRatio,0,0);
+    clampCamera(state.camera);draw()
+  }
+  canvas.projectGardenPoint=(x,y,offsetY=0)=>{
+    const point=worldToScreen(x,y);
+    return {x:point.x,y:point.y+offsetY*state.camera.zoom};
+  };
   function roundRect(x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
   function diamond(x,y,w,h,fill,stroke){ctx.beginPath();ctx.moveTo(x,y-h/2);ctx.lineTo(x+w/2,y);ctx.lineTo(x,y+h/2);ctx.lineTo(x-w/2,y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
   function ellipse(x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill()}
@@ -781,9 +800,10 @@
   function releasePointer(event,cancelled=false){
     const point=canvasPoint(event);
     if(activePointers.has(event.pointerId))activePointers.set(event.pointerId,point);
-    if(!cancelled&&gesture?.type==="tap"&&gesture.pointerId===event.pointerId&&!gesture.moved&&activePointers.size===1)handleCanvasTap(point.x,point.y);
+    if(!cancelled&&gesture?.type==="tap"&&gesture.pointerId===event.pointerId&&!gesture.moved&&activePointers.size===1&&pointDistance(point,gesture.start)<=5)handleCanvasTap(point.x,point.y);
     activePointers.delete(event.pointerId);
-    if(state.tool==="decor"||state.tool==="move")updateDecorationPreviewAt(point.x,point.y);
+    if(cancelled||gesture?.type!=="tap"){state.decorationPreview=null;draw()}
+    else if(state.tool==="decor"||state.tool==="move")updateDecorationPreviewAt(point.x,point.y);
     if(activePointers.size===1){
       const [pointerId,remaining]=[...activePointers.entries()][0];
       gesture={type:"pan",pointerId,start:remaining,last:remaining,moved:true};
@@ -799,8 +819,8 @@
   });
   canvas.addEventListener("pointermove",event=>{
     const point=canvasPoint(event);
-    updateDecorationPreviewAt(point.x,point.y);
-    if(!activePointers.has(event.pointerId))return;
+    if(!activePointers.has(event.pointerId)){updateDecorationPreviewAt(point.x,point.y);return}
+    state.decorationPreview=null;
     activePointers.set(event.pointerId,point);
     if(activePointers.size>=2){
       if(gesture?.type!=="pinch"||!gesture.initialDistance)beginPinch();
@@ -819,10 +839,17 @@
   canvas.addEventListener("pointerup",event=>releasePointer(event,false));
   canvas.addEventListener("pointercancel",event=>releasePointer(event,true));
   canvas.addEventListener("lostpointercapture",event=>{if(activePointers.has(event.pointerId))releasePointer(event,true)});
-  canvas.addEventListener("wheel",event=>{event.preventDefault();state.camera.zoom=Math.max(.65,Math.min(1.5,state.camera.zoom*(event.deltaY>0?.92:1.08)));clampCamera(state.camera);draw()},{passive:false});
+  canvas.addEventListener("wheel",event=>{
+    event.preventDefault();
+    if(!event.deltaY||activePointers.size)return;
+    const point=canvasPoint(event),anchor=screenToWorld(point.x,point.y);
+    const zoom=Math.max(.65,Math.min(1.5,state.camera.zoom*(event.deltaY>0?.92:1.08)));
+    state.camera=clampCamera(cameraForPinch(anchor,point,zoom));
+    state.decorationPreview=null;draw();
+  },{passive:false});
   document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tool").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));state.pendingDecorationMove=null;state.decorationPreview=null;state.tool=b.dataset.tool;renderOnboardingHint();draw();notify(({select:"Bahçeyi keşfet",hoe:"Toprağı hazırlamak için dokun",seed:"Tohum ekmek için toprağa dokun",water:"Sulamak için çiçeğe dokun",cat:"Kediyi göndermek için bir yere dokun",decor:"Dekorasyonu yerleştirmek için boş bir kareye dokun",move:"Dekorasyonu seç, sonra boş bir kareye dokun"})[state.tool])}));
   $("hint-dismiss").addEventListener("click",dismissOnboarding);
-  $("camera-home").addEventListener("click",()=>{state.camera={x:0,y:0,zoom:1};draw()});
+  $("camera-home").addEventListener("click",()=>{activePointers.clear();gesture=null;state.decorationPreview=null;state.camera=clampCamera(centerCamera());draw()});
   updateMotionButton();$("motion-toggle").addEventListener("click",()=>setReducedMotion(!reducedMotion));
   motionQuery.addEventListener?.("change",event=>{if(safeStorageGet("little-garden-motion")===null)setReducedMotion(event.matches,false)});
 

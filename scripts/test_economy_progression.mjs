@@ -1,3 +1,4 @@
+import { gardenPosition } from "./garden_position.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -101,7 +102,6 @@ async function waitForToast(text) {
     { timeout: 5000 }
   );
 }
-let cameraOffsetY = 0;
 async function panGardenUp() {
   const canvas = page.locator("#garden");
   const box = await canvas.boundingBox();
@@ -113,16 +113,12 @@ async function panGardenUp() {
   await page.mouse.down();
   await page.mouse.move(startX, startY + deltaY, { steps: 6 });
   await page.mouse.up();
-  cameraOffsetY = deltaY;
 }
 async function tapTile(x, y) {
   const canvas = page.locator("#garden");
   const box = await canvas.boundingBox();
   assert.ok(box, "Garden canvas must be visible.");
-  const position = {
-    x: box.width / 2 + (x - y) * 38,
-    y: box.height * 0.43 + (x + y) * 19 + cameraOffsetY
-  };
+  const position = await gardenPosition(canvas, x, y);
   assert.ok(position.x > 0 && position.x < box.width, `Tile ${x},${y} must be inside the canvas.`);
   assert.ok(position.y > 0 && position.y < box.height, `Tile ${x},${y} must be inside the canvas.`);
   await canvas.tap({ position });
