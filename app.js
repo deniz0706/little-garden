@@ -825,14 +825,15 @@
         const type=plot.type||0,name=FLOWERS[type].name,first=!state.discoveredFlowers.includes(type);
         if(isPlantablePlotTile(x,y))state.plots[k]={planted:false,tilled:true};
         else delete state.plots[k];
-        state.leaves=Math.min(1000000,state.leaves+(first?4:2));
+        const income=GardenEconomy.income(FLOWERS[type]);
+        state.leaves=Math.min(1000000,state.leaves+income);
         if(first)state.discoveredFlowers.push(type);
         const milestoneAwards=first?awardCollectionMilestones():[];
         const bonus=milestoneAwards.reduce((sum,item)=>sum+item.reward,0);
         const reward=bonus?" Koleksiyon ödülü: +"+bonus+" yaprak!":"";
         const meadow=first&&isMeadowUnlocked()?" Çayır kapısı açıldı! Üç yeni ekim alanı seni bekliyor.":"";
         updateCounts();
-        notify(first?name+" keşfedildi! +4 yaprak 🍃"+reward+meadow:name+" toplandı! +2 yaprak 🍃");
+        notify(first?name+" keşfedildi! +"+income+" yaprak 🍃"+reward+meadow:name+" toplandı! +"+income+" yaprak 🍃");
         playSound("harvest");renderCollection();draw();save();return;
       }
       if(plot?.tilled){
@@ -1510,12 +1511,7 @@
   });
   function openDecorShop(){renderDecorShop();$("decor-modal").classList.remove("hidden")}
   function canBuyDecoration(cost){
-    if(!Number.isInteger(cost)||cost<=0||state.leaves<cost)return false;
-    const hasSeeds=state.seedInventory.some(count=>count>0);
-    const hasGrowingFlower=Object.values(state.plots).some(plot=>plot?.planted);
-    const cheapestSeed=Math.min(...FLOWERS.map(flower=>flower.cost));
-    // When the player has no seed or growing flower, preserve enough Yaprak to restart the garden.
-    return hasSeeds||hasGrowingFlower||state.leaves-cost>=cheapestSeed;
+    return GardenEconomy.affordable(state,cost,FLOWERS[0].cost);
   }
   function renderDecorShop(){
     const list=$("decor-list");if(!list)return;list.replaceChildren();
@@ -1544,7 +1540,7 @@
         if(!canBuyDecoration(item.cost)){
           notify("Bahçeyi büyütmeye devam edebilmek için en az bir tohum alabilecek kadar yaprak bırak. 🌱");return;
         }
-        state.leaves-=item.cost;state.decorInventory[i]=(state.decorInventory[i]||0)+1;
+        if(!GardenEconomy.buy(state,state.decorInventory,i,item.cost,FLOWERS[0].cost))return;
         editor.sync();updateCounts();renderDecorShop();save();notify(item.name+" satın alındı.");
       });
       actions.append(place,buy);row.append(info,actions);list.append(row);
@@ -1581,7 +1577,7 @@
       const info=document.createElement("div");info.className="collection-info";
       const name=document.createElement("strong");name.textContent=found?flower.name:"Henüz keşfedilmedi";
       const detail=document.createElement("small");const profile=GardenLife.profiles[i];
-      detail.textContent=found?profile.shape+" · "+flower.hours+" saat · "+GardenLife.habitats[profile.habitat]+" · "+FLOWERS[profile.partner].name+" ile uyumlu":"İlk hasadını bekliyor";
+      detail.textContent=found?profile.shape+" · "+flower.hours+" saat · Hasat "+GardenEconomy.income(flower)+" 🍃 · "+GardenLife.habitats[profile.habitat]+" · "+FLOWERS[profile.partner].name+" ile uyumlu":"İlk hasadını bekliyor";
       info.append(name,detail);row.append(swatch,info);list.append(row);
     });
     $("projects").replaceChildren(...GardenLife.projects(state).map(note=>{
@@ -1617,13 +1613,20 @@
   $("collection-close").addEventListener("click",()=>$("collection-modal").classList.add("hidden"));
   $("collection-modal").addEventListener("click",e=>{if(e.target.id==="collection-modal")$("collection-modal").classList.add("hidden")});
   function openSeedShop(){renderSeedShop();$("seed-modal").classList.remove("hidden")}
+  $("recover-seed").addEventListener("click",()=>{
+    if(!GardenEconomy.recover(state,FLOWERS[0].cost))return;
+    updateCounts();renderSeedShop();save();
+    notify("Kesenin dibinde bir lale tohumu buldun.");
+    $("seed-list").querySelector("button").focus();
+  });
   function renderSeedShop(){
+    $("recover-seed").hidden=!GardenEconomy.stranded(state,FLOWERS[0].cost);
     const list=$("seed-list");if(!list)return;list.replaceChildren();
     FLOWERS.forEach((flower,i)=>{
       const row=document.createElement("div");row.className="seed-row";
       const info=document.createElement("div");info.className="seed-info";
       const name=document.createElement("strong");name.textContent=flower.name;
-      const meta=document.createElement("small");meta.textContent=(state.seedInventory[i]||0)+" tohum · "+flower.hours+" saat · "+GardenLife.habitats[GardenLife.profiles[i].habitat];
+      const meta=document.createElement("small");meta.textContent=(state.seedInventory[i]||0)+" tohum · "+flower.hours+" saat · Hasat "+GardenEconomy.income(flower)+" 🍃 · "+GardenLife.habitats[GardenLife.profiles[i].habitat];
       info.append(name,meta);
       const actions=document.createElement("div");actions.className="seed-actions";
       const choose=document.createElement("button");choose.type="button";choose.textContent=state.selectedSeed===i?"Seçili":"Seç";choose.className=state.selectedSeed===i?"seed-selected":"";
@@ -1631,7 +1634,7 @@
       const buy=document.createElement("button");buy.type="button";buy.textContent=flower.cost+" 🍃";
       buy.setAttribute("aria-label",flower.name+" tohumu al · "+flower.cost+" yaprak");
       choose.setAttribute("aria-label",flower.name+" seç");buy.disabled=state.seedInventory[i]>=9999||state.leaves<flower.cost;
-      buy.addEventListener("click",()=>{if(state.seedInventory[i]>=9999||state.leaves<flower.cost)return;state.leaves-=flower.cost;state.seedInventory[i]=(state.seedInventory[i]||0)+1;updateCounts();renderSeedShop();save();notify(flower.name+" tohumu alındı. 🌱")});
+      buy.addEventListener("click",()=>{if(!GardenEconomy.buy(state,state.seedInventory,i,flower.cost))return;updateCounts();renderSeedShop();save();notify(flower.name+" tohumu alındı. 🌱")});
       actions.append(choose,buy);row.append(info,actions);list.append(row);
     });
     $("shop-balance").textContent=state.leaves+" yaprak";

@@ -117,6 +117,14 @@ try {
   assert.deepEqual(comparableSave(await readIndexedSave()), comparableSave(beforePurchases),
     "Rejected/disabled purchases must remain unchanged after reload.");
 
+  await page.locator("#shop-open").tap();
+  await page.locator("#recover-seed").tap();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem("little-garden-save-v1")).seedInventory[0]===1);
+  await page.reload({waitUntil:"networkidle"});
+  await page.locator("#shop-open").tap();
+  assert.equal(await page.isVisible("#recover-seed"),false);
+  assert.equal((await readIndexedSave()).seedInventory[0],1);
+  await page.locator("#seed-close").tap();
   const beforeInvalidBackup = await readIndexedSave();
   const invalidSeedBackup = {
     ...beforeInvalidBackup,
