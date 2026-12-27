@@ -99,6 +99,7 @@
     const anchor={x,y};
     return{
       anchor,
+      asset:options.asset,
       visualBounds:options.visualBounds||{left:-72,right:72,top:-125,bottom:45},
       hitBounds:options.hitBounds||null,
       occlusion:options.depthOffset<0?"rear":options.depthOffset>0?"front":"body",
@@ -167,15 +168,15 @@
     ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#7d9b70");
     ctx.restore();
   }
-  function enqueueSplitProp(enqueue,x,y,order,drawRear,drawFront,depthOffset=0.45){
-    enqueue(x,y,order,()=>drawRear(x,y),{depthOffset:-depthOffset});
-    enqueue(x,y,order+0.01,()=>drawFront(x,y),{depthOffset});
+  function enqueueSplitProp(enqueue,x,y,order,drawRear,drawFront,depthOffset=0.45,asset="prop"){
+    enqueue(x,y,order,()=>drawRear(x,y),{depthOffset:-depthOffset,asset:asset+".rear"});
+    enqueue(x,y,order+0.01,()=>drawFront(x,y),{depthOffset,asset:asset+".front"});
   }
-  function enqueueSplitTree(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralTreeRear,drawProceduralTreeFront)}
-  function enqueueSplitMailbox(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralMailboxRear,drawProceduralMailboxFront)}
-  function enqueueSplitBirdhouse(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralBirdhouseRear,drawProceduralBirdhouseFront)}
-  function enqueueSplitGardenSign(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenSignRear,drawProceduralGardenSignFront)}
-  function enqueueSplitGardenArch(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenArchRear,drawProceduralGardenArchFront)}
+  function enqueueSplitTree(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralTreeRear,drawProceduralTreeFront,.45,"tree")}
+  function enqueueSplitMailbox(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralMailboxRear,drawProceduralMailboxFront,.45,"mailbox")}
+  function enqueueSplitBirdhouse(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralBirdhouseRear,drawProceduralBirdhouseFront,.45,"birdhouse")}
+  function enqueueSplitGardenSign(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenSignRear,drawProceduralGardenSignFront,.45,"gardensign")}
+  function enqueueSplitGardenArch(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenArchRear,drawProceduralGardenArchFront,.45,"gardenarch")}
   function drawProceduralHouseRear(x,y){
     const p=worldToScreen(x,y),z=state.camera.zoom;
     ellipse(p.x+7*z,p.y+8*z,61*z,18*z,"#637c5950");
@@ -195,8 +196,8 @@
     ctx.strokeStyle="#fff8e8";ctx.lineWidth=2*z;ctx.strokeRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.strokeRect(p.x+17*z,p.y-48*z,14*z,16*z);
   }
   function enqueueSplitHouse(enqueue,x,y,order){
-    enqueue(x,y,order,()=>drawProceduralHouseRear(x,y),{depthOffset:-0.4});
-    enqueue(x,y,order+0.01,()=>drawProceduralHouseFront(x,y),{depthOffset:0.4});
+    enqueue(x,y,order,()=>drawProceduralHouseRear(x,y),{depthOffset:-0.4,asset:"house.rear"});
+    enqueue(x,y,order+0.01,()=>drawProceduralHouseFront(x,y),{depthOffset:0.4,asset:"house.front"});
   }
   // The same projected diamonds define shoreline clipping, bridge and hit tests.
   const RIPPLE_MS=900,RIPPLE_MAX=4;
@@ -310,6 +311,9 @@
   function drawProceduralCat(){
     const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom,now=Date.now();
     const pose=reducedMotion?CatMotion.still(currentClip(now)):animation;
+    const clip="cat."+pose.clip+"."+GardenAtlas.direction(pose.angle);
+    const phase=pose.clip==="walk"?pose.phase/(Math.PI*2):null;
+    if(GardenAtlas.paint(ctx,clip,p,z,pose.age*1000,phase))return;
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);
     GardenRender.companion(ctx,c,pose,reducedMotion,now);
     ctx.restore();
@@ -340,7 +344,9 @@
     }
   }
   function drawPlotGround(x,y,planted){
-    const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,planted?(state.plots[key(x,y)]?.wateredAt?"#795f50":"#a58061"):state.plots[key(x,y)]?"#987d60":"#ceb28b","#9d825e");
+    const p=worldToScreen(x,y),bed=state.plots[key(x,y)];
+    if(GardenAtlas.paint(ctx,"soil."+(bed?.wateredAt?"wet":bed?"prepared":"bare"),p,state.camera.zoom,0))return;
+    diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,planted?(state.plots[key(x,y)]?.wateredAt?"#795f50":"#a58061"):state.plots[key(x,y)]?"#987d60":"#ceb28b","#9d825e");
   }
   function draw(){if(!ctx||!canvas.width)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvasPixelRatio,0,0,canvasPixelRatio,0,0);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#dce9d7");bg.addColorStop(1,"#cbdcc3");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
     const center=worldToScreen(7,7),z=state.camera.zoom;
@@ -358,31 +364,30 @@
     const enqueueTree=(x,y,order)=>enqueueSplitTree(enqueue,x,y,order);
     const enqueueHouse=(x,y,order)=>enqueueSplitHouse(enqueue,x,y,order);
     enqueueHouse(9.5,6.5,0);
-    enqueue(6,4,0,()=>gardenGate(6,4));
+    enqueue(6,4,0,()=>gardenGate(6,4),{asset:isMeadowUnlocked()?"gate.open":"gate.closed"});
 
-    if(hasButterflyVisitor()){const butterfly=butterflyPosition();enqueue(butterfly.x,butterfly.y,35,()=>drawButterfly(butterfly.x,butterfly.y))}
+    if(hasButterflyVisitor()){const butterfly=butterflyPosition();enqueue(butterfly.x,butterfly.y,35,()=>drawButterfly(butterfly.x,butterfly.y),{asset:"butterfly"})}
     enqueueSplitGardenSign(enqueue,8,1,1);
     enqueueSplitBirdhouse(enqueue,13.2,4.7,4);
     enqueueSplitMailbox(enqueue,6.1,7.7,1);
-    for(let y=6;y<=8;y++)enqueueSplitProp(enqueue,4,y,2,(_,row)=>bridge(row),(_,row)=>bridge(row,true),.52);
+    for(let y=6;y<=8;y++)enqueueSplitProp(enqueue,4,y,2,(_,row)=>bridge(row),(_,row)=>bridge(row,true),.52,"bridge");
     enqueue(3,9,1,()=>{
       const p=worldToScreen(3,9);
       for(let i=-2;i<=2;i++){ctx.fillStyle="#62815b";ctx.fillRect(p.x+i*4*z,p.y-15*z,2*z,(14+i)*z)}
     });
     enqueueTree(11.5,3.2,3);
-    enqueue(12.4,8.1,4,()=>fern(12.4,8.1));
-    enqueue(2.25,9.2,5,()=>mushroomCluster(2.25,9.2));
+    enqueue(12.4,8.1,4,()=>fern(12.4,8.1),{asset:"fern"});
+    enqueue(2.25,9.2,5,()=>mushroomCluster(2.25,9.2),{asset:"mushrooms"});
     enqueueSplitGardenArch(enqueue,7.2,9.7,6);
     enqueueTree(3.1,11.2,7);
     enqueueTree(9.9,11.5,8);
-    for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)})}
+    for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;const [x,y]=k.split(",").map(Number);const {stage}=getGrowth(v);enqueue(x,y,10,()=>flower(x,y,v.type||0,1.05,stage),{asset:"flower."+(v.type||0)+"."+stage})}
     enqueue(5.35,8.8,20,()=>flower(5.35,8.8,0,.9));
     enqueue(5.8,6.8,21,()=>flower(5.8,6.8,1,.85));
     enqueue(10.5,8.9,22,()=>flower(10.5,8.9,2,.9));
     for(const item of state.decorations){
-      const p=worldToScreen(item.x,item.y);
-      if(p.x< -35*z||p.y< -26*z||p.x>w+35*z||p.y>h+56*z)continue;
       enqueue(item.x,item.y,item.type===3?0:30,()=>drawDecoration(item),{
+        asset:"decor."+item.type+(item.lit?".lit":Number.isInteger(item.bloom)?".bloom."+item.bloom:""),
         visualBounds:{left:-35,right:35,top:-56,bottom:26},
         hitBounds:{x:item.x,y:item.y}
       });
@@ -390,17 +395,18 @@
     const now=Date.now(),hour=new Date(now).getHours();
     const moment=getAmbientMoment(hour,state.weather,now%1800000,Math.floor(now/1800000));
     if(moment==="fireflies"){
-      for(const [x,y] of fireflySpots)enqueue(x,y,35,()=>drawAmbientMoment(moment,now,x,y));
+      for(const [x,y] of fireflySpots)enqueue(x,y,35,()=>drawAmbientMoment(moment,now,x,y),{asset:moment});
     }else if(moment){
       const [x,y]=moment==="pond-birds"?[3.55,7.05]:GardenLife.pollinator(state.plots);
-      enqueue(x,y,35,()=>drawAmbientMoment(moment,now,x,y));
+      enqueue(x,y,35,()=>drawAmbientMoment(moment,now,x,y),{asset:moment});
     }
     const catAnchor=catGroundDepthAnchor(state.cat);enqueue(catAnchor.x,catAnchor.y,40,cat);
     sortWorldRenderQueue(queue);
     for(const item of queue){
       const p=worldToScreen(item.anchor.x,item.anchor.y),box=item.visualBounds;
-      if(p.x+box.right*z<0||p.y+box.bottom*z<0||p.x+box.left*z>w||p.y+box.top*z>h)continue;
+      if((p.x+box.right*z<0||p.y+box.bottom*z<0||p.x+box.left*z>w||p.y+box.top*z>h)&&!GardenAtlas.has(item.asset))continue;
       if(item.renderShadow)item.renderShadow();
+      if(item.asset&&GardenAtlas.paint(ctx,item.asset,p,z,reducedMotion?0:now))continue;
       item.render();
     }
     if(state.decorationPreview){
