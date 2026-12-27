@@ -79,3 +79,4 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{sc
 #toast{z-index:50;white-space:normal;width:max-content;max-width:94vw;text-align:center;line-height:1.4}
 #hint.onboarding:not(.hide) ~ .edit-actions{bottom:10px}
 .letter-paper{background-color:#fffaf0}#recover-seed[hidden]{display:none}
+#retry-read{position:fixed;top:25%;left:50%;transform:translateX(-50%);width:min(90%,360px);z-index:8;border:0;border-radius:14px;background:#514634;color:white;padding:14px;min-height:48px}

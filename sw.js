@@ -1,4 +1,4 @@
-const CACHE_NAME="little-garden-v41";
+const CACHE_NAME="little-garden-v42";
 const APP_SHELL=["./","./index.html","./styles.css","./garden-render.js","./garden-life.js","./garden-design.js","./garden-economy.js","./garden-letters.js","./cat-motion.js","./garden-atlas.js","./garden-feedback.js","./app.js","./manifest.webmanifest","./assets/icon.svg","./assets/icon-maskable.svg","./assets/icon-192.png","./assets/icon-512.png","./assets/icon-maskable-192.png","./assets/icon-maskable-512.png"];
 async function precacheApp(){
   const cache=await caches.open(CACHE_NAME);

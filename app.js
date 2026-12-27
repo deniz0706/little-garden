@@ -1034,9 +1034,10 @@
     return saveQueue;
   }
   async function load(){
-    let indexedSave=null,fallbackSave=null,rawFallback=null;
+    let indexedSave=null,fallbackSave=null,rawFallback=null,opened=false,readFailed=false;
     try{
       const db=await openSaveDB();
+      opened=!!db;
       if(db)indexedSave=await new Promise((resolve,reject)=>{
         const tx=db.transaction("state","readonly"),request=tx.objectStore("state").get("current");
         let result=null;
@@ -1046,12 +1047,17 @@
         tx.onerror=()=>reject(tx.error||new Error("Kayıt işlemi başarısız"));
         tx.onabort=()=>reject(tx.error||new Error("Kayıt okuma işlemi iptal edildi"));
       });
-    }catch(error){console.warn("IndexedDB okunamadı; yerel yedek deneniyor.",error)}
+    }catch(error){
+      // Opening an unavailable store and failing to read an existing one
+      // require different recovery paths. Never promote a stale mirror.
+      readFailed=opened||error?.name==="VersionError";
+      console.warn("IndexedDB okunamadı; yerel yedek deneniyor.",error?.name);
+    }
     try{rawFallback=localStorage.getItem(SAVE_KEY);fallbackSave=JSON.parse(rawFallback||"null")}
     catch{console.warn("Yerel yedek okunamadı.")}
     const selectedSave=chooseNewestSave(indexedSave,fallbackSave);
     const future=[indexedSave,fallbackSave].some(value=>value?.schemaVersion>2);
-    if(future||(!selectedSave&&(indexedSave||rawFallback))){
+    if(readFailed||future||(!selectedSave&&(indexedSave||rawFallback))){
       saveSnapshot.protected=true;
       if(selectedSave)applySave(selectedSave);
       return;
@@ -1519,6 +1525,7 @@
       updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
       $("meadow-note").textContent="";$("meadow-note").hidden=true;
       $("mailbox-open").textContent="Posta";
+      $("retry-read").hidden=true;
       cues.length=0;seenPlaces.clear();lastEdit=null;
       animation=CatMotion.create();moveCat.sniffUntil=0;
       editor.clear();chooseTool("select");moveCat.navigation=null;catVisitorReaction=null;catVisitorTarget=null;
@@ -1680,8 +1687,9 @@
     }
   });
   await load();
-  if(saveSnapshot.protected)notify("Kayıt okunamadı veya daha yeni. Eski kopya korunuyor.");
-  beginOnboarding(!state.catName);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()});
+  $("retry-read").hidden=!saveSnapshot.protected;
+  $("retry-read").addEventListener("click",()=>{if(!restoring)location.reload()});
+  beginOnboarding(!state.catName&&!saveSnapshot.protected);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName&&!saveSnapshot.protected){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()});
   if("serviceWorker"in navigator&&location.protocol!=="file:"){
     let controlled=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange",()=>{
