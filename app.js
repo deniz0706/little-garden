@@ -1717,5 +1717,10 @@ Little Garden ♡`;
     $("update-ready").addEventListener("click",async()=>{
       if(!restoring&&await save())location.reload();
     });
-    const registerServiceWorker=()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>notify("Çevrimdışı kurulum tamamlanamadı."));if(document.readyState==="complete")registerServiceWorker();else window.addEventListener("load",registerServiceWorker,{once:true})}
+    let registration, checking=false;
+    const checkUpdate=async()=>{if(!registration||checking||!navigator.onLine)return;checking=true;try{await registration.update()}catch{}finally{checking=false}};
+    window.addEventListener("online",checkUpdate);
+    window.addEventListener("pageshow",checkUpdate);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+    const registerServiceWorker=()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{registration=reg;return checkUpdate()}).catch(()=>notify("Çevrimdışı kurulum tamamlanamadı."));if(document.readyState==="complete")registerServiceWorker();else window.addEventListener("load",registerServiceWorker,{once:true})}
 })();
