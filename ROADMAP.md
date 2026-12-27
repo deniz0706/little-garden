@@ -1,8 +1,44 @@
 # Little Garden: Personal Gift Roadmap
 
+## Post-#208 review and remaining work (Dec 27, 2026)
+
+This is the consolidated Claude + ChatGPT review register. Findings are not completion claims. #207 and #208 are merged; #209 is open, with the latest exact-head validation failing (run 52102051311). The owner observed that normal browsing stayed stale while private browsing loaded the new version. Fix the failed validation before merging #209 and physically verify the installed update without erasing garden progress.
+
+### Claude review snapshot (reported static review, not independent hardware scores)
+
+| Area | Before #208 | After #208 |
+|---|---:|---:|
+| Overall | 5.5 | 6.5 |
+| Gameplay | 6 | 7.5 |
+| Cat and living world | 7.5 | 8 |
+| Visuals | 3.5 | 4.5 |
+| Economy | 3 | 3 |
+| Save reliability | 8.5 | 9 |
+| Code quality | 4 | 5.5 |
+| Tests | 6.5 | 7.5 |
+| Usability/accessibility | 7 | 7.5 |
+| Gift feeling | 4.5 | 5.5 |
+
+Strengths to preserve: bed/flower moving and undo, interactive pots/lamps, flower grouping and four garden projects, eight-direction cat gait, cross-pond bridge and time-of-day lighting; redundant enqueueSplitHouse and missing drink state were fixed, with improved offline-update handling. Claude inspected PR/code and relied on reported test results; visual scoring was static, not a device inspection.
+
+### Ordered follow-up backlog
+
+| Priority | Finding / acceptance gap | Tracking |
+|---|---|---|
+| P0 | Economy: reported maximum 54 earned Yaprak, 34 after required seed costs, versus 47 for all paid decoration types; repeat harvest income does not exceed cheapest seed price. Reproduce numbers; make relaxed repeatable net income, no soft-lock, and all existing flowers/decor obtainable. | #210, #147 (historical), #152 |
+| P0 | Gift: existing editor exposes meadow note early and local-only text varies by device. Bundle owner-authored welcome and meadow letters, read-only; gate second note behind six species; test legacy saves, offline and fresh profiles. | #156 |
+| P0 | Updates: normal/incognito discrepancy; #209 v36 fresh precache and reconnect/resume update checks; latest CI failed; no claim of merge or hardware fix. | #209, #5 |
+| P0 | Physical acceptance: complete fresh-save-to-meadow, purchase/cancel/undo, PWA clean/update install and offline, backup transfer, interrupted save and real OS storage constraints. | #4, #5, #151, #152, #157 |
+| P1 | Action feedback: ring alone is not distinctive hoe/plant/water/harvest motion; small procedural feedback with reduced-motion alternative and no blocking. | #154, G8 |
+| P1 | Code quality: app.js remains large after three new modules; extract tested responsibilities incrementally, no rewrite. | #211 |
+| P1 | Phone/tablet verification: direction and occlusion across moving objects, depth and camera fit, touch and safe areas, sustained performance/memory, background/audio lifecycle. Browser sample (1200 frames, 63 decor, 15 plants, reported p95 CPU ~6.5ms, stable nodes/listeners) is not hardware FPS. | #174, #187, #154, #155, #157 |
+| FINAL | Coherent 2.5D art, continuous terrain, flower stages, cat sprites, environment, gift-reveal visuals and restrained animation polish. Keep asset work last. | #187, #177, #3, #11, #12, #65 |
+
+ChatGPT review notes: preserve save reliability and private-gift scope; reconcile historical roadmap/test-matrix snapshots when touching their respective workstreams. Device verification must identify the exact build and distinguish automated browser, manual browser and actual hardware evidence. Optional fish, continuous ambience/music, seasons and further feature expansion are not blockers and remain deferred. The next implementation pass should prioritize economy and letters, with the cache regression tracked independently, then repeat QA before production art. No new accounts, public launch, monetization or scope expansion.
+
 ## Integration branch evidence
 
-[PR #208](https://github.com/deniz0706/little-garden/pull/208) includes #207. Checkmarks below include branch implementation through c9170cd. They do not imply merge, deployment or physical acceptance. Older main and deployment reports describe their original revisions. See the [test matrix](docs/P0_ACCEPTANCE_MATRIX.md) for the current split.
+[PR #208](https://github.com/deniz0706/little-garden/pull/208) includes #207. Both are merged (verified Dec 27; #208 merge `91c0a98`). Checkmarks below reflect the earlier branch implementation evidence through c9170cd, not physical acceptance. Older main and deployment reports describe their original revisions. See the [test matrix](docs/P0_ACCEPTANCE_MATRIX.md) for the current split.
 
 - **G0–G1** — Retain the 15×15 grid and 12+3 plots. Cross the water at x=4 from y=9 to y=5. The approach joins the cottage, mailbox and marked meadow gate. Test shore taps separately from the deck. The cat can pause by the pond. No fish system is planned in this pass.
 - **G2–G3** — Shape clusters by preparing or clearing eligible cells. Move or swap beds, including growing flowers. Preview and cancel object placement, drag after holding or use taps, and undo one compatible edit. Stones remain walkable. Pots display discovered species. Six profiles describe shape, habitat and neighbors without growth penalties. The selected seed already persists. Reassess any additional shortcut on hardware.
@@ -16,7 +52,7 @@
 | Open meadow | Two planted beds | One planted bed near decor |
 
 - **G6–G7** — Rest by a lit lamp can enter the existing book. Flower pairs attract a visitor. Four lighting periods complement weather, rain clearing and shelter. Short action sounds respect the sound preference. Continuous ambience and seasonal changes remain deferred.
-- **G8–G9** — Check keyboard and touch cancellation, reduced motion, and immediate mailbox reading. An optional device-local note appears after meadow unlock. Real content and handoff belong to the owner. Envelope styling stays in the final phase.
+- **G8–G9** — Check keyboard and touch cancellation, reduced motion, and immediate mailbox reading. The existing device-local note is a historical implementation; #156 now requires bundled, read-only owner-authored content, with the meadow note hidden until unlock. Envelope styling stays in the final phase.
 - **#187** — Procedural gait, contact shadows, depth and split bridge rails are ready for device inspection. Final assets and sprite integration remain outside this branch.
 
 > **P0 evidence index:** [P0 Acceptance Matrix](docs/P0_ACCEPTANCE_MATRIX.md) and [Physical-Device Acceptance Runbook](docs/P0_DEVICE_ACCEPTANCE_RUNBOOK.md). They separate implementation, automated validation, physical-device acceptance and owner-only handoff.
@@ -34,7 +70,7 @@
 - **Small but alive:** one home garden, six flower species, one cat, a meaningful care/collection/decoration loop, small discoveries and a personal letter.
 - **Gentle play:** no plant death, hunger, illness, punitive streaks, forced daily chores or grind.
 - **Local and offline:** no account or server; garden progress stays on the device.
-- **Privacy:** never commit personal letter text, names, secrets or private content into the public repository. The letter body is supplied by the owner and injected locally/configured privately.
+- **Privacy and gift content (owner decision, Dec 27):** the owner will supply the two canonical letters for bundling in the game, identical on every device. The owner accepts that bundled letter wording is visible in public source; do not commit actual wording until supplied, or any unrelated personal data/secrets. The recipient must not have an editor; meadow unlock is a gameplay surprise, not a secrecy guarantee.
 - **Function first:** do not begin artwork until gameplay, progression, save reliability, cat/world interactions and the personal gift moment are complete.
 
 ## 2. Current implementation snapshot (audited Dec 25)
@@ -53,7 +89,7 @@ Implemented in `main`:
 Remaining gift checks:
 - Complete gameplay acceptance on touch: full garden loop, repeated taps/reloads, decoration move/place/remove and exact reward persistence.
 - Complete cat/world interactions that materially improve the gift experience; keep purely cosmetic animation polish for the final art phase.
-- Final private letter wording must be supplied/configured locally; do not commit personal text publicly.
+- Final owner-authored wording must be supplied later and bundled as read-only content; fix the premature meadow-note editor exposure under #156.
 - Automated Chromium coverage now verifies the versioned app-shell cache, offline cold launch/reload and JSON backup export/import into a fresh browser profile with exact gameplay-state comparison. Installed-device cache update migration, clean-install/update-install and real-device gameplay acceptance remain gift checks.
 - Background music is optional and remains out of the critical path.
 - Final art quality, composition, animation and asset acceptance are explicitly deferred until all gameplay and gift-reveal milestones are complete.
@@ -77,12 +113,12 @@ Implementation status uses `[x]` for verified in the current build, `[~]` for pa
 - [x] Show whether watering support has already been applied.
 **Acceptance:** implemented in merged PR #158; issue #146 is closed. Device acceptance remains distinct from automated validation.
 
-### P0-B2: Integrated production and progression economy ([#147](https://github.com/deniz0706/little-garden/issues/147)) **Implemented**
-- [x] Balance seed costs, harvest rewards, one-time discovery bonuses and decoration costs as one closed economy.
-- [x] Verify a fresh save can reach all six flower discoveries without a currency soft-lock or grind.
+### P0-B2: Integrated production and progression economy ([#147](https://github.com/deniz0706/little-garden/issues/147), [#210](https://github.com/deniz0706/little-garden/issues/210)) **Initial progression implemented; sustainable economy open**
+- [ ] Rebalance seed costs, harvest rewards, one-time discovery bonuses and decoration costs into a sustainable economy (#210).
+- [~] Initial six-flower path was verified under #147; prove no soft-lock across purchase orders and old saves under #210.
 - [x] Keep collection and meadow unlock as the long-term progression spine.
 - [x] No bouquet/crafting/flower-selling system is in scope.
-**Acceptance:** all six species and the meadow are reachable through normal relaxed play; rewards cannot be farmed unintentionally.
+**Acceptance:** all six species, meadow and all decoration types are reachable through relaxed play, with renewable positive net income, no permanent currency soft-lock and no duplicate one-time rewards.
 
 ### P1-B3: Cat, object and discovery integration ([#148](https://github.com/deniz0706/little-garden/issues/148)) **Partial; device acceptance open**
 - [x] Connect cat behavior to valid walkable areas and placed cat objects.
@@ -196,7 +232,7 @@ The mechanics audit is extended with reliability, interaction, privacy and devic
 
 ### P0: Save integrity, private content and regression control
 - [~] **#151 Save integrity:** merged storage hardening and automated failure/recovery coverage are in main; genuine OS process termination, real quota/eviction and installed-device behavior remain unverified.
-- [~] **#156 Personal gift privacy/handoff:** local-only editor, blocked-storage handling and automated privacy checks are in main; owner-side final wording and installed-device/offline handoff remain.
+- [~] **#156 Personal gift privacy/handoff:** historical local-only editor is in main; canonical read-only bundled letters, spoiler prevention, owner wording and installed-device/offline handoff remain.
 - [~] **#157 QA master matrix:** [docs/P0_ACCEPTANCE_MATRIX.md](docs/P0_ACCEPTANCE_MATRIX.md) consolidates current evidence; physical-device rows and owner handoff remain open.
 - [~] **#4/#5 final acceptance:** automated browser checks pass; real phone/tablet gameplay, install/update, offline and backup-transfer acceptance remain.
 
@@ -223,7 +259,7 @@ The mechanics audit is extended with reliability, interaction, privacy and devic
 - App closed for a long interval; growth is correct, rain is not duplicated and no absence penalty occurs.
 - Clock moved forward/backward and local date/timezone changed; no negative growth, reward exploit or save corruption.
 - Long session with many plants/decorations/ambient visitors; no runaway memory, timers or blocked controls.
-- Clean install, update install and offline cold launch; progress and local-only letter behavior remain correct.
+- Clean install, update install and offline cold launch; progress and canonical read-only letter behavior remain correct.
 
 ### Completion language
 Track four separate states: **implemented**, **automated-tested**, **manual-tested**, and **real-device-verified**. A code checkbox or green CI alone is not evidence of all four. Keep deferred art and terrain/autotile outside these QA gates.
@@ -280,9 +316,9 @@ Track four separate states: **implemented**, **automated-tested**, **manual-test
 1. [x] Mailbox near the cottage is the discovery point.
 2. [x] Opening it triggers a letter modal/reveal.
 3. [x] The mailbox presents a personal-style letter, not a memory archive.
-4. [x] Add a local-only letter editor; owner-authored private wording can be entered on-device and is excluded from public source and JSON backups. Final wording still needs to be entered by the owner.
+4. [ ] Replace the historical local-only letter editor with canonical owner-authored bundled read-only letters (#156); final wording remains owner-supplied.
 5. [x] Allow rereading after first discovery.
-**Acceptance:** letter opens reliably on touch, text is legible, private content is absent from public source/history and modal can be closed accessibly.
+**Acceptance:** letter opens reliably on touch, text is legible, both letters are identical on all devices, meadow note remains hidden until unlocked, and modal can be closed accessibly.
 
 ### P0-G: PWA, persistence and offline
 1. [x] Keep the lightweight HTML/CSS/JavaScript + Canvas 2D stack.
@@ -314,11 +350,11 @@ This sequence is a work plan for completing the gift. The priority order runs fr
 | 1 | Core garden loop | Touch-first plant, water, growth, harvest, shop, collection and decoration flows pass end-to-end tests. |
 | 2 | Save reliability and offline | Newest-valid-save recovery, backup round-trip, offline cold launch and update migration are verified. |
 | 3 | Cat, world and progression | Existing cat/world interactions are validated; the first-opening flow, meaningful discoveries and collection progression are complete. |
-| 4 | Personal gift reveal | Mailbox/letter flow is complete; owner supplies private wording locally. |
+| 4 | Personal gift reveal | Mailbox/letter flow is complete; owner supplies final wording for canonical content. |
 | 5 | Device acceptance | Phone/tablet touch, save, reload, offline and install/update behavior pass. |
 | 6 | 2.5D rendering foundation | Implement and validate the shared whole-world camera, anchor, depth and occlusion contract in procedural/test geometry (#187); do not start production art. |
 | 7 | Final visual production | Only now produce/integrate the final art pack, animation and scene polish against the approved 2.5D contract. |
-| 8 | Final gift handoff check | The garden opens; the letter is personalized locally; saving, offline use and core interactions have been checked. |
+| 8 | Final gift handoff check | The garden opens; the bundled letter is readable and its meadow surprise is protected; saving, offline use and core interactions have been checked. |
 
 If a phase slips, cut optional polish and keep final artwork at the end. Do not compromise save reliability or core-loop correctness.
 
@@ -481,13 +517,13 @@ Related proposals: Ö3, Ö4 and Ö28, plus the action-feedback standard in CORE_
 **Exit:** players can tell what changed from the world and the interface without obstructive overlays or ambiguous controls.
 
 ### G9. Personal gift moments and owner-only details
-Related proposals: Ö10 and Ö35, with privacy constraints from #156.
+Related proposals: Ö10 and Ö35, with updated owner-directed content constraints from #156.
 
 - [x] Consider a one-time, restrained meadow-opening moment (Ö10). Its visual leaf/sprite treatment stays in the final art phase.
 - [ ] Consider a short envelope-opening transition only if it does not delay or obscure reading the letter (Ö35).
-- [~] A second personal note is owner-authored and stored locally on the intended device only. It must never enter the repository, logs, analytics or JSON backup.
+- [ ] Owner-authored welcome and meadow letters are bundled in a dedicated content module, read-only and consistent across devices. The meadow note is inaccessible through gameplay UI before six unique discoveries. Do not add real content until the owner provides it; preserve old saves and local drafts without letting them override canonical content (#156).
 - [x] Empty optional personal content remains invisible; no placeholder that implies the recipient is missing a task.
-**Exit:** personal moments feel intentional and private; no private wording is committed or transmitted.
+**Exit:** personal moments feel intentional, letters are read-only and identical on fresh/offline devices; the meadow surprise is preserved. Public source visibility of owner-supplied bundled content is accepted by the owner.
 
 ### FINAL. Visual and optional polish, only after gameplay acceptance
 Related proposals: Ö6, Ö10 visual treatment, Ö21, Ö31, Ö32, Ö34 and Ö36.
@@ -520,7 +556,7 @@ Related proposals: Ö6, Ö10 visual treatment, Ö21, Ö31, Ö32, Ö34 and Ö36.
 | Ambient discoveries | #141, #142 | Keep bounded; do not create duplicate discovery systems. |
 | Seasons and weather | #144 | Four weather states are current baseline; seasons remain owner-decision/deferred. |
 | First opening and mailbox | #140 / PR #194 | Preserve current flow; only fix device-proven discoverability gaps. |
-| Letter privacy | #156 | Local-only content; no repository or backup leakage. |
+| Letter content and handoff | #156 | Canonical read-only content; gated meadow surprise; no unrelated private data. |
 | 2.5D rendering | #187 | Logical map/occupancy stays 2D; final art remains deferred. |
 
 ### Delivery rules
@@ -540,7 +576,7 @@ Little Garden is being made solely as a personal New Year gift for the creator's
 - The intended experience is for its creator and its one intended recipient. Optimize for their personal, intimate, memorable garden, not a market or general audience.
 - Do not plan or build a public launch, public beta, public distribution campaign, marketing, monetization, storefront release, broad user acquisition, audience growth, or public-release readiness.
 - Do not add features solely for marketability, broad-market appeal, analytics/telemetry, account systems, server scale, moderation, or support of a public player base.
-- Do not turn private gift setup, the letter, or personal details into public-facing content. Preserve the existing local-only privacy rules for the letter and personal data.
+- Do not turn the gift into a public product. The owner explicitly accepts public-source visibility of the two bundled letters (Dec 27); unrelated personal data and secrets remain private. This does not authorize public distribution.
 - Phone/tablet compatibility, PWA installation, offline behavior, reliability, accessibility and QA exist to make this private gift work beautifully for its creator and recipient. They are not steps toward a public launch.
 - A public Git repository or a technically installable build does not change the game's private purpose and must never be interpreted as permission or intent to publicly release the game.
 - If any older roadmap item, design proposal, issue, checklist or implementation suggestion implies a public product, treat it as out of scope and subordinate to this rule.
