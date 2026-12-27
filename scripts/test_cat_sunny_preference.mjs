@@ -1,4 +1,4 @@
-import {CatMotion} from "./motion_fixture.mjs";
+import {CatMotion,CatBehavior} from "./motion_fixture.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -28,7 +28,7 @@ function createCat(weather, hour) {
   }
   const moveCat = vm.runInNewContext(
     "(" + source.slice(start, end).trim() + ")",
-    { state, catVisitorReaction: null, catVisitorTarget: null, getAmbientMoment: () => null, getAmbientCatVisitorTarget: () => null, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition, CatMotion,isCatWalkableAt:()=>true }
+    { state, catVisitorReaction: null, catVisitorTarget: null, getAmbientMoment: () => null, getAmbientCatVisitorTarget: () => null, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor, butterflyPosition, CatMotion,CatBehavior,isCatWalkableAt:()=>true }
   );
   return { state, moveCat };
 }

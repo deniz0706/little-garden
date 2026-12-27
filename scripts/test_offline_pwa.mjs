@@ -68,7 +68,7 @@ try {
     if (!cacheName) return { cacheName: null, missing: ["versioned cache"] };
     const cache = await caches.open(cacheName);
     const required = [
-      "./", "./index.html", "./styles.css", "./garden-life.js", "./garden-design.js", "./garden-render.js", "./garden-economy.js", "./garden-letters.js", "./cat-motion.js", "./garden-atlas.js", "./garden-feedback.js", "./app.js", "./manifest.webmanifest",
+      "./", "./index.html", "./styles.css", "./garden-life.js", "./garden-design.js", "./garden-render.js", "./garden-economy.js", "./garden-letters.js", "./cat-motion.js", "./garden-atlas.js", "./garden-feedback.js", "./cat-behavior.js", "./app.js", "./manifest.webmanifest",
       "./assets/icon.svg", "./assets/icon-maskable.svg",
       "./assets/icon-192.png", "./assets/icon-512.png",
       "./assets/icon-maskable-192.png", "./assets/icon-maskable-512.png"

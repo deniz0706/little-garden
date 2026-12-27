@@ -1,4 +1,4 @@
-import {CatMotion} from "./motion_fixture.mjs";
+import {CatMotion,CatBehavior} from "./motion_fixture.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -100,7 +100,7 @@ const moveCat=vm.runInNewContext("("+source.slice(moveStart,moveEnd).trim()+")",
   state,MAP_W:15,MAP_H:15,Math:TestMath,Date:TestDate,DECORATIONS,
   catVisitorReaction:null,catVisitorTarget:null,
   getAmbientMoment:()=>null,getAmbientCatVisitorTarget:()=>null,
-  hasButterflyVisitor:()=>false,butterflyPosition:()=>({x:0,y:0}),CatMotion,isCatWalkableAt,findCatRoute
+  hasButterflyVisitor:()=>false,butterflyPosition:()=>({x:0,y:0}),CatMotion,CatBehavior,isCatWalkableAt,findCatRoute
 });
 for(let frame=0;frame<1800&&Math.hypot(state.cat.targetX-state.cat.x,state.cat.targetY-state.cat.y)>.15;frame++){
   moveCat();

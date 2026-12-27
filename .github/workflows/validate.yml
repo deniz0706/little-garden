@@ -32,7 +32,7 @@ jobs:
           node --check garden-design.js
           node --check garden-life.js
           node --check garden-render.js
-          for file in garden-{atlas,feedback,letters,economy}.js cat-motion.js; do node --check "$file"; done
+          for file in garden-{atlas,feedback,letters,economy}.js cat-motion.js cat-behavior.js; do node --check "$file"; done
           node --check sw.js
       - name: Büyüme ve sulama mantığını test et
         run: node scripts/test_growth.mjs

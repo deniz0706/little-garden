@@ -427,6 +427,7 @@
     }
     const at=performance.now();
     for(const cue of cues){
+      if(at-cue.start>650)continue;
       const p=worldToScreen(cue.x,cue.y);
       ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);
       GardenFeedback.draw(ctx,cue.kind,(at-cue.start)/650,reducedMotion);
@@ -1363,16 +1364,18 @@
     const c=state.cat,now=Date.now(),hour=new Date(now).getHours();
     if(c.moving)moveCat.sniffUntil=0;
     if(!c.moving&&c.mood==="idle"&&c.nextMoodAt>now&&Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
-      c.phase+=.008;return;
+      return;
     }
-    if(catVisitorReaction&&now>=catVisitorReaction.until)catVisitorReaction=null;if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.mood==="sleep"&&c.moodUntil&&now>=c.moodUntil){c.mood="stretch";c.moodUntil=now+1600;c.moving=false;return}if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"||c.mood==="drink"||c.mood==="stretch"||c.mood==="meow"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(c.mood==="leap"&&c.heartUntil>now){c.moving=false;c.phase+=.03;return}if(!c.moving&&now>=c.nextMoodAt){const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return}if(!Number.isFinite(c.targetX)||!Number.isFinite(c.targetY)||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
+    if(catVisitorReaction&&now>=catVisitorReaction.until)catVisitorReaction=null;
+    if(CatBehavior.resting(c,now,hour,Math.random))return;
+    if(!Number.isFinite(c.targetX)||!Number.isFinite(c.targetY)||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
       if(c.moving){
         if(catVisitorTarget&&Math.hypot(c.x-catVisitorTarget.x,c.y-catVisitorTarget.y)<.2){
           catVisitorReaction={x:catVisitorTarget.visitorX,y:catVisitorTarget.visitorY,until:now+2800};catVisitorTarget=null;
-          c.moving=false;c.mood="sit";c.moodUntil=now+2600;c.nextMoodAt=now+3200;c.phase+=.008;return;
+          c.moving=false;c.mood="sit";c.moodUntil=now+2600;c.nextMoodAt=now+3200;return;
         }
         if(Math.hypot(c.x-8.1,c.y-6.25)<.65){
-          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;if(state.weather==="rainy")recordWorldDiscovery("rain-shelter");return;
+          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;if(state.weather==="rainy")recordWorldDiscovery("rain-shelter");return;
         }
         const nearbyCatItem=(state.decorations||[]).find(item=>DECORATIONS[item.type]?.catAction&&Math.hypot(c.x-item.x,c.y-item.y)<.65);
         if(nearbyCatItem){
@@ -1388,14 +1391,14 @@
           }else{
             c.mood="leap";c.moodUntil=now+1100;c.heartUntil=now+1700;c.nextMoodAt=now+1800;recordWorldDiscovery("yarn-play");
           }
-          c.phase+=.008;return;
+          return;
         }
         if(Math.hypot(c.x-4,c.y-9)<.3){
           c.moving=false;c.mood="sit";c.moodUntil=now+6500;c.nextMoodAt=now+8500;return;
         }
         const butterfly=hasButterflyVisitor()?butterflyPosition(now):null;
         if(butterfly&&Math.hypot(c.x-butterfly.x,c.y-butterfly.y)<.75){
-          c.moving=false;c.mood="leap";c.moodUntil=now+1100;c.heartUntil=now+1700;c.nextMoodAt=now+1800;c.phase+=.008;recordWorldDiscovery("butterfly-play");return;
+          c.moving=false;c.mood="leap";c.moodUntil=now+1100;c.heartUntil=now+1700;c.nextMoodAt=now+1800;recordWorldDiscovery("butterfly-play");return;
         }
         const nearbyFlower=Object.entries(state.plots).find(([plotKey,plot])=>{
           if(!plot?.planted)return false;
@@ -1404,10 +1407,10 @@
         });
         if(nearbyFlower){
           moveCat.sniffUntil=now+3500;
-          c.moving=false;c.mood="sit";c.moodUntil=now+5000;c.heartUntil=now+1800;c.nextMoodAt=now+6500;c.phase+=.008;recordWorldDiscovery("flower-visit");return;
+          c.moving=false;c.mood="sit";c.moodUntil=now+5000;c.heartUntil=now+1800;c.nextMoodAt=now+6500;recordWorldDiscovery("flower-visit");return;
         }
         if(state.weather==="sunny"&&hour>=8&&hour<18&&Math.hypot(c.x-10.4,c.y-6.7)<.65){
-          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;return;
+          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;return;
         }
       }
       const planted=Object.entries(state.plots).filter(([,plot])=>plot?.planted);
@@ -1415,7 +1418,7 @@
       const butterfly=hasButterflyVisitor()?butterflyPosition(now):null;
       catVisitorTarget=null;
       const moment=getAmbientMoment(hour,state.weather,now%1800000,Math.floor(now/1800000));
-      const seat=state.decorations?.some(d=>d.type===1)?GardenLife.cozySeat(state.decorations):null;
+      const seat=state.decorations?.some(d=>d.type===1)?CatBehavior.chooseSeat(state.decorations,hour,GardenLife.cozySeat(state.decorations)):null;
       const visitorTarget=moment&&Math.random()<.18?getAmbientCatVisitorTarget(moment,state.plots,c.x,c.y):null;
       if(visitorTarget){catVisitorTarget=visitorTarget;c.targetX=visitorTarget.x;c.targetY=visitorTarget.y;
       }else if(state.weather==="rainy"){
@@ -1432,16 +1435,17 @@
         // Approach the butterfly from the open ground beside the reserved tree cell.
         c.targetX=butterfly.x+.45;c.targetY=butterfly.y+.35;
       }else if(planted.length&&Math.random()<.35){
-        const [plotKey]=planted[Math.floor(Math.random()*planted.length)];
+        const plotKey=CatBehavior.favoriteBed(planted,state.decorations||[],Math.random);
         const [x,y]=plotKey.split(",").map(Number);
         c.targetX=Math.max(0,Math.min(MAP_W-1,x+.45));
         c.targetY=Math.max(0,Math.min(MAP_H-1,y+.25));
       }else if(Math.random()<.12){c.targetX=4;c.targetY=9}
       else{c.targetX=4+Math.random()*9;c.targetY=2+Math.random()*10}
       c.moving=true;if(Math.random()<.18){c.mood="leap";c.moodUntil=now+750}else{c.mood="idle";c.moodUntil=0}
-    }const navigation=moveCat.navigation||(moveCat.navigation={route:[],targetX:null,targetY:null});
+    }
+    const navigation=moveCat.navigation||(moveCat.navigation={route:[],targetX:null,targetY:null});
     CatMotion.travel(c,navigation,isCatWalkableAt,()=>findCatRoute(c.x,c.y,c.targetX,c.targetY),now);
-    c.phase+=c.moving?.03:.008}
+  }
   function sanitizeBackupCat(cat){
     const clamp=(value,fallback)=>Number.isFinite(value)?Math.max(0,Math.min(MAP_W-1,value)):fallback;
     const x=clamp(cat.x,7.3),y=clamp(cat.y,7.2);
