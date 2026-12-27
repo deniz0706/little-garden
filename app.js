@@ -26,7 +26,7 @@
   const key=(x,y)=>x+","+y;
   const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
   let canvasPixelRatio=1;
-  let viewSize=null,keyboardCell=null,actionMarker=null,markerTimer;
+  let viewSize=null,keyboardCell=null,lastEdit=null,markerTimer;
   function centerCamera(){
     return cameraForPinch({x:(MAP_W-1)/2,y:(MAP_H-1)/2},{x:canvas.clientWidth/2,y:canvas.clientHeight/2},1);
   }
@@ -425,16 +425,20 @@
       ctx.lineWidth=2;
       diamond(p.x,p.y,TILE_W*z,TILE_H*z,"#fff9dd55","#253e32");
     }
-    if(actionMarker){
-      const p=worldToScreen(actionMarker.x,actionMarker.y);
-      ctx.strokeStyle=actionMarker.color;ctx.lineWidth=2*z;ctx.beginPath();
-      ctx.ellipse(p.x,p.y,23*z,11*z,0,0,2*Math.PI);ctx.stroke();
+    const at=performance.now();
+    for(const cue of cues){
+      const p=worldToScreen(cue.x,cue.y);
+      ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);
+      GardenFeedback.draw(ctx,cue.kind,(at-cue.start)/650,reducedMotion);
+      ctx.restore();
     }
   }
-  function markAction(x,y){
-    actionMarker={x,y,color:state.tool==="water"?"#b9f1ff":"#fff6bb"};
+  const cues=[],seenPlaces=new Set();
+  function markAction(x,y,kind){
+    if(cues.length===6)cues.shift();
+    cues.push({x,y,kind,start:performance.now()});
     clearTimeout(markerTimer);
-    markerTimer=setTimeout(()=>{actionMarker=null;if(!document.hidden)draw()},650);
+    markerTimer=setTimeout(()=>{cues.length=0;if(!document.hidden)draw()},650);
   }
   function getAmbientMoment(hour,weather,phaseMs=0,cycleIndex=1){
     if(!Number.isFinite(hour)||hour<0||hour>=24||!Number.isFinite(phaseMs)||phaseMs<0||phaseMs>=36000||!Number.isInteger(cycleIndex)||cycleIndex%3!==1||weather==="rainy")return null;
@@ -1098,7 +1102,7 @@
     $("use-object").setAttribute("aria-pressed",String(tool==="use"));
     renderOnboardingHint();draw();
   }
-  $("undo").addEventListener("click",()=>{editor.revert();selectedPlotTile=null;$("plot-status").hidden=true});
+  $("undo").addEventListener("click",()=>{if(editor.revert()&&lastEdit){markAction(lastEdit.x,lastEdit.y,"undo");draw()}selectedPlotTile=null;$("plot-status").hidden=true});
   $("cancel-edit").addEventListener("click",()=>chooseTool("select"));
   $("use-object").addEventListener("click",()=>{
     chooseTool(state.tool==="use"?"select":"use");
@@ -1121,12 +1125,13 @@
           }else{
             item.lit=!item.lit;notify(item.lit?"Fener yandı.":"Fener söndü.");
           }
-          playSound("place");save();draw();
+          lastEdit={x,y};markAction(x,y,"place");playSound("place");save();draw();
         });
       }else if(item.type===3)notify("Basamak taşı · Kedin bu yoldan geçebilir.");
       else inviteCat(x,y);
       return;
     }
+    const discoveryCount=state.discoveredFlowers.length;
     const previousPlot=plot,wateredAt=plot?.wateredAt,previousCount=state.decorations.length;
     const beforeProjects=GardenLife.projects(state);
     const unlocked=isMeadowUnlocked();
@@ -1138,10 +1143,17 @@
       });
     }else{interact(x,y);editor.sync()}
     if(previousPlot!==state.plots[key(x,y)]||wateredAt!==plot?.wateredAt||
-       previousCount!==state.decorations.length||(!item&&state.decorations.some(d=>d.x===x&&d.y===y)))markAction(x,y);
+       previousCount!==state.decorations.length||(!item&&state.decorations.some(d=>d.x===x&&d.y===y))){
+      const kind=state.tool==="select"?(previousPlot?.planted?"harvest":"remove"):
+        state.tool==="decor"?"place":state.tool;
+      markAction(x,y,kind);
+      lastEdit={x,y};
+      if(state.discoveredFlowers.length>discoveryCount)markAction(x,y,"discover");
+    }
     const project=GardenLife.projects(state).find(note=>!beforeProjects.includes(note));
-    if(project)showMoment(project);
+    if(project&&!seenPlaces.has(project)){seenPlaces.add(project);showMoment(project)}
     if(!unlocked&&isMeadowUnlocked()){
+      markAction(6,4,"gate");
       showMoment("Çayır kapısı açıldı · Köprüyü geçip üç yeni yatağa ulaşabilirsin.");
       if(GardenLetters.meadow)$("mailbox-open").textContent="Posta ♡";
     }
@@ -1180,7 +1192,7 @@
     const cell=nearestTile(px,py),z=state.camera.zoom;
     const occupied=cell&&(state.plots[key(cell.x,cell.y)]||state.decorations.some(d=>d.x===cell.x&&d.y===cell.y));
     if(state.tool==="select"&&(!occupied||Math.abs(py-mp.y+22*z)<8*z)&&Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter()}
-    else if((state.tool==="cat"||state.tool==="select"&&!occupied)&&Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){petCat()}
+    else if((state.tool==="cat"||state.tool==="select"&&!occupied)&&Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){markAction(state.cat.x,state.cat.y,"pet");petCat()}
     else if(state.tool==="select"&&!occupied&&tapPond(px,py)){
       selectedPlotTile=null;$("plot-status").hidden=false;
       $("plot-status").textContent="Gölet · Kedi aracıyla kıyıya çağırabilirsin.";
@@ -1507,6 +1519,7 @@
       updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
       $("meadow-note").textContent="";$("meadow-note").hidden=true;
       $("mailbox-open").textContent="Posta";
+      cues.length=0;seenPlaces.clear();lastEdit=null;
       animation=CatMotion.create();moveCat.sniffUntil=0;
       editor.clear();chooseTool("select");moveCat.navigation=null;catVisitorReaction=null;catVisitorTarget=null;
       notify("Bahçen yedekten geri yüklendi. 🌱");

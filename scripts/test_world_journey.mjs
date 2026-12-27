@@ -24,7 +24,7 @@ await page.route("**/app.js",route=>route.fulfill({contentType:"application/java
     camera:()=>({...state.camera}),
     rings:()=>pondRipples.length,
     water:(x,y)=>{const p=worldToScreen(x,y);return isPondWaterAt(p.x,p.y)},
-    frame:draw,step:moveCat,world:state,
+    frame:draw,step:moveCat,world:state,cues:()=>cues.map(c=>c.kind),
     serialize:saveSnapshot,restore:validateBackup,
     projects:()=>GardenLife.projects(state),
     face:()=>animation.angle
@@ -101,9 +101,12 @@ try{
   assert.equal((await drag(false)).x,4);
   assert.deepEqual((await read()).decorations,[{x:4,y:3,type:0}]);
   await press("#undo");
+  assert.equal(await page.evaluate(()=>qa.cues().at(-1)),"undo");
   assert.equal((await read()).decorInventory[0],1);
   await tool("hoe");await tap(6,10);
+  assert.equal(await page.evaluate(()=>qa.cues().at(-1)),"hoe");
   await tool("seed");await tap(6,10);
+  assert.equal(await page.evaluate(()=>qa.cues().at(-1)),"seed");
   await tool("water");await tap(6,10);
   const planted=await read();
   assert.ok(planted.plots["6,10"].wateredAt);
@@ -113,6 +116,7 @@ try{
   await tool("move");await tap(6,10);await tap(7,10);
   assert.deepEqual((await read()).plots["7,10"],planted.plots["6,10"]);
   await press("#undo");
+  assert.equal(await page.evaluate(()=>qa.cues().at(-1)),"undo");
   assert.deepEqual((await read()).plots,planted.plots);
   await tool("move");await tap(6,10);await tap(7,10);
   await page.reload();
