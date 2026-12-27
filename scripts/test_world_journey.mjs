@@ -157,5 +157,5 @@ try{
   await tool("cat");await tap(4,3);
   await page.waitForFunction(()=>qa.world.worldDiscoveries.includes("lantern-rest"));
   assert.deepEqual(errors,[]);
-  console.log(engine.name(),"pond, camera gestures, edit, local gift, companion and reload passed");
+  console.log(engine.name(),"pond, camera gestures, edit, bundled gift, companion and reload passed");
 }finally{await browser.close()}

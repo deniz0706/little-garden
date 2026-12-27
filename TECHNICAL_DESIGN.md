@@ -2,7 +2,7 @@
 
 ## Maturity branch
 
-The v43 shell loads local scripts in dependency order before app.js. GardenEconomy validates purchases synchronously and calculates income. GardenLetters contains the only message bodies. CatBehavior chooses timed pauses and preferences. CatMotion handles travel and transient pose state. GardenRender draws the procedural rig. GardenAtlas supplies optional frames and GardenFeedback draws up to six short-lived cues. See [animation and atlas contracts](docs/CAT_ANIMATION_SPEC.md). App owns listeners, storage, world rules, render queue and commit boundaries. A failed read transaction after opening IndexedDB inhibits automatic writes until retry or confirmed restore. Version 2 saves and the v1/v2 importer remain in use.
+The v44 shell loads local scripts in dependency order before app.js. GardenEconomy validates purchases synchronously and calculates income. GardenLetters contains the only message bodies. CatBehavior chooses timed pauses and preferences. CatMotion handles travel and transient pose state. GardenRender draws the procedural rig. GardenAtlas supplies optional frames and GardenFeedback draws up to six short-lived cues. See [animation and atlas contracts](docs/CAT_ANIMATION_SPEC.md). App owns listeners, storage, world rules, render queue and commit boundaries. A failed read transaction after opening IndexedDB inhibits automatic writes until retry or confirmed restore. Version 2 saves and the v1/v2 importer remain in use.
 
 ## Integration changes in PR #208
 

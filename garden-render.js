@@ -39,7 +39,16 @@ const GardenRender = (() => {
         const along=leg*(7+reach*4-sit*2)*(1-w.sleep);
         const x=dx*along-dy*flank*4+dx*stride;
         const py=dy*along*.44+dx*flank*2+dy*stride-lift-bounce*(front?10:4);
-        oval(x,py,3.1,2,flank<0?shadow:cream);
+        const rootX=dx*(leg*6-1)-dy*flank*3;
+        const rootY=y+dy*leg*2;
+        const bend=(front?-1:1)*(2+lift*.55);
+        const color=flank<0?shadow:cream;
+        ctx.lineWidth=front?4.2:5;
+        ctx.strokeStyle=color;
+        ctx.beginPath();ctx.moveTo(rootX,rootY);
+        ctx.quadraticCurveTo((rootX+x)/2+dx*bend,(rootY+py)/2+dy*bend*.5,x,py);
+        ctx.stroke();
+        oval(x,py,3.1,2,color);
       }
     }
     paws(-1);
