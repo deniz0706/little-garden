@@ -79,10 +79,9 @@ try {
   await assertContrast("#backup-export", null);
   await assertContrast("#collection-modal .collection-intro", "#collection-modal .collection-card");
   await assertContrast("#collection-close", null);
-  await assertContrast("#letter-modal .letter-paper .letter-actions .letter-edit", null);
-  await assertContrast("#letter-close", null);
-  await assertContrast("#letter-editor-modal .letter-editor-note", "#letter-editor-modal .letter-editor-card");
-  await assertContrast("#letter-editor-save", null);
+  await assertContrast("#letter-state","#letter-modal .letter-paper");
+  await assertContrast("#meadow-note","#letter-modal .letter-paper");
+  await assertContrast("#letter-close",null);
   await assertContrast('.tool[data-tool="select"]', ".toolbar");
 
 
@@ -132,32 +131,16 @@ try {
   await page.locator("#collection-modal").waitFor({ state: "hidden" });
   assert.equal(await focusIs("#collection-open"), true);
 
-  await page.evaluate(() => document.querySelector("#letter-modal").classList.remove("hidden"));
-  await page.waitForFunction(() => document.querySelector("#letter-modal")?.contains(document.activeElement));
-  await page.locator("#letter-edit").tap();
-  await page.locator("#letter-editor-modal").waitFor({ state: "visible" });
-  await page.waitForFunction(() => document.querySelector("#letter-editor-modal")?.contains(document.activeElement));
-  assert.equal(await focusIs("#letter-editor-text"), true,
-    "Opening the nested letter editor must preserve its explicit text focus.");
-  await assertTouchTarget("#letter-edit");
+  await page.locator("#mailbox-open").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(()=>document.querySelector("#letter-modal").contains(document.activeElement));
+  await assertTouchTarget("#mailbox-open");
   await assertTouchTarget("#letter-close");
-  await assertTouchTarget("#letter-editor-save");
+  await page.keyboard.press("Tab");
+  assert.ok(await focusIs("#letter-close"));
+  assert.equal(await page.locator("#letter-modal textarea").count(),0);
   await page.keyboard.press("Escape");
-  await page.locator("#letter-editor-modal").waitFor({ state: "hidden" });
-  await page.waitForTimeout(100);
-  const restoredLetterFocus = await page.evaluate(() => ({
-    id: document.activeElement?.id || "",
-    tag: document.activeElement?.tagName || "",
-    insideLetter: document.querySelector("#letter-modal")?.contains(document.activeElement) || false,
-    letterModalHidden: document.querySelector("#letter-modal")?.classList.contains("hidden"),
-    editorModalHidden: document.querySelector("#letter-editor-modal")?.classList.contains("hidden"),
-    dialogs: [...document.querySelectorAll('[role="dialog"]')].map(dialog => ({
-      id: dialog.id, hidden: dialog.classList.contains("hidden"), zIndex: getComputedStyle(dialog).zIndex
-    }))
-  }));
-  assert.equal(restoredLetterFocus.id, "letter-edit",
-    "Closing the nested editor must restore focus to the letter action; got " + JSON.stringify(restoredLetterFocus));
-  await page.keyboard.press("Escape");
+  await page.waitForFunction(()=>document.activeElement.id==="mailbox-open");
   await page.locator("#letter-modal").waitFor({ state: "hidden" });
 
   const sound = page.locator("#sound-toggle");

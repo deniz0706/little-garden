@@ -123,16 +123,9 @@ try{
   await page.keyboard.press("Escape");
   assert.equal(await page.locator('[data-tool="select"]').getAttribute("aria-pressed"),"true");
 
-  // Local-only second note. Neither the fixture nor the test log contains a letter.
-  await press("#mailbox-open");await press("#letter-edit");
-  await press("#letter-editor-modal summary");
-  await page.evaluate(()=>{
-    const input=document.querySelector("#note-editor");
-    input.value=crypto.randomUUID();
-    document.querySelector("#note-save").click();
-    if(localStorage.getItem("little-garden-private-meadow-note-v1")!==input.value)throw Error("Note save failed");
-  });
-  await press("#letter-editor-cancel");
+  await page.evaluate(()=>localStorage.setItem("little-garden-private-meadow-note-v1",crypto.randomUUID()));
+  await press("#mailbox-open");
+  assert.ok(await page.evaluate(()=>!document.body.textContent.includes(GardenLetters.meadow)));
   assert.equal(await page.isVisible("#meadow-note"),false);
   await press("#letter-close");
   await page.evaluate(()=>{
@@ -154,7 +147,7 @@ try{
   assert.equal((await read()).decorations[0].bloom,0);
   await press("#mailbox-open");
   assert.ok(await page.evaluate(()=>!document.querySelector("#meadow-note").hidden&&
-    document.querySelector("#meadow-note").textContent===localStorage.getItem("little-garden-private-meadow-note-v1")));
+    document.querySelector("#meadow-note").textContent===GardenLetters.meadow));
   await press("#letter-close");
   assert.ok(await page.evaluate(()=>qa.projects().some(p=>p.startsWith("Sessiz"))));
   await tool("cat");await tap(4,3);

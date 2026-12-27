@@ -1120,7 +1120,7 @@
     if(project)showMoment(project);
     if(!unlocked&&isMeadowUnlocked()){
       showMoment("Çayır kapısı açıldı · Köprüyü geçip üç yeni yatağa ulaşabilirsin.");
-      if(readMeadowNote())$("mailbox-open").textContent="Posta ♡";
+      if(GardenLetters.meadow)$("mailbox-open").textContent="Posta ♡";
     }
   }
   function showMoment(text){
@@ -1156,7 +1156,7 @@
     const mp=worldToScreen(6.1,7.7),cp=worldToScreen(state.cat.x,state.cat.y);
     const cell=nearestTile(px,py),z=state.camera.zoom;
     const occupied=cell&&(state.plots[key(cell.x,cell.y)]||state.decorations.some(d=>d.x===cell.x&&d.y===cell.y));
-    if(state.tool==="select"&&(!occupied||Math.abs(py-mp.y+22*z)<8*z)&&Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter();refreshNote()}
+    if(state.tool==="select"&&(!occupied||Math.abs(py-mp.y+22*z)<8*z)&&Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter()}
     else if((state.tool==="cat"||state.tool==="select"&&!occupied)&&Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){petCat()}
     else if(state.tool==="select"&&!occupied&&tapPond(px,py)){
       selectedPlotTile=null;$("plot-status").hidden=false;
@@ -1501,6 +1501,8 @@
         throw new Error("Yedek kaydedilemedi; mevcut bahçe bu oturum için geri yüklendi.");
       }
       updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
+      $("meadow-note").textContent="";$("meadow-note").hidden=true;
+      $("mailbox-open").textContent="Posta";
       editor.clear();chooseTool("select");moveCat.navigation=null;catVisitorReaction=null;catVisitorTarget=null;
       notify("Bahçen yedekten geri yüklendi. 🌱");
     }catch(error){notify(error.message||"Yedek dosyası okunamadı.");}
@@ -1642,65 +1644,16 @@
   $("shop-open").addEventListener("click",openSeedShop);
   $("seed-close").addEventListener("click",()=>$("seed-modal").classList.add("hidden"));
   $("seed-modal").addEventListener("click",e=>{if(e.target.id==="seed-modal")$("seed-modal").classList.add("hidden")});
-  // No garden snapshot, file backup, debug output or URL receives either text.
-  const NOTE_KEY="little-garden-private-meadow-note-v1";
-  function readMeadowNote(){return safeStorageGet(NOTE_KEY)||""}
-  function refreshNote(){
+  $("mailbox-open").addEventListener("click",openLetter);
+  function openLetter(){
+    $("letter-state").textContent=GardenLetters.welcome;
     const note=$("meadow-note");
-    note.textContent=isMeadowUnlocked()?readMeadowNote():"";
+    note.textContent=isMeadowUnlocked()?GardenLetters.meadow:"";
     note.hidden=!note.textContent;
     $("mailbox-open").textContent="Posta";
+    $("letter-modal").classList.remove("hidden");
+    if(!state.letterOpened){state.letterOpened=true;save()}
   }
-  $("note-save").addEventListener("click",()=>{
-    const value=$("note-editor").value.trim();
-    try{
-      if(value)localStorage.setItem(NOTE_KEY,value);
-      else localStorage.removeItem(NOTE_KEY);
-      refreshNote();notify(value?"Çayır notu bu cihazda kaydedildi.":"Çayır notu silindi.");
-    }catch{notify("Çayır notu kaydedilemedi.")}
-  });
-  $("mailbox-open").addEventListener("click",()=>{openLetter();refreshNote()});
-  const PRIVATE_LETTER_KEY="little-garden-private-letter-v1";
-  const DEFAULT_LETTER_TEXT=`Sevgili bahçıvan,
-
-Bu küçük bahçeyi güzelleştiren şey yalnızca çiçekler değil. Her gün ayırdığın küçücük zaman, toprağa verdiğin emek ve yanında dolaşan {kedi} da burayı özel kılıyor.
-
-Yeni yılın; huzur, güzel sürprizler ve filizlenen umutlarla dolsun. Ne zaman yorulursan bu bahçeye uğra. Burada acele etmek zorunda değilsin.
-
-Sevgiyle,
-Little Garden ♡`;
-  function readPrivateLetter(){try{return localStorage.getItem(PRIVATE_LETTER_KEY)}catch{return null}}
-  function getLetterText(){
-    const custom=readPrivateLetter(),template=typeof custom==="string"&&custom.trim()?custom:DEFAULT_LETTER_TEXT;
-    return template.replaceAll("{kedi}",state.catName||"minik dostun");
-  }
-  function savePrivateLetter(text){
-    const value=String(text??"").trim();
-    if(value.length<20)throw new Error("Mektup en az 20 karakter olmalı.");
-    if(value.length>1800)throw new Error("Mektup 1800 karakteri aşamaz.");
-    if(value===DEFAULT_LETTER_TEXT)localStorage.removeItem(PRIVATE_LETTER_KEY);
-    else localStorage.setItem(PRIVATE_LETTER_KEY,value);
-    return getLetterText();
-  }
-  function openLetterEditor(){
-    $("letter-editor-modal").dataset.returnFocusId="letter-edit";dialogReturnFocus.set($("letter-editor-modal"),$("letter-edit"));$("letter-editor-text").value=readPrivateLetter()||DEFAULT_LETTER_TEXT;
-    $("letter-editor-modal").classList.remove("hidden");
-    $("letter-editor-text").focus();
-  }
-  $("letter-edit").addEventListener("click",()=>{
-    $("note-editor").value=readMeadowNote();
-    openLetterEditor();
-  });
-  $("letter-editor-cancel").addEventListener("click",()=>$("letter-editor-modal").classList.add("hidden"));
-  $("letter-editor-modal").addEventListener("click",e=>{if(e.target.id==="letter-editor-modal")$("letter-editor-modal").classList.add("hidden")});
-  $("letter-editor-save").addEventListener("click",()=>{
-    try{$("letter-state").textContent=savePrivateLetter($("letter-editor-text").value);$("letter-editor-modal").classList.add("hidden");notify("Mektup bu cihazda kaydedildi. ♡")}
-    catch(error){notify(error.message||"Mektup kaydedilemedi.")}
-  });
-  $("letter-editor-reset").addEventListener("click",()=>{
-    try{localStorage.removeItem(PRIVATE_LETTER_KEY);$("letter-editor-text").value=DEFAULT_LETTER_TEXT;$("letter-state").textContent=getLetterText();notify("Varsayılan mektup geri yüklendi.")}catch(error){notify("Tarayıcı mektup ayarını değiştirmeye izin vermedi.")}
-  });
-  function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=getLetterText();state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden){
