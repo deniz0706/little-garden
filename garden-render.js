@@ -1,67 +1,72 @@
-// Local coordinates are unzoomed pixels relative to ground contact.
-// Animation consumes simulation state and time without writing to either.
+// Unzoomed Canvas coordinates relative to the contact point.
 const GardenRender = (() => {
-  function pose(cat, facing, stride, still) {
-    const walking=cat.moving&&!still;
-    const angle=(facing??2)*Math.PI/4;
-    const sleep=cat.mood==="sleep", sit=["sit","drink","meow"].includes(cat.mood);
-    const step=walking?Math.sin(stride):0;
-    const bob=walking?Math.abs(step)*1.4:still?0:Math.sin(cat.phase)*.4;
-    return {walking, sleep, sit, step, bob, dx:Math.cos(angle), dy:Math.sin(angle)};
+  function pose(a,still){
+    const w=a.weights,t=still?0:a.time;
+    const walk=still?0:w.walk;
+    const step=walk*Math.sin(a.phase);
+    const sit=w.sit+w.pet+w.watch+w.drink;
+    const reach=w.stretch*(.8+.2*Math.sin(t*3));
+    const bounce=still?0:w.play*Math.abs(Math.sin(t*6));
+    const dip=w.drink*(8+Math.sin(8*t)*2)+w.sniff*(9+Math.sin(t*6)*1.6)+reach*7;
+    return {dx:Math.cos(a.angle),dy:Math.sin(a.angle),step,sit,reach,bounce,dip,walk,
+      rise:Math.abs(step)*1.5+bounce*7+Math.sin(t*2)*.45,
+      ear:(w.watch*2+w.pet+1)*Math.pow(Math.max(0,Math.cos(3*t)),10)*(still?0:1),
+      blink:!still&&t%5.9>5.68,tail:Math.sin(t*2.6)*(3+4*w.play+2*w.pet)};
   }
-  function companion(ctx,cat,facing,stride,still,look,now) {
-    const {walking,sleep,sit,step,bob,dx,dy}=pose(cat,facing,stride,still);
-    const cream="#fff6df", shadow="#dac8aa", ink="#495746", pink="#d5948c";
-    function oval(x,y,w,h,fill){
-      ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();
+  function companion(ctx,cat,a,still,now) {
+    const {dx,dy,step,sit,reach,bounce,dip,walk,rise,ear,blink,tail}=pose(a,still);
+    const w=a.weights,cream="#fff6df",shadow="#dac8aa",ink="#495746";
+    function oval(x,y,rx,ry,color){
+      ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
     }
-    function line(x,y,cx,cy,ex,ey,color,width){
-      ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
-      ctx.moveTo(x,y);ctx.quadraticCurveTo(cx,cy,ex,ey);ctx.stroke();
+    ctx.save();
+    oval(1,4,15+reach*3-bounce*2,5,"#37463040");
+    const y=-9+3*sit+4*w.sleep-rise;
+    const rump=-dx*(7+3*reach);
+    const side=Math.cos(a.angle+Math.PI*.35);
+    ctx.strokeStyle=shadow;ctx.lineWidth=4;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(rump,y);
+    ctx.quadraticCurveTo(rump-14*dx+side*9,y-4+tail,
+      rump-10*dx+side*7+tail+w.sleep*14,y-12+15*w.sleep+tail);
+    ctx.stroke();
+    // Diagonal pairs alternate. The stance foot travels backwards half a stride.
+    function paws(flank){
+      for(const leg of [-1,1]){
+        const phase=(a.phase/(2*Math.PI)+(leg*flank>0?0:.5))%1;
+        const stride=(phase<.5?.5-phase:phase-1)*22*walk;
+        const lift=phase<.5?0:-Math.sin(phase*Math.PI*2)*4*walk;
+        const front=leg>0;
+        const along=leg*(7+reach*4-sit*2)*(1-w.sleep);
+        const x=dx*along-dy*flank*4+dx*stride;
+        const py=dy*along*.44+dx*flank*2+dy*stride-lift-bounce*(front?10:4);
+        oval(x,py,3.1,2,flank<0?shadow:cream);
+      }
     }
-    ctx.save();ctx.lineCap="round";
-    oval(2,4,15,5,"#37463040");
-    if(sleep){
-      oval(0,-5,17,10,cream);oval(-8,-10,9,8,cream);
-      line(14,-5,14,6,-8,1,shadow,4);
-      for(const x of [-12,-5])line(x-2,-10,x,-8,x+2,-10,ink,1.2);
-    }else{
-      const wag=still?0:Math.sin(cat.phase*2)*4;
-      const side=dx>.15?-1:1;
-      const bodyY=(sit?-6:-8)-bob;
-      line(7*side,bodyY,22*side,-7+wag,(15+wag)*side,-21,cream,4);
-      for(const leg of [-1,1])for(const flank of [-1,1]){
-        const swing=step*leg*flank;
-        const x=leg*dx*8-flank*dy*5+dx*swing*3;
-        const y=leg*dy*3+flank*dx*2;
-        oval(x,Math.min(1,y)-Math.max(0,swing)*3,3.4,3.4,flank<0?shadow:cream);
-      }
-      function body(){
-        oval(-dx*3,bodyY,sit?12:11+Math.abs(dx)*2,sit?11:9+Math.abs(dy),cream);
-        oval(-dx*3,bodyY+5,8,3,"#efdec3");
-      }
-      const away=dy<-.4;
-      if(!away)body();
-      const hx=dx*(walking?10:7),hy=bodyY-9+dy*5+(cat.mood==="drink"?6:0);
-      for(const ear of [-1,1]){
-        ctx.beginPath();ctx.moveTo(hx+ear*9,hy);
-        ctx.lineTo(hx+ear*8,hy-12);ctx.lineTo(hx+ear,hy-5);ctx.fillStyle=cream;ctx.fill();
-        if(!away)oval(hx+ear*6,hy-6,1.7,2.3,pink);
-      }
-      oval(hx,hy,10,8.5,cream);
-      if(away)body();
-      else{
-        const blink=!still&&!walking&&now%5900<220;
-        for(const eye of [-1,1]){
-          const x=hx+dx*3+eye*3.7+look;
-          oval(x,hy,blink?1.8:1.2,blink?.5:1.7,ink);
-        }
-        oval(hx+dx*4,hy+3,1.7,1.1,pink);
-      }
+    paws(-1);
+    function body(){
+      oval(-dx*3,y,11+Math.abs(dx)*2+reach*3+3*w.sleep,9+sit*2-w.sleep,cream);
+      oval(-dx*3,y+4,8,3,"#efdec3");
+    }
+    const away=dy<-.4;
+    if(!away)body();
+    paws(1);
+    const hx=dx*(8+walk*2+reach*5)+w.pet*Math.sin(a.time*5)*2-6*w.sleep;
+    const hy=y-9+dy*5+dip+5*w.sleep-2*w.pet;
+    for(const sign of [-1,1]){
+      ctx.beginPath();ctx.moveTo(hx+sign*9,hy);
+      ctx.lineTo(hx+sign*(7+ear),hy-12+ear+3*w.sleep);
+      ctx.lineTo(hx+sign,hy-5);ctx.fillStyle=cream;ctx.fill();
+      if(!away)oval(hx+sign*6,hy-6+ear,1.7,2.3,"#e8a69a");
+    }
+    oval(hx,hy,10,8.5,cream);
+    if(away)body();
+    else{
+      const closed=blink?1:Math.min(1,w.sleep+w.pet*.85);
+      for(const eye of [-1,1])oval(hx+dx*3+eye*3.7,hy,1.2+closed*.6,1.7-closed*1.2,ink);
+      oval(hx+dx*4,hy+3,1.7,1.1,ink);
     }
     if(cat.heartUntil>now){
-      ctx.fillStyle="#ac5267";ctx.font="bold 16px serif";ctx.textAlign="center";
-      ctx.fillText("♥",12,-34);
+      ctx.fillStyle="#ac5267";ctx.font="bold 16px serif";ctx.fillText("♥",12,-34);
     }
     ctx.restore();
   }

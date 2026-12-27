@@ -291,11 +291,27 @@
   function drawProceduralBirdhouseFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#c58e70";ctx.fillRect(-10,-30,20,17);ctx.fillStyle="#8e6257";ctx.beginPath();ctx.moveTo(-13,-30);ctx.lineTo(0,-42);ctx.lineTo(13,-30);ctx.closePath();ctx.fill();ellipse(0,-23,3,3,"#654f43");ctx.restore()}
   function drawProceduralMailboxRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+4*z,13*z,5*z,"#667c5b55");ctx.fillStyle="#7f6652";ctx.fillRect(p.x-2*z,p.y-18*z,4*z,20*z)}
   function drawProceduralMailboxFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;roundRect(p.x-10*z,p.y-30*z,20*z,14*z,3*z,"#b77e6d");ctx.fillStyle="#e7c9a9";ctx.fillRect(p.x-7*z,p.y-25*z,14*z,2*z);ctx.fillStyle="#f0dfc5";ctx.fillRect(p.x+4*z,p.y-34*z,2*z,9*z);ctx.fillStyle="#d8a56e";ctx.beginPath();ctx.moveTo(p.x+5*z,p.y-34*z);ctx.lineTo(p.x+12*z,p.y-30*z);ctx.lineTo(p.x+5*z,p.y-27*z);ctx.fill()}
+  const animationClock=CatMotion.timeline();
+  let animation=CatMotion.create();
+  function currentClip(now){
+    return CatMotion.state(state.cat,catVisitorReaction,now,moveCat.sniffUntil);
+  }
+  function simulateCompanion(){
+    const c=state.cat,{x,y}=c;
+    moveCat();
+    const dx=c.x-x,dy=c.y-y,now=Date.now();
+    let look;
+    if(catVisitorReaction?.until>now){
+      const u=catVisitorReaction.x-c.x,v=catVisitorReaction.y-c.y;
+      look=Math.atan2((u+v)*TILE_H,(u-v)*TILE_W);
+    }
+    CatMotion.advance(animation,(dx-dy)*TILE_W/2,(dx+dy)*TILE_H/2,currentClip(now),.033,look);
+  }
   function drawProceduralCat(){
     const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom,now=Date.now();
-    const look=catVisitorReaction&&catVisitorReaction.until>now?Math.sign(catVisitorReaction.x-c.x):0;
+    const pose=reducedMotion?CatMotion.still(currentClip(now)):animation;
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);
-    GardenRender.companion(ctx,c,moveCat.facing,moveCat.stride||0,reducedMotion,look,now);
+    GardenRender.companion(ctx,c,pose,reducedMotion,now);
     ctx.restore();
   }
   function cat(){drawProceduralCat()}
@@ -441,14 +457,14 @@
       for(let i=0;i<2;i++){
         const t=motionAt/1200+i*2,flap=Math.sin(t*7)*3;
         ctx.save();ctx.translate(Math.sin(t)*15,-15+i*8+Math.cos(t)*3);
-        ctx.scale(Math.cos(t)<0?-1:1,1);
+        ctx.scale(Math.cos(t)<0?-1:1,1);ctx.rotate(Math.atan2(-Math.sin(t)*.3,Math.abs(Math.cos(t))+.3));
         ellipse(0,0,5,2.6,"#506354");ellipse(4,-2,2.5,2.5,"#506354");
         ellipse(6,-2,1.5,.7,"#f1d396");ellipse(-1,flap,3.5,2,"#90a59a");ctx.restore();
       }
     }else if(moment==="flower-pollinator"){
       const t=motionAt/830;
       ctx.translate(Math.sin(t)*12,-25+Math.cos(t)*4);
-      ctx.scale(Math.cos(t)<0?-1:1,1);
+      ctx.scale(Math.cos(t)<0?-1:1,1);ctx.rotate(Math.atan2(-Math.sin(t)*.3,Math.abs(Math.cos(t))+.3));
       ellipse(0,0,4,2.7,"#d7a65d");ellipse(3,0,2,2,"#785b37");
       ellipse(-2,-3,3,2+Math.sin(t*16),"#fff8da");
     }else{
@@ -603,7 +619,8 @@
     if(document.hidden)return;
     if(document.body?.inert)return;
     if(reducedMotion){draw();return}
-    gardenLoop=setInterval(()=>{moveCat();draw()},33);
+    animationClock.resume(performance.now());
+    gardenLoop=setInterval(()=>{animationClock.frame(performance.now(),simulateCompanion);draw()},33);
   }
   function setReducedMotion(value,persist=true){
     reducedMotion=!!value;
@@ -1320,6 +1337,7 @@
   }
   function moveCat(){
     const c=state.cat,now=Date.now(),hour=new Date(now).getHours();
+    if(c.moving)moveCat.sniffUntil=0;
     if(!c.moving&&c.mood==="idle"&&c.nextMoodAt>now&&Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
       c.phase+=.008;return;
     }
@@ -1361,6 +1379,7 @@
           return Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-c.x,y-c.y)<.65;
         });
         if(nearbyFlower){
+          moveCat.sniffUntil=now+3500;
           c.moving=false;c.mood="sit";c.moodUntil=now+5000;c.heartUntil=now+1800;c.nextMoodAt=now+6500;c.phase+=.008;recordWorldDiscovery("flower-visit");return;
         }
         if(state.weather==="sunny"&&hour>=8&&hour<18&&Math.hypot(c.x-10.4,c.y-6.7)<.65){
@@ -1397,29 +1416,8 @@
       else{c.targetX=4+Math.random()*9;c.targetY=2+Math.random()*10}
       c.moving=true;if(Math.random()<.18){c.mood="leap";c.moodUntil=now+750}else{c.mood="idle";c.moodUntil=0}
     }const navigation=moveCat.navigation||(moveCat.navigation={route:[],targetX:null,targetY:null});
-    if(navigation.targetX!==c.targetX||navigation.targetY!==c.targetY){navigation.route=[];navigation.targetX=c.targetX;navigation.targetY=c.targetY}
-    if(navigation.route.length&&Math.hypot(navigation.route[0].x-c.x,navigation.route[0].y-c.y)<.12)navigation.route.shift();
-    const waypoint=navigation.route[0]||{x:c.targetX,y:c.targetY};
-    const dx=waypoint.x-c.x,dy=waypoint.y-c.y,dist=Math.hypot(dx,dy);
-    if(dist>.08){
-      const step=Math.min(dist,.018),nx=c.x+dx/dist*step,ny=c.y+dy/dist*step;
-      const remainsInCurrentTile=Math.round(nx)===Math.round(c.x)&&Math.round(ny)===Math.round(c.y);
-      if(isCatWalkableAt(nx,ny,c.targetX,c.targetY)||remainsInCurrentTile){
-        moveCat.facing=Math.round(Math.atan2((dy+dx)/2,dx-dy)/(Math.PI/4));
-        moveCat.stride=((moveCat.stride||0)+step*9)%(2*Math.PI);
-        c.x=nx;c.y=ny;c.moving=true;
-      }
-      else{
-        const route=findCatRoute(c.x,c.y,c.targetX,c.targetY);
-        if(route){
-          c.targetX=route.destination.x;c.targetY=route.destination.y;
-          navigation.targetX=c.targetX;navigation.targetY=c.targetY;
-          navigation.route=route.path;
-          if(!navigation.route.length){c.moving=false;c.nextMoodAt=now+3500}
-          else c.moving=true;
-        }else{c.moving=false;c.targetX=c.x;c.targetY=c.y;navigation.route=[];navigation.targetX=c.targetX;navigation.targetY=c.targetY;c.nextMoodAt=now+3500}
-      }
-    }else{c.moving=false;c.mood="idle";c.nextMoodAt=now+5000+Math.random()*9000}c.phase+=c.moving?.03:.008}
+    CatMotion.travel(c,navigation,isCatWalkableAt,()=>findCatRoute(c.x,c.y,c.targetX,c.targetY),now);
+    c.phase+=c.moving?.03:.008}
   function sanitizeBackupCat(cat){
     const clamp=(value,fallback)=>Number.isFinite(value)?Math.max(0,Math.min(MAP_W-1,value)):fallback;
     const x=clamp(cat.x,7.3),y=clamp(cat.y,7.2);
@@ -1503,6 +1501,7 @@
       updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
       $("meadow-note").textContent="";$("meadow-note").hidden=true;
       $("mailbox-open").textContent="Posta";
+      animation=CatMotion.create();moveCat.sniffUntil=0;
       editor.clear();chooseTool("select");moveCat.navigation=null;catVisitorReaction=null;catVisitorTarget=null;
       notify("Bahçen yedekten geri yüklendi. 🌱");
     }catch(error){notify(error.message||"Yedek dosyası okunamadı.");}
@@ -1663,7 +1662,7 @@
   });
   await load();
   if(saveSnapshot.protected)notify("Kayıt okunamadı veya daha yeni. Eski kopya korunuyor.");
-  beginOnboarding(!state.catName);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)moveCat();draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)moveCat();draw()});
+  beginOnboarding(!state.catName);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()});
   if("serviceWorker"in navigator&&location.protocol!=="file:"){
     let controlled=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange",()=>{

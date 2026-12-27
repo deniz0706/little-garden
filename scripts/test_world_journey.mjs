@@ -27,7 +27,7 @@ await page.route("**/app.js",route=>route.fulfill({contentType:"application/java
     frame:draw,step:moveCat,world:state,
     serialize:saveSnapshot,restore:validateBackup,
     projects:()=>GardenLife.projects(state),
-    face:()=>moveCat.facing
+    face:()=>animation.angle
   };
   await load();`)}));
 try{
