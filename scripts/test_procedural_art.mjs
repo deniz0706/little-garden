@@ -14,5 +14,5 @@ for(const token of ["loadSpriteAssets","asset-manifest.json","drawWorldSprite","
   assert.ok(!app.includes(token),`Oyun çalışırken görsel dosyası yüklenmemeli: ${token}`);
 }
 assert.ok(!sw.includes("asset-manifest.json"),"Service worker kaldırılan sanat manifestini önbelleğe almamalı.");
-assert.ok(sw.includes("cache.addAll(APP_SHELL)"),"Service worker yalnızca PWA uygulama kabuğunu önbelleğe almalı.");
+assert.ok(sw.includes('cache.addAll(APP_SHELL.map(path=>new Request(new URL(path,self.registration.scope),{cache:"reload"})))'),"Service worker yalnızca PWA uygulama kabuğunu önbelleğe almalı.");
 console.log("Prosedürel çizim ve görsel dosyasız oyun testi başarılı.");
