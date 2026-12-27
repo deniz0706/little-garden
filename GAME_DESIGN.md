@@ -166,7 +166,7 @@ Prototype currently includes a free starter pot, a bench, a lantern and stepping
 
 Mailbox sits near the cottage. Tapping it opens a short paper/letter reveal and allows rereading.
 
-Important content rule: the letter is a personal gift message. The actual owner-authored wording is not part of this public specification. A local-only editor stores the message in browser localStorage under a private key; it is deliberately excluded from game saves and JSON backups. The owner enters the final wording on the target device. Do not commit private text to the public repository. The `{kedi}` token is replaced with the chosen cat name.
+The creator supplies two read-only messages in garden-letters.js. The welcome is always available and the meadow message unlocks with all six discoveries. UI gating preserves a surprise. Source and caches expose bundled text. The old drafts are ignored and preserved.
 
 ## 12. Ambient garden life
 
@@ -221,7 +221,7 @@ Little Garden is being made solely as a personal New Year gift for the creator's
 - The intended experience is for its creator and its one intended recipient. Optimize for their personal, intimate, memorable garden, not a market or general audience.
 - Do not plan or build a public launch, public beta, public distribution campaign, marketing, monetization, storefront release, broad user acquisition, audience growth, or public-release readiness.
 - Do not add features solely for marketability, broad-market appeal, analytics/telemetry, account systems, server scale, moderation, or support of a public player base.
-- Do not turn private gift setup, the letter, or personal details into public-facing content. Preserve the existing local-only privacy rules for the letter and personal data.
+- Do not turn private gift setup, the letter, or personal details into public-facing content. Exclude text from backups, logs and fixtures.
 - Phone/tablet compatibility, PWA installation, offline behavior, reliability, accessibility and QA exist to make this private gift work beautifully for its creator and recipient. They are not steps toward a public launch.
 - A public Git repository or a technically installable build does not change the game's private purpose and must never be interpreted as permission or intent to publicly release the game.
 - If any older roadmap item, design proposal, issue, checklist or implementation suggestion implies a public product, treat it as out of scope and subordinate to this rule.

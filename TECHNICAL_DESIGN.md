@@ -1,5 +1,9 @@
 # Little Garden Technical Design
 
+## Maturity branch
+
+The v43 shell loads local scripts in dependency order before app.js. GardenEconomy validates purchases synchronously and calculates income. GardenLetters contains the only message bodies. CatBehavior chooses timed pauses and preferences. CatMotion handles travel and transient pose state. GardenRender draws the procedural rig. GardenAtlas supplies optional frames and GardenFeedback draws up to six short-lived cues. See [animation and atlas contracts](docs/CAT_ANIMATION_SPEC.md). App owns listeners, storage, world rules, render queue and commit boundaries. A failed read transaction after opening IndexedDB inhibits automatic writes until retry or confirmed restore. Version 2 saves and the v1/v2 importer remain in use.
+
 ## Integration changes in PR #208
 
 These branch details supersede earlier baseline descriptions where they differ.
@@ -168,7 +172,7 @@ The current implementation uses a single versioned IndexedDB database and one `s
 
 ## 9. Security and privacy
 
-- No personal letter body in public source control.
+- Bundled messages are source-visible. Keep actual wording out of logs, fixtures and backups.
 - No secrets/API keys in frontend code.
 - Do not collect analytics or personal identifiers for current gift scope.
 - Imported JSON is untrusted input: validate types, sizes, IDs and allowed values before writing.
@@ -200,7 +204,7 @@ Manual:
 - Plant, water, close app, wait, reopen, verify growth.
 - Harvest once, reload, verify no duplicate reward.
 - Place/move/remove decoration and reload.
-- Open and reread mailbox; verify letter content source is private/local.
+- Open and reread mailbox; verify bundled source and six-species gate.
 - Export/import backup and verify state.
 - Install PWA, enable airplane mode, relaunch and play.
 - Update from an older cached version without losing progress.
@@ -256,9 +260,9 @@ A green CI run validates only the automated checks it actually runs. It does not
 - Verify phone/tablet viewport changes and supported installed-PWA browser behavior.
 
 ### Privacy and handoff
-- Keep the actual letter body local-only; exclude it from game snapshots, JSON exports, repository files, logs and test fixtures.
+- Read only garden-letters.js. Exclude bodies from snapshots, exports, logs and fixtures.
 - Render owner-entered text as text, never executable HTML.
-- Final handoff verifies clean install, update install, offline cold launch, local letter setup and progress continuity on the target device.
+- Final handoff verifies clean install, update install, offline cold launch, bundled letters and progress continuity on the target device.
 - Do not claim device acceptance from automated browser tests alone.
 
 
