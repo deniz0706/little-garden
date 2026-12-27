@@ -1,5 +1,19 @@
 # Little Garden P0 Acceptance Matrix
 
+## Maturity branch · runtime fb7f7ad
+
+53 active workflow test scripts passed locally plus test_shell and a WebKit repeat of test_world_journey. Reproduce with .github/workflows/validate.yml on localhost port 4173. Older evidence below describes the corresponding historical version only.
+
+| Tracking | Additional evidence in scripts/test_*.mjs |
+|---|---|
+| #210 #152 #4 | renewable simulates three orders, repeat net and resource exhaustion. purchase_rejections proves recovery cannot stack across reload. economy_progression checks the six balances, unlock and JSON transfer. |
+| #156 #5 | mailbox_letter, private_letter, offline_pwa, browser_gameplay and world_journey check placeholders, gate and reread, offline before/after unlock, ignored drafts, blocked storage and export. |
+| #209 #151 #212 | shell enforces the exact atomic request set and reload mode. worker_update simulates a broken release and reconnect. read_abort and save_queue exercise missing/stale mirrors, abort after request success, retry and successful repair. |
+| #174 #187 #211 | cat_motion compares 10/24/30/60/90/120 Hz, angles, clip transitions, rest and preferences. atlas_contract checks paired passes, frame rectangles, anchor transform and failure. pose_preview draws all ten clips. The follow-up pixel test samples 16 headings × 12 stride phases for detached paws (#214). |
+| #154 #155 #157 | feedback verifies distinct commands and static mode. world_journey checks touch and undo effects. pose_preview checks controls at 390×844 and 920×1400 in both orientations. session recorded 5.8 ms p95 synchronous work, 106 listeners and 632 nodes before/after, heap 2.27 to 2.49 MB after GC across 1,200 frames with 63 props and 15 planted beds. |
+
+These are browser probes, not hardware FPS or battery estimates. Keep installed-device and owner rows open. Apply the current [handoff instructions](OWNER_HANDOFF.md) in place of any earlier device-local letter guidance.
+
 ## PR #208 integration evidence
 
 Code revision c9170cd passed [61 workflow steps](https://github.com/deniz0706/little-garden/actions/runs/51953710569). Local coverage comprises 47 active scripts plus the WebKit repeat of the mobile journey. Workflow steps include setup and cleanup. All rows below refer to the branch. For scripts, expand each name to `scripts/test_NAME.mjs`.

@@ -1,3 +1,4 @@
+import {CatMotion,CatBehavior} from "./motion_fixture.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -99,7 +100,7 @@ const moveCat=vm.runInNewContext("("+source.slice(moveStart,moveEnd).trim()+")",
   state,MAP_W:15,MAP_H:15,Math:TestMath,Date:TestDate,DECORATIONS,
   catVisitorReaction:null,catVisitorTarget:null,
   getAmbientMoment:()=>null,getAmbientCatVisitorTarget:()=>null,
-  hasButterflyVisitor:()=>false,butterflyPosition:()=>({x:0,y:0}),isCatWalkableAt,findCatRoute
+  hasButterflyVisitor:()=>false,butterflyPosition:()=>({x:0,y:0}),CatMotion,CatBehavior,isCatWalkableAt,findCatRoute
 });
 for(let frame=0;frame<1800&&Math.hypot(state.cat.targetX-state.cat.x,state.cat.targetY-state.cat.y)>.15;frame++){
   moveCat();
@@ -109,8 +110,9 @@ for(let frame=0;frame<1800&&Math.hypot(state.cat.targetX-state.cat.x,state.cat.t
 assert.equal(state.cat.targetX,11,"Pathfinding must preserve the requested reachable destination.");
 assert.equal(state.cat.targetY,5);
 assert.ok(Math.hypot(state.cat.targetX-state.cat.x,state.cat.targetY-state.cat.y)<.2,"The cat must reach a destination on the far side of the cottage.");
-assert.match(source, /const route=findCatRoute\(c\.x,c\.y,c\.targetX,c\.targetY\)/);
-assert.match(source, /if\(isCatWalkableAt\(nx,ny,c\.targetX,c\.targetY\)\|\|remainsInCurrentTile\)/);
+assert.match(CatMotion.travel.toString(), /const route=reroute\(\)/);
+assert.match(source, /=>findCatRoute\(c\.x,c\.y,c\.targetX,c\.targetY\)/);
+assert.match(CatMotion.travel.toString(), /if\(isCatWalkableAt\(nx,ny,c\.targetX,c\.targetY\)\|\|remainsInCurrentTile\)/);
 console.log("Ortak dünya doluluk, dekorasyon yerleşimi ve kedi hareket testleri başarılı.");
 
 const crossing=findCatRoute(4,9,4,5);

@@ -12,7 +12,7 @@ const context = await browser.newContext({
 });
 const onlinePage = await context.newPage();
 const errors = [];
-const privateLetterText = "Offline private-letter QA fixture. This wording exists only in this browser test.";
+const privateLetterText = crypto.randomUUID();
 onlinePage.on("pageerror", error => errors.push(error.message));
 await onlinePage.addInitScript(({ privateLetterText }) => {
   if (!localStorage.getItem("little-garden-save-v1")) {
@@ -68,7 +68,7 @@ try {
     if (!cacheName) return { cacheName: null, missing: ["versioned cache"] };
     const cache = await caches.open(cacheName);
     const required = [
-      "./", "./index.html", "./styles.css", "./garden-life.js", "./garden-design.js", "./garden-render.js", "./app.js", "./manifest.webmanifest",
+      "./", "./index.html", "./styles.css", "./garden-life.js", "./garden-design.js", "./garden-render.js", "./garden-economy.js", "./garden-letters.js", "./cat-motion.js", "./garden-atlas.js", "./garden-feedback.js", "./cat-behavior.js", "./app.js", "./manifest.webmanifest",
       "./assets/icon.svg", "./assets/icon-maskable.svg",
       "./assets/icon-192.png", "./assets/icon-512.png",
       "./assets/icon-maskable-192.png", "./assets/icon-maskable-512.png"
@@ -92,8 +92,8 @@ try {
   assert.equal(cachedLetterAudit.includes(privateLetterText), false,
     "Custom letter wording must never enter the service-worker app-shell cache.");
   await openMailbox(onlinePage);
-  assert.equal(await onlinePage.locator("#letter-state").textContent(), privateLetterText,
-    "The online mailbox must render the same-device private letter.");
+  assert.ok(await onlinePage.evaluate(()=>document.querySelector("#letter-state").textContent===GardenLetters.welcome &&
+    !document.body.textContent.includes(GardenLetters.meadow)));
   await onlinePage.locator("#letter-close").tap();
 
   await onlinePage.evaluate(async()=>{
@@ -115,8 +115,8 @@ try {
   assert.ok(await offlinePage.locator("#leaf-count").isVisible(), "The game HUD must render offline.");
   assert.ok(await offlinePage.locator("#install-toggle").isVisible(), "The PWA shell must remain interactive offline.");
   await openMailbox(offlinePage);
-  assert.equal(await offlinePage.locator("#letter-state").textContent(), privateLetterText,
-    "The private letter must remain readable during an offline cold launch on the same device.");
+  assert.ok(await offlinePage.evaluate(()=>document.querySelector("#letter-state").textContent===GardenLetters.welcome &&
+    !document.body.textContent.includes(GardenLetters.meadow)));
   await offlinePage.locator("#letter-close").tap();
   assert.equal(await offlinePage.evaluate(async()=>{
     try{return (await fetch("./missing.js")).ok}catch{return false}
@@ -127,10 +127,20 @@ try {
   await offlinePage.waitForSelector("#garden", { timeout: 10000 });
   assert.equal(await offlinePage.evaluate(() => navigator.onLine), false, "Offline reload must remain offline.");
   await openMailbox(offlinePage);
-  assert.equal(await offlinePage.locator("#letter-state").textContent(), privateLetterText,
-    "The same-device private letter must survive an offline reload.");
+  assert.ok(await offlinePage.evaluate(()=>document.querySelector("#letter-state").textContent===GardenLetters.welcome &&
+    !document.body.textContent.includes(GardenLetters.meadow)));
   assert.equal(await offlinePage.evaluate(() => localStorage.getItem("little-garden-private-letter-v1")), privateLetterText,
     "Private letter text must remain in local browser storage, not the app-shell cache.");
+  await offlinePage.evaluate(()=>{
+    const key="little-garden-save-v1", save=JSON.parse(localStorage.getItem(key));
+    save.discoveredFlowers=[0,1,2,3,4,5];
+    save.savedAt=Date.now()+1000;
+    localStorage.setItem(key,JSON.stringify(save));
+  });
+  await offlinePage.reload({waitUntil:"domcontentloaded"});
+  await offlinePage.locator("#mailbox-open").tap();
+  assert.ok(await offlinePage.evaluate(()=>document.querySelector("#meadow-note").textContent===GardenLetters.meadow));
+  assert.equal(await offlinePage.isVisible("#meadow-note"),true);
   assert.deepEqual(errors, [], "Offline cold launch and reload must not produce uncaught page errors.");
 
   console.log("PWA versioned cache, offline cold launch and offline reload passed.");

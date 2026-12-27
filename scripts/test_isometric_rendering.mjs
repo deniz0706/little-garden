@@ -1,3 +1,4 @@
+import {CatMotion} from "./motion_fixture.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
@@ -143,11 +144,11 @@ assert.deepEqual(boundsItem.hitBounds,{x:3,y:7});
 const renderer=vm.runInNewContext(await readFile(new URL("../garden-render.js",import.meta.url),"utf8")+"\nGardenRender");
 const directions=new Set();
 for(let direction=0;direction<8;direction++){
-  const cat={moving:true,mood:"idle",phase:1};
-  const a=renderer.pose(cat,direction,Math.PI/2,false),b=renderer.pose(cat,direction,3*Math.PI/2,false);
+  const cat=CatMotion.still("walk");cat.angle=direction*Math.PI/4;
+  const a=renderer.pose({...cat,phase:Math.PI/2},false),b=renderer.pose({...cat,phase:3*Math.PI/2},false);
   directions.add([a.dx.toFixed(1),a.dy.toFixed(1)].join());
   assert.equal(a.step,-b.step);
-  assert.equal(renderer.pose(cat,direction,Math.PI/2,true).step,0);
+  assert.equal(renderer.pose({...cat,phase:Math.PI/2},true).step,0);
 }
 assert.equal(directions.size,8);
 assert.deepEqual([0,5,11,17,21].map(h=>renderer.light(h)[0]),["night","morning","day","evening","night"]);

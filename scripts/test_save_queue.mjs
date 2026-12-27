@@ -172,6 +172,20 @@ const load = vm.runInNewContext("(" + loadSource + ")", loadHarness);
 await load();
 assert.equal(appliedSnapshot.catName, "local-fallback",
   "An IndexedDB transaction aborted after request success must not be treated as a valid read.");
+assert.equal(syncedSnapshot,null,"Do not replace a potentially newer unread garden.");
+assert.equal(fallbackValue,JSON.stringify(fallbackSnapshot));
+assert.equal(loadHarness.saveSnapshot.protected,true);
+// Reopening with a readable empty DB allows normal mirror repair.
+delete loadHarness.saveSnapshot.protected;
+loadHarness.openSaveDB=async()=>({transaction(){
+  const tx={objectStore:()=>({get:()=>{
+    const req={result:null};
+    queueMicrotask(()=>{req.onsuccess();tx.oncomplete()});
+    return req;
+  }})};
+  return tx;
+}});
+await load();
 assert.equal(syncedSnapshot.catName, "recovered-local",
   "The valid fallback must be synchronized after recovery.");
 

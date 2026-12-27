@@ -1,6 +1,29 @@
 # Little Garden: Personal Gift Roadmap
 
-## Post-#208 review and remaining work (Dec 27, 2026)
+## Gameplay maturity branch · based on c71c975
+
+The following is branch evidence. Merge and deployment remain owner decisions. Earlier review snapshots are preserved below. See [QA](docs/P0_ACCEPTANCE_MATRIX.md), [the animation contract](docs/CAT_ANIMATION_SPEC.md) and [handoff](docs/OWNER_HANDOFF.md).
+
+- [x] #210 #152 — Reproduced the ceiling of 54 (six first harvests × 4, two repeats × 2, milestones 26). After 20 for three seeds, 34 could not pay 47 for all paid decor. Keep starter counts 2/2/1/0/0/0, prices and bonuses. Replace harvest income with the table below. An empty garden below 2 Yaprak can recover one tulip seed. No repeat while a seed or plant exists.
+- [x] #156 — Two read-only bundled placeholders. Only six unique discoveries expose the meadow message. No editor, automatic legacy draft deletion or text in exports.
+- [x] #209 — [61 checks passed on bcb6145](https://github.com/deniz0706/little-garden/actions/runs/52103730027). Included in this branch. The shell test exercises actual reload requests under a subpath. v44 adds all current modules.
+- [x] #151 #212 — Abort after database open preserves the unread record and stale mirror. Retry after reopening or explicitly restore a backup.
+- [x] #211 — Pricing, purchasing, letters, timed behavior, travel, blended pose, drawing, effects and optional atlas now have independent boundaries. The app still coordinates input, navigation, persistence and world rendering.
+- [x] #154 #174 #187 — Distinct tool, discovery, gate, pet and editing cues with static alternatives. Continuous orientation and distance-driven procedural poses. A matching display pot influences visits and an illuminated seat attracts the cat in the evening. Project recognition stays reversible. Suppress repeat project notices during the session.
+- [~] #4 #5 #155 #157 — Automated evidence recorded. Physical Huawei MatePad 11.5 S and iPhone checks, sustained battery/thermal behavior, real quota and termination, installed updates, final text and handoff remain open. Production art and actual sheet acceptance follow these checks.
+
+| Species | Seed | Harvest | Repeat net | Base hours |
+|---|---:|---:|---:|---:|
+| Lale | 2 | 4 | 2 | 4 |
+| Papatya | 3 | 5 | 2 | 6 |
+| Lavanta | 4 | 6 | 2 | 8 |
+| Gül | 5 | 7 | 2 | 12 |
+| Şakayık | 7 | 10 | 3 | 18 |
+| Ortanca | 8 | 11 | 3 | 24 |
+
+The pot starts in inventory. Bench, lantern, stone, bed, yarn and bowl cost 8/6/3/12/10/8. Harvesting each species once yields 43 + 26 − 20 = 49 before decor. In the three simulations, discovery-first took 6 harvests (72 serial growing hours), and decor-first took 10 or 8 (90 or 82). These are unwatered single-bed totals. Parallel planting and offline growth reduce active waiting. Planting three starter species together funds all remaining species after eight hours, then the last three can grow together in 24 hours.
+
+## Historical post-#208 review and remaining work (Dec 27, 2026)
 
 This is the consolidated Claude + ChatGPT review register. Findings are not completion claims. #207 and #208 are merged; #209 is open, with the latest exact-head validation failing (run 52102051311). The owner observed that normal browsing stayed stale while private browsing loaded the new version. Fix the failed validation before merging #209 and physically verify the installed update without erasing garden progress.
 
@@ -21,7 +44,7 @@ This is the consolidated Claude + ChatGPT review register. Findings are not comp
 
 Strengths to preserve: bed/flower moving and undo, interactive pots/lamps, flower grouping and four garden projects, eight-direction cat gait, cross-pond bridge and time-of-day lighting; redundant enqueueSplitHouse and missing drink state were fixed, with improved offline-update handling. Claude inspected PR/code and relied on reported test results; visual scoring was static, not a device inspection.
 
-### Ordered follow-up backlog
+### Findings before this branch
 
 | Priority | Finding / acceptance gap | Tracking |
 |---|---|---|
@@ -73,7 +96,7 @@ ChatGPT review notes: preserve save reliability and private-gift scope; reconcil
 - **Privacy and gift content (owner decision, Dec 27):** the owner will supply the two canonical letters for bundling in the game, identical on every device. The owner accepts that bundled letter wording is visible in public source; do not commit actual wording until supplied, or any unrelated personal data/secrets. The recipient must not have an editor; meadow unlock is a gameplay surprise, not a secrecy guarantee.
 - **Function first:** do not begin artwork until gameplay, progression, save reliability, cat/world interactions and the personal gift moment are complete.
 
-## 2. Current implementation snapshot (audited Dec 25)
+## 2. Historical implementation snapshot (audited Dec 25)
 
 Implemented in `main`:
 - IndexedDB persistence with legacy localStorage migration, serialized writes, validated JSON export/import and restore sanitization.
@@ -113,9 +136,9 @@ Implementation status uses `[x]` for verified in the current build, `[~]` for pa
 - [x] Show whether watering support has already been applied.
 **Acceptance:** implemented in merged PR #158; issue #146 is closed. Device acceptance remains distinct from automated validation.
 
-### P0-B2: Integrated production and progression economy ([#147](https://github.com/deniz0706/little-garden/issues/147), [#210](https://github.com/deniz0706/little-garden/issues/210)) **Initial progression implemented; sustainable economy open**
-- [ ] Rebalance seed costs, harvest rewards, one-time discovery bonuses and decoration costs into a sustainable economy (#210).
-- [~] Initial six-flower path was verified under #147; prove no soft-lock across purchase orders and old saves under #210.
+### P0-B2: Integrated production and progression economy ([#147](https://github.com/deniz0706/little-garden/issues/147), [#210](https://github.com/deniz0706/little-garden/issues/210)) **Renewable on the maturity branch**
+- [x] Rebalance seed costs, harvest rewards, one-time discovery bonuses and decoration costs into a sustainable economy (#210).
+- [x] Initial six-flower path was verified under #147; prove no soft-lock across purchase orders and old saves under #210.
 - [x] Keep collection and meadow unlock as the long-term progression spine.
 - [x] No bouquet/crafting/flower-selling system is in scope.
 **Acceptance:** all six species, meadow and all decoration types are reachable through relaxed play, with renewable positive net income, no permanent currency soft-lock and no duplicate one-time rewards.
@@ -232,7 +255,7 @@ The mechanics audit is extended with reliability, interaction, privacy and devic
 
 ### P0: Save integrity, private content and regression control
 - [~] **#151 Save integrity:** merged storage hardening and automated failure/recovery coverage are in main; genuine OS process termination, real quota/eviction and installed-device behavior remain unverified.
-- [~] **#156 Personal gift privacy/handoff:** historical local-only editor is in main; canonical read-only bundled letters, spoiler prevention, owner wording and installed-device/offline handoff remain.
+- [~] **#156 Personal gift privacy/handoff:** bundled placeholders and unlock gating tested on branch. Owner wording and installed-device handoff remain.
 - [~] **#157 QA master matrix:** [docs/P0_ACCEPTANCE_MATRIX.md](docs/P0_ACCEPTANCE_MATRIX.md) consolidates current evidence; physical-device rows and owner handoff remain open.
 - [~] **#4/#5 final acceptance:** automated browser checks pass; real phone/tablet gameplay, install/update, offline and backup-transfer acceptance remain.
 
@@ -305,18 +328,18 @@ Track four separate states: **implemented**, **automated-tested**, **manual-test
 
 ### P0-E: Collection, economy and progression
 1. [x] One currency: Yaprak.
-2. [~] First-time flower discoveries and harvests award Yaprak; three collection milestones award one-time Yaprak bonuses of 2/8/16; cat/world rewards remain.
+2. [x] Every harvest pays Yaprak. Milestones pay 2/8/16 once. Cat and world memories stay observational.
 3. [x] Seeds and selected garden decorations, including cat bed, yarn toy and water bowl, are purchasable.
 4. [x] A small meadow corner unlocks through six unique flower discoveries; no pay-to-unlock economy is present.
 5. [x] No daily login streaks, energy timers, paid currency or grind loops.
-6. [~] Flower species discovery is recorded and revisitable; cat/world discoveries and broader progression remain.
+6. [x] Flower discoveries and selected cat/world moments are revisitable.
 **Acceptance:** reward sources and costs are visible, balanced for a short cozy experience and saved atomically with the action that earns/spends them.
 
 ### P0-F: Letter and personal touch
 1. [x] Mailbox near the cottage is the discovery point.
 2. [x] Opening it triggers a letter modal/reveal.
 3. [x] The mailbox presents a personal-style letter, not a memory archive.
-4. [ ] Replace the historical local-only letter editor with canonical owner-authored bundled read-only letters (#156); final wording remains owner-supplied.
+4. [x] Replace the historical local-only letter editor with canonical owner-authored bundled read-only letters (#156); final wording remains owner-supplied.
 5. [x] Allow rereading after first discovery.
 **Acceptance:** letter opens reliably on touch, text is legible, both letters are identical on all devices, meadow note remains hidden until unlocked, and modal can be closed accessibly.
 
@@ -521,7 +544,7 @@ Related proposals: Ö10 and Ö35, with updated owner-directed content constraint
 
 - [x] Consider a one-time, restrained meadow-opening moment (Ö10). Its visual leaf/sprite treatment stays in the final art phase.
 - [ ] Consider a short envelope-opening transition only if it does not delay or obscure reading the letter (Ö35).
-- [ ] Owner-authored welcome and meadow letters are bundled in a dedicated content module, read-only and consistent across devices. The meadow note is inaccessible through gameplay UI before six unique discoveries. Do not add real content until the owner provides it; preserve old saves and local drafts without letting them override canonical content (#156).
+- [~] Owner-authored welcome and meadow letters are bundled in a dedicated content module, read-only and consistent across devices. The meadow note is inaccessible through gameplay UI before six unique discoveries. Do not add real content until the owner provides it; preserve old saves and local drafts without letting them override canonical content (#156).
 - [x] Empty optional personal content remains invisible; no placeholder that implies the recipient is missing a task.
 **Exit:** personal moments feel intentional, letters are read-only and identical on fresh/offline devices; the meadow surprise is preserved. Public source visibility of owner-supplied bundled content is accepted by the owner.
 

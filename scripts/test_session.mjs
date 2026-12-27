@@ -29,7 +29,7 @@ await page.route("**/app.js",route=>route.fulfill({contentType:"application/java
       for(let i=0;i<100;i++){
         state.weather=["rainy","cloudy","sunny","foggy"][i%4];
         const t=performance.now();
-        moveCat();draw();
+        simulateCompanion();draw();
         if(i%10===0)validateBackup(saveSnapshot());
         samples.push(performance.now()-t);
       }

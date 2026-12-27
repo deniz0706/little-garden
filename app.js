@@ -26,7 +26,7 @@
   const key=(x,y)=>x+","+y;
   const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
   let canvasPixelRatio=1;
-  let viewSize=null,keyboardCell=null,actionMarker=null,markerTimer;
+  let viewSize=null,keyboardCell=null,lastEdit=null,markerTimer;
   function centerCamera(){
     return cameraForPinch({x:(MAP_W-1)/2,y:(MAP_H-1)/2},{x:canvas.clientWidth/2,y:canvas.clientHeight/2},1);
   }
@@ -99,6 +99,7 @@
     const anchor={x,y};
     return{
       anchor,
+      asset:options.asset,
       visualBounds:options.visualBounds||{left:-72,right:72,top:-125,bottom:45},
       hitBounds:options.hitBounds||null,
       occlusion:options.depthOffset<0?"rear":options.depthOffset>0?"front":"body",
@@ -167,15 +168,15 @@
     ellipse(p.x+11*z,p.y-48*z,13*z,15*z,"#7d9b70");
     ctx.restore();
   }
-  function enqueueSplitProp(enqueue,x,y,order,drawRear,drawFront,depthOffset=0.45){
-    enqueue(x,y,order,()=>drawRear(x,y),{depthOffset:-depthOffset});
-    enqueue(x,y,order+0.01,()=>drawFront(x,y),{depthOffset});
+  function enqueueSplitProp(enqueue,x,y,order,drawRear,drawFront,depthOffset=0.45,asset="prop"){
+    enqueue(x,y,order,()=>drawRear(x,y),{depthOffset:-depthOffset,asset:asset+".rear"});
+    enqueue(x,y,order+0.01,()=>drawFront(x,y),{depthOffset,asset:asset+".front"});
   }
-  function enqueueSplitTree(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralTreeRear,drawProceduralTreeFront)}
-  function enqueueSplitMailbox(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralMailboxRear,drawProceduralMailboxFront)}
-  function enqueueSplitBirdhouse(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralBirdhouseRear,drawProceduralBirdhouseFront)}
-  function enqueueSplitGardenSign(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenSignRear,drawProceduralGardenSignFront)}
-  function enqueueSplitGardenArch(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenArchRear,drawProceduralGardenArchFront)}
+  function enqueueSplitTree(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralTreeRear,drawProceduralTreeFront,.45,"tree")}
+  function enqueueSplitMailbox(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralMailboxRear,drawProceduralMailboxFront,.45,"mailbox")}
+  function enqueueSplitBirdhouse(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralBirdhouseRear,drawProceduralBirdhouseFront,.45,"birdhouse")}
+  function enqueueSplitGardenSign(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenSignRear,drawProceduralGardenSignFront,.45,"gardensign")}
+  function enqueueSplitGardenArch(enqueue,x,y,order){enqueueSplitProp(enqueue,x,y,order,drawProceduralGardenArchRear,drawProceduralGardenArchFront,.45,"gardenarch")}
   function drawProceduralHouseRear(x,y){
     const p=worldToScreen(x,y),z=state.camera.zoom;
     ellipse(p.x+7*z,p.y+8*z,61*z,18*z,"#637c5950");
@@ -195,8 +196,8 @@
     ctx.strokeStyle="#fff8e8";ctx.lineWidth=2*z;ctx.strokeRect(p.x-29*z,p.y-48*z,14*z,16*z);ctx.strokeRect(p.x+17*z,p.y-48*z,14*z,16*z);
   }
   function enqueueSplitHouse(enqueue,x,y,order){
-    enqueue(x,y,order,()=>drawProceduralHouseRear(x,y),{depthOffset:-0.4});
-    enqueue(x,y,order+0.01,()=>drawProceduralHouseFront(x,y),{depthOffset:0.4});
+    enqueue(x,y,order,()=>drawProceduralHouseRear(x,y),{depthOffset:-0.4,asset:"house.rear"});
+    enqueue(x,y,order+0.01,()=>drawProceduralHouseFront(x,y),{depthOffset:0.4,asset:"house.front"});
   }
   // The same projected diamonds define shoreline clipping, bridge and hit tests.
   const RIPPLE_MS=900,RIPPLE_MAX=4;
@@ -291,11 +292,30 @@
   function drawProceduralBirdhouseFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#c58e70";ctx.fillRect(-10,-30,20,17);ctx.fillStyle="#8e6257";ctx.beginPath();ctx.moveTo(-13,-30);ctx.lineTo(0,-42);ctx.lineTo(13,-30);ctx.closePath();ctx.fill();ellipse(0,-23,3,3,"#654f43");ctx.restore()}
   function drawProceduralMailboxRear(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;ellipse(p.x,p.y+4*z,13*z,5*z,"#667c5b55");ctx.fillStyle="#7f6652";ctx.fillRect(p.x-2*z,p.y-18*z,4*z,20*z)}
   function drawProceduralMailboxFront(x,y){const p=worldToScreen(x,y),z=state.camera.zoom;roundRect(p.x-10*z,p.y-30*z,20*z,14*z,3*z,"#b77e6d");ctx.fillStyle="#e7c9a9";ctx.fillRect(p.x-7*z,p.y-25*z,14*z,2*z);ctx.fillStyle="#f0dfc5";ctx.fillRect(p.x+4*z,p.y-34*z,2*z,9*z);ctx.fillStyle="#d8a56e";ctx.beginPath();ctx.moveTo(p.x+5*z,p.y-34*z);ctx.lineTo(p.x+12*z,p.y-30*z);ctx.lineTo(p.x+5*z,p.y-27*z);ctx.fill()}
+  const animationClock=CatMotion.timeline();
+  let animation=CatMotion.create();
+  function currentClip(now){
+    return CatMotion.state(state.cat,catVisitorReaction,now,moveCat.sniffUntil);
+  }
+  function simulateCompanion(){
+    const c=state.cat,{x,y}=c;
+    moveCat();
+    const dx=c.x-x,dy=c.y-y,now=Date.now();
+    let look;
+    if(catVisitorReaction?.until>now){
+      const u=catVisitorReaction.x-c.x,v=catVisitorReaction.y-c.y;
+      look=Math.atan2((u+v)*TILE_H,(u-v)*TILE_W);
+    }
+    CatMotion.advance(animation,(dx-dy)*TILE_W/2,(dx+dy)*TILE_H/2,currentClip(now),.033,look);
+  }
   function drawProceduralCat(){
     const c=state.cat,p=worldToScreen(c.x,c.y),z=state.camera.zoom,now=Date.now();
-    const look=catVisitorReaction&&catVisitorReaction.until>now?Math.sign(catVisitorReaction.x-c.x):0;
+    const pose=reducedMotion?CatMotion.still(currentClip(now)):animation;
+    const clip="cat."+pose.clip+"."+GardenAtlas.direction(pose.angle);
+    const phase=pose.clip==="walk"?pose.phase/(Math.PI*2):null;
+    if(GardenAtlas.paint(ctx,clip,p,z,pose.age*1000,phase))return;
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);
-    GardenRender.companion(ctx,c,moveCat.facing,moveCat.stride||0,reducedMotion,look,now);
+    GardenRender.companion(ctx,c,pose,reducedMotion,now);
     ctx.restore();
   }
   function cat(){drawProceduralCat()}
@@ -324,7 +344,9 @@
     }
   }
   function drawPlotGround(x,y,planted){
-    const p=worldToScreen(x,y);diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,planted?(state.plots[key(x,y)]?.wateredAt?"#795f50":"#a58061"):state.plots[key(x,y)]?"#987d60":"#ceb28b","#9d825e");
+    const p=worldToScreen(x,y),bed=state.plots[key(x,y)];
+    if(GardenAtlas.paint(ctx,"soil."+(bed?.wateredAt?"wet":bed?"prepared":"bare"),p,state.camera.zoom,0))return;
+    diamond(p.x,p.y,TILE_W*.7*state.camera.zoom,TILE_H*.7*state.camera.zoom,planted?(state.plots[key(x,y)]?.wateredAt?"#795f50":"#a58061"):state.plots[key(x,y)]?"#987d60":"#ceb28b","#9d825e");
   }
   function draw(){if(!ctx||!canvas.width)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(canvasPixelRatio,0,0,canvasPixelRatio,0,0);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#dce9d7");bg.addColorStop(1,"#cbdcc3");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
     const center=worldToScreen(7,7),z=state.camera.zoom;
@@ -342,31 +364,30 @@
     const enqueueTree=(x,y,order)=>enqueueSplitTree(enqueue,x,y,order);
     const enqueueHouse=(x,y,order)=>enqueueSplitHouse(enqueue,x,y,order);
     enqueueHouse(9.5,6.5,0);
-    enqueue(6,4,0,()=>gardenGate(6,4));
+    enqueue(6,4,0,()=>gardenGate(6,4),{asset:isMeadowUnlocked()?"gate.open":"gate.closed"});
 
-    if(hasButterflyVisitor()){const butterfly=butterflyPosition();enqueue(butterfly.x,butterfly.y,35,()=>drawButterfly(butterfly.x,butterfly.y))}
+    if(hasButterflyVisitor()){const butterfly=butterflyPosition();enqueue(butterfly.x,butterfly.y,35,()=>drawButterfly(butterfly.x,butterfly.y),{asset:"butterfly"})}
     enqueueSplitGardenSign(enqueue,8,1,1);
     enqueueSplitBirdhouse(enqueue,13.2,4.7,4);
     enqueueSplitMailbox(enqueue,6.1,7.7,1);
-    for(let y=6;y<=8;y++)enqueueSplitProp(enqueue,4,y,2,(_,row)=>bridge(row),(_,row)=>bridge(row,true),.52);
+    for(let y=6;y<=8;y++)enqueueSplitProp(enqueue,4,y,2,(_,row)=>bridge(row),(_,row)=>bridge(row,true),.52,"bridge");
     enqueue(3,9,1,()=>{
       const p=worldToScreen(3,9);
       for(let i=-2;i<=2;i++){ctx.fillStyle="#62815b";ctx.fillRect(p.x+i*4*z,p.y-15*z,2*z,(14+i)*z)}
     });
     enqueueTree(11.5,3.2,3);
-    enqueue(12.4,8.1,4,()=>fern(12.4,8.1));
-    enqueue(2.25,9.2,5,()=>mushroomCluster(2.25,9.2));
+    enqueue(12.4,8.1,4,()=>fern(12.4,8.1),{asset:"fern"});
+    enqueue(2.25,9.2,5,()=>mushroomCluster(2.25,9.2),{asset:"mushrooms"});
     enqueueSplitGardenArch(enqueue,7.2,9.7,6);
     enqueueTree(3.1,11.2,7);
     enqueueTree(9.9,11.5,8);
-    for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;const [x,y]=k.split(",").map(Number);enqueue(x,y,10,()=>{const growth=getGrowth(v);flower(x,y,v.type||0,1.05,growth.stage)})}
+    for(const [k,v] of Object.entries(state.plots)){if(!v.planted)continue;const [x,y]=k.split(",").map(Number);const {stage}=getGrowth(v);enqueue(x,y,10,()=>flower(x,y,v.type||0,1.05,stage),{asset:"flower."+(v.type||0)+"."+stage})}
     enqueue(5.35,8.8,20,()=>flower(5.35,8.8,0,.9));
     enqueue(5.8,6.8,21,()=>flower(5.8,6.8,1,.85));
     enqueue(10.5,8.9,22,()=>flower(10.5,8.9,2,.9));
     for(const item of state.decorations){
-      const p=worldToScreen(item.x,item.y);
-      if(p.x< -35*z||p.y< -26*z||p.x>w+35*z||p.y>h+56*z)continue;
       enqueue(item.x,item.y,item.type===3?0:30,()=>drawDecoration(item),{
+        asset:"decor."+item.type+(item.lit?".lit":Number.isInteger(item.bloom)?".bloom."+item.bloom:""),
         visualBounds:{left:-35,right:35,top:-56,bottom:26},
         hitBounds:{x:item.x,y:item.y}
       });
@@ -374,17 +395,18 @@
     const now=Date.now(),hour=new Date(now).getHours();
     const moment=getAmbientMoment(hour,state.weather,now%1800000,Math.floor(now/1800000));
     if(moment==="fireflies"){
-      for(const [x,y] of fireflySpots)enqueue(x,y,35,()=>drawAmbientMoment(moment,now,x,y));
+      for(const [x,y] of fireflySpots)enqueue(x,y,35,()=>drawAmbientMoment(moment,now,x,y),{asset:moment});
     }else if(moment){
       const [x,y]=moment==="pond-birds"?[3.55,7.05]:GardenLife.pollinator(state.plots);
-      enqueue(x,y,35,()=>drawAmbientMoment(moment,now,x,y));
+      enqueue(x,y,35,()=>drawAmbientMoment(moment,now,x,y),{asset:moment});
     }
     const catAnchor=catGroundDepthAnchor(state.cat);enqueue(catAnchor.x,catAnchor.y,40,cat);
     sortWorldRenderQueue(queue);
     for(const item of queue){
       const p=worldToScreen(item.anchor.x,item.anchor.y),box=item.visualBounds;
-      if(p.x+box.right*z<0||p.y+box.bottom*z<0||p.x+box.left*z>w||p.y+box.top*z>h)continue;
+      if((p.x+box.right*z<0||p.y+box.bottom*z<0||p.x+box.left*z>w||p.y+box.top*z>h)&&!GardenAtlas.has(item.asset))continue;
       if(item.renderShadow)item.renderShadow();
+      if(item.asset&&GardenAtlas.paint(ctx,item.asset,p,z,reducedMotion?0:now))continue;
       item.render();
     }
     if(state.decorationPreview){
@@ -403,16 +425,21 @@
       ctx.lineWidth=2;
       diamond(p.x,p.y,TILE_W*z,TILE_H*z,"#fff9dd55","#253e32");
     }
-    if(actionMarker){
-      const p=worldToScreen(actionMarker.x,actionMarker.y);
-      ctx.strokeStyle=actionMarker.color;ctx.lineWidth=2*z;ctx.beginPath();
-      ctx.ellipse(p.x,p.y,23*z,11*z,0,0,2*Math.PI);ctx.stroke();
+    const at=performance.now();
+    for(const cue of cues){
+      if(at-cue.start>650)continue;
+      const p=worldToScreen(cue.x,cue.y);
+      ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);
+      GardenFeedback.draw(ctx,cue.kind,(at-cue.start)/650,reducedMotion);
+      ctx.restore();
     }
   }
-  function markAction(x,y){
-    actionMarker={x,y,color:state.tool==="water"?"#b9f1ff":"#fff6bb"};
+  const cues=[],seenPlaces=new Set();
+  function markAction(x,y,kind){
+    if(cues.length===6)cues.shift();
+    cues.push({x,y,kind,start:performance.now()});
     clearTimeout(markerTimer);
-    markerTimer=setTimeout(()=>{actionMarker=null;if(!document.hidden)draw()},650);
+    markerTimer=setTimeout(()=>{cues.length=0;if(!document.hidden)draw()},650);
   }
   function getAmbientMoment(hour,weather,phaseMs=0,cycleIndex=1){
     if(!Number.isFinite(hour)||hour<0||hour>=24||!Number.isFinite(phaseMs)||phaseMs<0||phaseMs>=36000||!Number.isInteger(cycleIndex)||cycleIndex%3!==1||weather==="rainy")return null;
@@ -441,14 +468,14 @@
       for(let i=0;i<2;i++){
         const t=motionAt/1200+i*2,flap=Math.sin(t*7)*3;
         ctx.save();ctx.translate(Math.sin(t)*15,-15+i*8+Math.cos(t)*3);
-        ctx.scale(Math.cos(t)<0?-1:1,1);
+        ctx.scale(Math.cos(t)<0?-1:1,1);ctx.rotate(Math.atan2(-Math.sin(t)*.3,Math.abs(Math.cos(t))+.3));
         ellipse(0,0,5,2.6,"#506354");ellipse(4,-2,2.5,2.5,"#506354");
         ellipse(6,-2,1.5,.7,"#f1d396");ellipse(-1,flap,3.5,2,"#90a59a");ctx.restore();
       }
     }else if(moment==="flower-pollinator"){
       const t=motionAt/830;
       ctx.translate(Math.sin(t)*12,-25+Math.cos(t)*4);
-      ctx.scale(Math.cos(t)<0?-1:1,1);
+      ctx.scale(Math.cos(t)<0?-1:1,1);ctx.rotate(Math.atan2(-Math.sin(t)*.3,Math.abs(Math.cos(t))+.3));
       ellipse(0,0,4,2.7,"#d7a65d");ellipse(3,0,2,2,"#785b37");
       ellipse(-2,-3,3,2+Math.sin(t*16),"#fff8da");
     }else{
@@ -603,7 +630,8 @@
     if(document.hidden)return;
     if(document.body?.inert)return;
     if(reducedMotion){draw();return}
-    gardenLoop=setInterval(()=>{moveCat();draw()},33);
+    animationClock.resume(performance.now());
+    gardenLoop=setInterval(()=>{animationClock.frame(performance.now(),simulateCompanion);draw()},33);
   }
   function setReducedMotion(value,persist=true){
     reducedMotion=!!value;
@@ -825,14 +853,15 @@
         const type=plot.type||0,name=FLOWERS[type].name,first=!state.discoveredFlowers.includes(type);
         if(isPlantablePlotTile(x,y))state.plots[k]={planted:false,tilled:true};
         else delete state.plots[k];
-        state.leaves=Math.min(1000000,state.leaves+(first?4:2));
+        const income=GardenEconomy.income(FLOWERS[type]);
+        state.leaves=Math.min(1000000,state.leaves+income);
         if(first)state.discoveredFlowers.push(type);
         const milestoneAwards=first?awardCollectionMilestones():[];
         const bonus=milestoneAwards.reduce((sum,item)=>sum+item.reward,0);
         const reward=bonus?" Koleksiyon ödülü: +"+bonus+" yaprak!":"";
         const meadow=first&&isMeadowUnlocked()?" Çayır kapısı açıldı! Üç yeni ekim alanı seni bekliyor.":"";
         updateCounts();
-        notify(first?name+" keşfedildi! +4 yaprak 🍃"+reward+meadow:name+" toplandı! +2 yaprak 🍃");
+        notify(first?name+" keşfedildi! +"+income+" yaprak 🍃"+reward+meadow:name+" toplandı! +"+income+" yaprak 🍃");
         playSound("harvest");renderCollection();draw();save();return;
       }
       if(plot?.tilled){
@@ -1006,9 +1035,10 @@
     return saveQueue;
   }
   async function load(){
-    let indexedSave=null,fallbackSave=null,rawFallback=null;
+    let indexedSave=null,fallbackSave=null,rawFallback=null,opened=false,readFailed=false;
     try{
       const db=await openSaveDB();
+      opened=!!db;
       if(db)indexedSave=await new Promise((resolve,reject)=>{
         const tx=db.transaction("state","readonly"),request=tx.objectStore("state").get("current");
         let result=null;
@@ -1018,12 +1048,17 @@
         tx.onerror=()=>reject(tx.error||new Error("Kayıt işlemi başarısız"));
         tx.onabort=()=>reject(tx.error||new Error("Kayıt okuma işlemi iptal edildi"));
       });
-    }catch(error){console.warn("IndexedDB okunamadı; yerel yedek deneniyor.",error)}
+    }catch(error){
+      // Opening an unavailable store and failing to read an existing one
+      // require different recovery paths. Never promote a stale mirror.
+      readFailed=opened||error?.name==="VersionError";
+      console.warn("IndexedDB okunamadı; yerel yedek deneniyor.",error?.name);
+    }
     try{rawFallback=localStorage.getItem(SAVE_KEY);fallbackSave=JSON.parse(rawFallback||"null")}
     catch{console.warn("Yerel yedek okunamadı.")}
     const selectedSave=chooseNewestSave(indexedSave,fallbackSave);
     const future=[indexedSave,fallbackSave].some(value=>value?.schemaVersion>2);
-    if(future||(!selectedSave&&(indexedSave||rawFallback))){
+    if(readFailed||future||(!selectedSave&&(indexedSave||rawFallback))){
       saveSnapshot.protected=true;
       if(selectedSave)applySave(selectedSave);
       return;
@@ -1074,7 +1109,7 @@
     $("use-object").setAttribute("aria-pressed",String(tool==="use"));
     renderOnboardingHint();draw();
   }
-  $("undo").addEventListener("click",()=>{editor.revert();selectedPlotTile=null;$("plot-status").hidden=true});
+  $("undo").addEventListener("click",()=>{if(editor.revert()&&lastEdit){markAction(lastEdit.x,lastEdit.y,"undo");draw()}selectedPlotTile=null;$("plot-status").hidden=true});
   $("cancel-edit").addEventListener("click",()=>chooseTool("select"));
   $("use-object").addEventListener("click",()=>{
     chooseTool(state.tool==="use"?"select":"use");
@@ -1097,12 +1132,13 @@
           }else{
             item.lit=!item.lit;notify(item.lit?"Fener yandı.":"Fener söndü.");
           }
-          playSound("place");save();draw();
+          lastEdit={x,y};markAction(x,y,"place");playSound("place");save();draw();
         });
       }else if(item.type===3)notify("Basamak taşı · Kedin bu yoldan geçebilir.");
       else inviteCat(x,y);
       return;
     }
+    const discoveryCount=state.discoveredFlowers.length;
     const previousPlot=plot,wateredAt=plot?.wateredAt,previousCount=state.decorations.length;
     const beforeProjects=GardenLife.projects(state);
     const unlocked=isMeadowUnlocked();
@@ -1114,12 +1150,19 @@
       });
     }else{interact(x,y);editor.sync()}
     if(previousPlot!==state.plots[key(x,y)]||wateredAt!==plot?.wateredAt||
-       previousCount!==state.decorations.length||(!item&&state.decorations.some(d=>d.x===x&&d.y===y)))markAction(x,y);
+       previousCount!==state.decorations.length||(!item&&state.decorations.some(d=>d.x===x&&d.y===y))){
+      const kind=state.tool==="select"?(previousPlot?.planted?"harvest":"remove"):
+        state.tool==="decor"?"place":state.tool;
+      markAction(x,y,kind);
+      lastEdit={x,y};
+      if(state.discoveredFlowers.length>discoveryCount)markAction(x,y,"discover");
+    }
     const project=GardenLife.projects(state).find(note=>!beforeProjects.includes(note));
-    if(project)showMoment(project);
+    if(project&&!seenPlaces.has(project)){seenPlaces.add(project);showMoment(project)}
     if(!unlocked&&isMeadowUnlocked()){
+      markAction(6,4,"gate");
       showMoment("Çayır kapısı açıldı · Köprüyü geçip üç yeni yatağa ulaşabilirsin.");
-      if(readMeadowNote())$("mailbox-open").textContent="Posta ♡";
+      if(GardenLetters.meadow)$("mailbox-open").textContent="Posta ♡";
     }
   }
   function showMoment(text){
@@ -1155,8 +1198,8 @@
     const mp=worldToScreen(6.1,7.7),cp=worldToScreen(state.cat.x,state.cat.y);
     const cell=nearestTile(px,py),z=state.camera.zoom;
     const occupied=cell&&(state.plots[key(cell.x,cell.y)]||state.decorations.some(d=>d.x===cell.x&&d.y===cell.y));
-    if(state.tool==="select"&&(!occupied||Math.abs(py-mp.y+22*z)<8*z)&&Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter();refreshNote()}
-    else if((state.tool==="cat"||state.tool==="select"&&!occupied)&&Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){petCat()}
+    if(state.tool==="select"&&(!occupied||Math.abs(py-mp.y+22*z)<8*z)&&Math.abs(px-mp.x)<24*state.camera.zoom&&Math.abs(py-(mp.y-22*state.camera.zoom))<27*state.camera.zoom){openLetter()}
+    else if((state.tool==="cat"||state.tool==="select"&&!occupied)&&Math.hypot(px-cp.x,(py-(cp.y-9*state.camera.zoom))*1.15)<29*state.camera.zoom){markAction(state.cat.x,state.cat.y,"pet");petCat()}
     else if(state.tool==="select"&&!occupied&&tapPond(px,py)){
       selectedPlotTile=null;$("plot-status").hidden=false;
       $("plot-status").textContent="Gölet · Kedi aracıyla kıyıya çağırabilirsin.";
@@ -1319,17 +1362,20 @@
   }
   function moveCat(){
     const c=state.cat,now=Date.now(),hour=new Date(now).getHours();
+    if(c.moving)moveCat.sniffUntil=0;
     if(!c.moving&&c.mood==="idle"&&c.nextMoodAt>now&&Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
-      c.phase+=.008;return;
+      return;
     }
-    if(catVisitorReaction&&now>=catVisitorReaction.until)catVisitorReaction=null;if(!c.nextMoodAt)c.nextMoodAt=now+18000+Math.random()*22000;if(c.mood==="sleep"&&c.moodUntil&&now>=c.moodUntil){c.mood="stretch";c.moodUntil=now+1600;c.moving=false;return}if(c.moodUntil&&now>=c.moodUntil){c.mood="idle";c.moodUntil=0}if(c.mood==="sit"||c.mood==="sleep"||c.mood==="drink"||c.mood==="stretch"||c.mood==="meow"){c.moving=false;c.phase+=.008;if(now>=c.nextMoodAt){c.mood="idle";c.nextMoodAt=now+16000+Math.random()*26000}return}if(c.mood==="leap"&&c.heartUntil>now){c.moving=false;c.phase+=.03;return}if(!c.moving&&now>=c.nextMoodAt){const sleepy=hour>=21||hour<6;c.mood=Math.random()<(sleepy?.68:.28)?"sleep":"sit";c.moodUntil=now+(c.mood==="sleep"?14000+Math.random()*16000:6500+Math.random()*9000);c.nextMoodAt=now+26000+Math.random()*30000;c.moving=false;return}if(!Number.isFinite(c.targetX)||!Number.isFinite(c.targetY)||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
+    if(catVisitorReaction&&now>=catVisitorReaction.until)catVisitorReaction=null;
+    if(CatBehavior.resting(c,now,hour,Math.random))return;
+    if(!Number.isFinite(c.targetX)||!Number.isFinite(c.targetY)||Math.hypot(c.targetX-c.x,c.targetY-c.y)<.12){
       if(c.moving){
         if(catVisitorTarget&&Math.hypot(c.x-catVisitorTarget.x,c.y-catVisitorTarget.y)<.2){
           catVisitorReaction={x:catVisitorTarget.visitorX,y:catVisitorTarget.visitorY,until:now+2800};catVisitorTarget=null;
-          c.moving=false;c.mood="sit";c.moodUntil=now+2600;c.nextMoodAt=now+3200;c.phase+=.008;return;
+          c.moving=false;c.mood="sit";c.moodUntil=now+2600;c.nextMoodAt=now+3200;return;
         }
         if(Math.hypot(c.x-8.1,c.y-6.25)<.65){
-          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;if(state.weather==="rainy")recordWorldDiscovery("rain-shelter");return;
+          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;if(state.weather==="rainy")recordWorldDiscovery("rain-shelter");return;
         }
         const nearbyCatItem=(state.decorations||[]).find(item=>DECORATIONS[item.type]?.catAction&&Math.hypot(c.x-item.x,c.y-item.y)<.65);
         if(nearbyCatItem){
@@ -1345,14 +1391,14 @@
           }else{
             c.mood="leap";c.moodUntil=now+1100;c.heartUntil=now+1700;c.nextMoodAt=now+1800;recordWorldDiscovery("yarn-play");
           }
-          c.phase+=.008;return;
+          return;
         }
         if(Math.hypot(c.x-4,c.y-9)<.3){
           c.moving=false;c.mood="sit";c.moodUntil=now+6500;c.nextMoodAt=now+8500;return;
         }
         const butterfly=hasButterflyVisitor()?butterflyPosition(now):null;
         if(butterfly&&Math.hypot(c.x-butterfly.x,c.y-butterfly.y)<.75){
-          c.moving=false;c.mood="leap";c.moodUntil=now+1100;c.heartUntil=now+1700;c.nextMoodAt=now+1800;c.phase+=.008;recordWorldDiscovery("butterfly-play");return;
+          c.moving=false;c.mood="leap";c.moodUntil=now+1100;c.heartUntil=now+1700;c.nextMoodAt=now+1800;recordWorldDiscovery("butterfly-play");return;
         }
         const nearbyFlower=Object.entries(state.plots).find(([plotKey,plot])=>{
           if(!plot?.planted)return false;
@@ -1360,10 +1406,11 @@
           return Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-c.x,y-c.y)<.65;
         });
         if(nearbyFlower){
-          c.moving=false;c.mood="sit";c.moodUntil=now+5000;c.heartUntil=now+1800;c.nextMoodAt=now+6500;c.phase+=.008;recordWorldDiscovery("flower-visit");return;
+          moveCat.sniffUntil=now+3500;
+          c.moving=false;c.mood="sit";c.moodUntil=now+5000;c.heartUntil=now+1800;c.nextMoodAt=now+6500;recordWorldDiscovery("flower-visit");return;
         }
         if(state.weather==="sunny"&&hour>=8&&hour<18&&Math.hypot(c.x-10.4,c.y-6.7)<.65){
-          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;c.phase+=.008;return;
+          c.moving=false;c.mood="sit";c.moodUntil=now+9000;c.nextMoodAt=now+11000;return;
         }
       }
       const planted=Object.entries(state.plots).filter(([,plot])=>plot?.planted);
@@ -1371,7 +1418,7 @@
       const butterfly=hasButterflyVisitor()?butterflyPosition(now):null;
       catVisitorTarget=null;
       const moment=getAmbientMoment(hour,state.weather,now%1800000,Math.floor(now/1800000));
-      const seat=state.decorations?.some(d=>d.type===1)?GardenLife.cozySeat(state.decorations):null;
+      const seat=state.decorations?.some(d=>d.type===1)?CatBehavior.chooseSeat(state.decorations,hour,GardenLife.cozySeat(state.decorations)):null;
       const visitorTarget=moment&&Math.random()<.18?getAmbientCatVisitorTarget(moment,state.plots,c.x,c.y):null;
       if(visitorTarget){catVisitorTarget=visitorTarget;c.targetX=visitorTarget.x;c.targetY=visitorTarget.y;
       }else if(state.weather==="rainy"){
@@ -1388,37 +1435,17 @@
         // Approach the butterfly from the open ground beside the reserved tree cell.
         c.targetX=butterfly.x+.45;c.targetY=butterfly.y+.35;
       }else if(planted.length&&Math.random()<.35){
-        const [plotKey]=planted[Math.floor(Math.random()*planted.length)];
+        const plotKey=CatBehavior.favoriteBed(planted,state.decorations||[],Math.random);
         const [x,y]=plotKey.split(",").map(Number);
         c.targetX=Math.max(0,Math.min(MAP_W-1,x+.45));
         c.targetY=Math.max(0,Math.min(MAP_H-1,y+.25));
       }else if(Math.random()<.12){c.targetX=4;c.targetY=9}
       else{c.targetX=4+Math.random()*9;c.targetY=2+Math.random()*10}
       c.moving=true;if(Math.random()<.18){c.mood="leap";c.moodUntil=now+750}else{c.mood="idle";c.moodUntil=0}
-    }const navigation=moveCat.navigation||(moveCat.navigation={route:[],targetX:null,targetY:null});
-    if(navigation.targetX!==c.targetX||navigation.targetY!==c.targetY){navigation.route=[];navigation.targetX=c.targetX;navigation.targetY=c.targetY}
-    if(navigation.route.length&&Math.hypot(navigation.route[0].x-c.x,navigation.route[0].y-c.y)<.12)navigation.route.shift();
-    const waypoint=navigation.route[0]||{x:c.targetX,y:c.targetY};
-    const dx=waypoint.x-c.x,dy=waypoint.y-c.y,dist=Math.hypot(dx,dy);
-    if(dist>.08){
-      const step=Math.min(dist,.018),nx=c.x+dx/dist*step,ny=c.y+dy/dist*step;
-      const remainsInCurrentTile=Math.round(nx)===Math.round(c.x)&&Math.round(ny)===Math.round(c.y);
-      if(isCatWalkableAt(nx,ny,c.targetX,c.targetY)||remainsInCurrentTile){
-        moveCat.facing=Math.round(Math.atan2((dy+dx)/2,dx-dy)/(Math.PI/4));
-        moveCat.stride=((moveCat.stride||0)+step*9)%(2*Math.PI);
-        c.x=nx;c.y=ny;c.moving=true;
-      }
-      else{
-        const route=findCatRoute(c.x,c.y,c.targetX,c.targetY);
-        if(route){
-          c.targetX=route.destination.x;c.targetY=route.destination.y;
-          navigation.targetX=c.targetX;navigation.targetY=c.targetY;
-          navigation.route=route.path;
-          if(!navigation.route.length){c.moving=false;c.nextMoodAt=now+3500}
-          else c.moving=true;
-        }else{c.moving=false;c.targetX=c.x;c.targetY=c.y;navigation.route=[];navigation.targetX=c.targetX;navigation.targetY=c.targetY;c.nextMoodAt=now+3500}
-      }
-    }else{c.moving=false;c.mood="idle";c.nextMoodAt=now+5000+Math.random()*9000}c.phase+=c.moving?.03:.008}
+    }
+    const navigation=moveCat.navigation||(moveCat.navigation={route:[],targetX:null,targetY:null});
+    CatMotion.travel(c,navigation,isCatWalkableAt,()=>findCatRoute(c.x,c.y,c.targetX,c.targetY),now);
+  }
   function sanitizeBackupCat(cat){
     const clamp=(value,fallback)=>Number.isFinite(value)?Math.max(0,Math.min(MAP_W-1,value)):fallback;
     const x=clamp(cat.x,7.3),y=clamp(cat.y,7.2);
@@ -1500,6 +1527,11 @@
         throw new Error("Yedek kaydedilemedi; mevcut bahçe bu oturum için geri yüklendi.");
       }
       updateCounts();renderSeedShop();renderDecorShop();renderCollection();draw();
+      $("meadow-note").textContent="";$("meadow-note").hidden=true;
+      $("mailbox-open").textContent="Posta";
+      $("retry-read").hidden=true;
+      cues.length=0;seenPlaces.clear();lastEdit=null;
+      animation=CatMotion.create();moveCat.sniffUntil=0;
       editor.clear();chooseTool("select");moveCat.navigation=null;catVisitorReaction=null;catVisitorTarget=null;
       notify("Bahçen yedekten geri yüklendi. 🌱");
     }catch(error){notify(error.message||"Yedek dosyası okunamadı.");}
@@ -1510,12 +1542,7 @@
   });
   function openDecorShop(){renderDecorShop();$("decor-modal").classList.remove("hidden")}
   function canBuyDecoration(cost){
-    if(!Number.isInteger(cost)||cost<=0||state.leaves<cost)return false;
-    const hasSeeds=state.seedInventory.some(count=>count>0);
-    const hasGrowingFlower=Object.values(state.plots).some(plot=>plot?.planted);
-    const cheapestSeed=Math.min(...FLOWERS.map(flower=>flower.cost));
-    // When the player has no seed or growing flower, preserve enough Yaprak to restart the garden.
-    return hasSeeds||hasGrowingFlower||state.leaves-cost>=cheapestSeed;
+    return GardenEconomy.affordable(state,cost,FLOWERS[0].cost);
   }
   function renderDecorShop(){
     const list=$("decor-list");if(!list)return;list.replaceChildren();
@@ -1544,7 +1571,7 @@
         if(!canBuyDecoration(item.cost)){
           notify("Bahçeyi büyütmeye devam edebilmek için en az bir tohum alabilecek kadar yaprak bırak. 🌱");return;
         }
-        state.leaves-=item.cost;state.decorInventory[i]=(state.decorInventory[i]||0)+1;
+        if(!GardenEconomy.buy(state,state.decorInventory,i,item.cost,FLOWERS[0].cost))return;
         editor.sync();updateCounts();renderDecorShop();save();notify(item.name+" satın alındı.");
       });
       actions.append(place,buy);row.append(info,actions);list.append(row);
@@ -1581,7 +1608,7 @@
       const info=document.createElement("div");info.className="collection-info";
       const name=document.createElement("strong");name.textContent=found?flower.name:"Henüz keşfedilmedi";
       const detail=document.createElement("small");const profile=GardenLife.profiles[i];
-      detail.textContent=found?profile.shape+" · "+flower.hours+" saat · "+GardenLife.habitats[profile.habitat]+" · "+FLOWERS[profile.partner].name+" ile uyumlu":"İlk hasadını bekliyor";
+      detail.textContent=found?profile.shape+" · "+flower.hours+" saat · Hasat "+GardenEconomy.income(flower)+" 🍃 · "+GardenLife.habitats[profile.habitat]+" · "+FLOWERS[profile.partner].name+" ile uyumlu":"İlk hasadını bekliyor";
       info.append(name,detail);row.append(swatch,info);list.append(row);
     });
     $("projects").replaceChildren(...GardenLife.projects(state).map(note=>{
@@ -1617,13 +1644,20 @@
   $("collection-close").addEventListener("click",()=>$("collection-modal").classList.add("hidden"));
   $("collection-modal").addEventListener("click",e=>{if(e.target.id==="collection-modal")$("collection-modal").classList.add("hidden")});
   function openSeedShop(){renderSeedShop();$("seed-modal").classList.remove("hidden")}
+  $("recover-seed").addEventListener("click",()=>{
+    if(!GardenEconomy.recover(state,FLOWERS[0].cost))return;
+    updateCounts();renderSeedShop();save();
+    notify("Kesenin dibinde bir lale tohumu buldun.");
+    $("seed-list").querySelector("button").focus();
+  });
   function renderSeedShop(){
+    $("recover-seed").hidden=!GardenEconomy.stranded(state,FLOWERS[0].cost);
     const list=$("seed-list");if(!list)return;list.replaceChildren();
     FLOWERS.forEach((flower,i)=>{
       const row=document.createElement("div");row.className="seed-row";
       const info=document.createElement("div");info.className="seed-info";
       const name=document.createElement("strong");name.textContent=flower.name;
-      const meta=document.createElement("small");meta.textContent=(state.seedInventory[i]||0)+" tohum · "+flower.hours+" saat · "+GardenLife.habitats[GardenLife.profiles[i].habitat];
+      const meta=document.createElement("small");meta.textContent=(state.seedInventory[i]||0)+" tohum · "+flower.hours+" saat · Hasat "+GardenEconomy.income(flower)+" 🍃 · "+GardenLife.habitats[GardenLife.profiles[i].habitat];
       info.append(name,meta);
       const actions=document.createElement("div");actions.className="seed-actions";
       const choose=document.createElement("button");choose.type="button";choose.textContent=state.selectedSeed===i?"Seçili":"Seç";choose.className=state.selectedSeed===i?"seed-selected":"";
@@ -1631,7 +1665,7 @@
       const buy=document.createElement("button");buy.type="button";buy.textContent=flower.cost+" 🍃";
       buy.setAttribute("aria-label",flower.name+" tohumu al · "+flower.cost+" yaprak");
       choose.setAttribute("aria-label",flower.name+" seç");buy.disabled=state.seedInventory[i]>=9999||state.leaves<flower.cost;
-      buy.addEventListener("click",()=>{if(state.seedInventory[i]>=9999||state.leaves<flower.cost)return;state.leaves-=flower.cost;state.seedInventory[i]=(state.seedInventory[i]||0)+1;updateCounts();renderSeedShop();save();notify(flower.name+" tohumu alındı. 🌱")});
+      buy.addEventListener("click",()=>{if(!GardenEconomy.buy(state,state.seedInventory,i,flower.cost))return;updateCounts();renderSeedShop();save();notify(flower.name+" tohumu alındı. 🌱")});
       actions.append(choose,buy);row.append(info,actions);list.append(row);
     });
     $("shop-balance").textContent=state.leaves+" yaprak";
@@ -1639,65 +1673,16 @@
   $("shop-open").addEventListener("click",openSeedShop);
   $("seed-close").addEventListener("click",()=>$("seed-modal").classList.add("hidden"));
   $("seed-modal").addEventListener("click",e=>{if(e.target.id==="seed-modal")$("seed-modal").classList.add("hidden")});
-  // No garden snapshot, file backup, debug output or URL receives either text.
-  const NOTE_KEY="little-garden-private-meadow-note-v1";
-  function readMeadowNote(){return safeStorageGet(NOTE_KEY)||""}
-  function refreshNote(){
+  $("mailbox-open").addEventListener("click",openLetter);
+  function openLetter(){
+    $("letter-state").textContent=GardenLetters.welcome;
     const note=$("meadow-note");
-    note.textContent=isMeadowUnlocked()?readMeadowNote():"";
+    note.textContent=isMeadowUnlocked()?GardenLetters.meadow:"";
     note.hidden=!note.textContent;
     $("mailbox-open").textContent="Posta";
+    $("letter-modal").classList.remove("hidden");
+    if(!state.letterOpened){state.letterOpened=true;save()}
   }
-  $("note-save").addEventListener("click",()=>{
-    const value=$("note-editor").value.trim();
-    try{
-      if(value)localStorage.setItem(NOTE_KEY,value);
-      else localStorage.removeItem(NOTE_KEY);
-      refreshNote();notify(value?"Çayır notu bu cihazda kaydedildi.":"Çayır notu silindi.");
-    }catch{notify("Çayır notu kaydedilemedi.")}
-  });
-  $("mailbox-open").addEventListener("click",()=>{openLetter();refreshNote()});
-  const PRIVATE_LETTER_KEY="little-garden-private-letter-v1";
-  const DEFAULT_LETTER_TEXT=`Sevgili bahçıvan,
-
-Bu küçük bahçeyi güzelleştiren şey yalnızca çiçekler değil. Her gün ayırdığın küçücük zaman, toprağa verdiğin emek ve yanında dolaşan {kedi} da burayı özel kılıyor.
-
-Yeni yılın; huzur, güzel sürprizler ve filizlenen umutlarla dolsun. Ne zaman yorulursan bu bahçeye uğra. Burada acele etmek zorunda değilsin.
-
-Sevgiyle,
-Little Garden ♡`;
-  function readPrivateLetter(){try{return localStorage.getItem(PRIVATE_LETTER_KEY)}catch{return null}}
-  function getLetterText(){
-    const custom=readPrivateLetter(),template=typeof custom==="string"&&custom.trim()?custom:DEFAULT_LETTER_TEXT;
-    return template.replaceAll("{kedi}",state.catName||"minik dostun");
-  }
-  function savePrivateLetter(text){
-    const value=String(text??"").trim();
-    if(value.length<20)throw new Error("Mektup en az 20 karakter olmalı.");
-    if(value.length>1800)throw new Error("Mektup 1800 karakteri aşamaz.");
-    if(value===DEFAULT_LETTER_TEXT)localStorage.removeItem(PRIVATE_LETTER_KEY);
-    else localStorage.setItem(PRIVATE_LETTER_KEY,value);
-    return getLetterText();
-  }
-  function openLetterEditor(){
-    $("letter-editor-modal").dataset.returnFocusId="letter-edit";dialogReturnFocus.set($("letter-editor-modal"),$("letter-edit"));$("letter-editor-text").value=readPrivateLetter()||DEFAULT_LETTER_TEXT;
-    $("letter-editor-modal").classList.remove("hidden");
-    $("letter-editor-text").focus();
-  }
-  $("letter-edit").addEventListener("click",()=>{
-    $("note-editor").value=readMeadowNote();
-    openLetterEditor();
-  });
-  $("letter-editor-cancel").addEventListener("click",()=>$("letter-editor-modal").classList.add("hidden"));
-  $("letter-editor-modal").addEventListener("click",e=>{if(e.target.id==="letter-editor-modal")$("letter-editor-modal").classList.add("hidden")});
-  $("letter-editor-save").addEventListener("click",()=>{
-    try{$("letter-state").textContent=savePrivateLetter($("letter-editor-text").value);$("letter-editor-modal").classList.add("hidden");notify("Mektup bu cihazda kaydedildi. ♡")}
-    catch(error){notify(error.message||"Mektup kaydedilemedi.")}
-  });
-  $("letter-editor-reset").addEventListener("click",()=>{
-    try{localStorage.removeItem(PRIVATE_LETTER_KEY);$("letter-editor-text").value=DEFAULT_LETTER_TEXT;$("letter-state").textContent=getLetterText();notify("Varsayılan mektup geri yüklendi.")}catch(error){notify("Tarayıcı mektup ayarını değiştirmeye izin vermedi.")}
-  });
-  function openLetter(){const modal=$("letter-modal");modal.classList.remove("hidden");$("letter-state").textContent=getLetterText();state.letterOpened=true;save()}
   $("letter-close").addEventListener("click",()=>$("letter-modal").classList.add("hidden"));$("letter-modal").addEventListener("click",e=>{if(e.target.id==="letter-modal")$("letter-modal").classList.add("hidden")});
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden){
@@ -1706,8 +1691,9 @@ Little Garden ♡`;
     }
   });
   await load();
-  if(saveSnapshot.protected)notify("Kayıt okunamadı veya daha yeni. Eski kopya korunuyor.");
-  beginOnboarding(!state.catName);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)moveCat();draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)moveCat();draw()});
+  $("retry-read").hidden=!saveSnapshot.protected;
+  $("retry-read").addEventListener("click",()=>{if(!restoring)location.reload()});
+  beginOnboarding(!state.catName&&!saveSnapshot.protected);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName&&!saveSnapshot.protected){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()});
   if("serviceWorker"in navigator&&location.protocol!=="file:"){
     let controlled=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange",()=>{

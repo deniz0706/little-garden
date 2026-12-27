@@ -1,3 +1,4 @@
+import {CatMotion,CatBehavior} from "./motion_fixture.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -60,7 +61,7 @@ function createCat(itemType, weather = "cloudy", discoveries = [], itemX = 9, it
   );
   const moveCat = vm.runInNewContext(
     "(" + source.slice(moveStart, moveEnd).trim() + ")",
-    { state, DECORATIONS, catVisitorReaction: null, catVisitorTarget: null, getAmbientMoment: () => null, getAmbientCatVisitorTarget: () => null, recordWorldDiscovery: (id) => { if (state.worldDiscoveries.includes(id)) return false; state.worldDiscoveries.push(id); return true; }, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor: catHasButterflyVisitor, butterflyPosition: catButterflyPosition, isCatWalkableAt:()=>true }
+    { state, DECORATIONS, catVisitorReaction: null, catVisitorTarget: null, getAmbientMoment: () => null, getAmbientCatVisitorTarget: () => null, recordWorldDiscovery: (id) => { if (state.worldDiscoveries.includes(id)) return false; state.worldDiscoveries.push(id); return true; }, MAP_W: 15, MAP_H: 15, Math: fixedMath, Date: TestDate, hasButterflyVisitor: catHasButterflyVisitor, butterflyPosition: catButterflyPosition, CatMotion,CatBehavior,isCatWalkableAt:()=>true }
   );
   return { state, moveCat };
 }

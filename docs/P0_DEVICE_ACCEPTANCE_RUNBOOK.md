@@ -64,7 +64,7 @@ Use a genuinely fresh browser profile or a second device. Do not erase the exist
 - [ ] Choose Seed before preparing soil. The guide must not skip the soil step.
 - [ ] Prepare a valid bed, select Seed and plant the first seed.
 - [ ] Confirm the completion hint mentions the mailbox without covering the garden or stealing taps.
-- [ ] Open the mailbox and confirm the generic/default letter works.
+- [ ] Open the mailbox and confirm the bundled welcome letter works.
 - [ ] Dismiss the hint, reload, and confirm onboarding does not replay.
 - [ ] Confirm the returning player opens directly into the garden.
 
@@ -91,20 +91,12 @@ Use a second browser profile or a second device as the destination.
 - [ ] Import it into a fresh profile/device and confirm the replacement prompt is understandable.
 - [ ] Compare the following before/after: planted plots and timestamps, Yaprak, seed inventory, discovered flowers, claimed milestones, decorations and their coordinates, cat name and cat state.
 - [ ] Confirm the meadow remains unlocked if all six flower species were discovered.
-- [ ] Confirm the private letter text does **not** transfer through JSON backup. This is expected; it remains local to the source device.
-- [ ] On the destination profile, open the mailbox and confirm the generic/default letter appears until that device is configured locally.
+- [ ] Confirm the private letter text does **not** transfer through JSON backup. This is expected; the package supplies both texts.
+- [ ] On the destination profile, open the mailbox and confirm the bundled welcome letter appears with the meadow letter gated by imported progress.
 
-## E. Private letter handoff
+## E. Gift acceptance
 
-Only the owner performs this step on the intended gift device.
-
-- [ ] Open the local letter editor and enter the final private wording directly on the device.
-- [ ] Save, close, reopen the editor and confirm the wording is still present.
-- [ ] Open the mailbox and confirm the rendered letter is correct.
-- [ ] Close/reopen the app and repeat the mailbox check.
-- [ ] Go offline and confirm the same-device letter remains readable.
-- [ ] Export a game backup and confirm the private wording is not included. Do not send the backup or letter text to anyone.
-- [ ] Do not put the wording into the repository, tests, screenshots, issue comments, logs or this runbook.
+Use [the owner handoff](OWNER_HANDOFF.md). Compare identical builds online and offline, before and after meadow unlock. Verify no editor or early meadow content is accessible. Record only pass/fail.
 
 ## F. Storage interruption and quota observations
 

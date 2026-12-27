@@ -227,18 +227,13 @@ try {
   assert.deepEqual(saved.decorations, [{ x: 4, y: 3, type: 0 }, { x: 2, y: 5, type: 4 }, { x: 4, y: 4, type: 5 }, { x: 2, y: 2, type: 6 }], "Cat objects and moved decoration must persist after reload.");
   assert.equal(Object.keys(saved.plots).length, 0, "Harvested plot must remain empty after reload.");
 
-  const privateLetter = "PRIVATE_LETTER_TEST_SENTINEL_7F3A {kedi}";
-  await page.locator("#letter-modal").evaluate(element => element.classList.remove("hidden"));
-  await page.locator("#letter-edit").tap();
-  await page.locator("#letter-editor-text").fill(privateLetter);
-  await page.locator("#letter-editor-save").tap();
-  await page.waitForFunction(() => localStorage.getItem("little-garden-private-letter-v1")?.startsWith("PRIVATE_LETTER_TEST_SENTINEL_7F3A"));
-  assert.match(await page.locator("#letter-state").textContent(), /Garden QA/, "The private letter should replace the cat-name token.");
-  await page.reload({ waitUntil: "networkidle" });
-  await page.locator("#letter-modal").evaluate(element => element.classList.remove("hidden"));
-  await page.locator("#letter-edit").tap();
-  assert.equal(await page.locator("#letter-editor-text").inputValue(), privateLetter, "The private letter must remain on this device after reload.");
-  await page.locator("#letter-editor-cancel").tap();
+  await page.evaluate(()=>localStorage.setItem("little-garden-private-letter-v1","PRIVATE_LETTER_TEST_SENTINEL_7F3A"));
+  for(let visit=0;visit<2;visit++){
+    if(visit)await page.reload({waitUntil:"networkidle"});
+    await page.locator("#mailbox-open").tap();
+    assert.ok(await page.evaluate(()=>document.querySelector("#letter-state").textContent===GardenLetters.welcome &&
+      localStorage.getItem("little-garden-private-letter-v1")==="PRIVATE_LETTER_TEST_SENTINEL_7F3A"));
+  }
   const savedAfterLetter = await readSavedState();
   assert.equal(Object.hasOwn(savedAfterLetter, "privateLetter"), false, "Private letter must not enter the game save.");
   await page.locator("#letter-close").tap();
@@ -356,7 +351,7 @@ try {
   assert.deepEqual(freshErrors, [], "Fresh-profile backup import must not produce uncaught browser errors.");
   assert.deepEqual(pageErrors, [], "The browser must not emit uncaught page errors.");
 
-  console.log("Mobile browser gameplay, cat interactions, private letter editing and fresh-profile backup round-trip passed.");
+  console.log("Mobile browser gameplay, cat interactions, read-only mailbox and fresh-profile backup round-trip passed.");
 } finally {
   if (freshContext) await freshContext.close();
   await context.close();

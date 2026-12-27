@@ -8,11 +8,11 @@ assert.ok(source.includes("if(reducedMotion)state.cat.moving=false;")&&source.in
   "Azaltılmış hareket modunda kedi hareketi durmalı; görünür sayfada yalnızca statik kare çizilmeli.");
 assert.ok(source.includes("if(document.hidden)return;"),
   "Gizli sekmede sürekli bahçe animasyon döngüsü başlatılmamalı.");
-assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)moveCat();draw()}})'),
+assert.ok(source.includes('document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()}})'),
   "Sekme görünürlüğü değiştiğinde animasyon döngüsü durdurulup yeniden başlatılmalı.");
-assert.ok(source.includes('window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)moveCat();draw()})'),
+assert.ok(source.includes('window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()})'),
   "Sayfaya geri dönüldüğünde animasyon döngüsü güvenli şekilde senkronize edilmeli.");
-assert.ok(source.includes("gardenLoop=setInterval(()=>{moveCat();draw()},33)"),
+assert.ok(source.includes("gardenLoop=setInterval(()=>{animationClock.frame(performance.now(),simulateCompanion);draw()},33)"),
   "Görünür ve normal hareket modunda mevcut animasyon döngüsü korunmalı.");
 
 const start = source.indexOf("  function syncGardenLoop(){");
@@ -28,7 +28,7 @@ let draws = 0;
 const syncGardenLoop = vm.runInNewContext(
   "(" + source.slice(start, end).trim() + ")",
   {
-    gardenLoop: null,
+    gardenLoop: null, performance,animationClock:{resume(){}},
     reducedMotion: false,
     document: { get hidden() { return hidden; } },
     state,
@@ -53,7 +53,7 @@ const reducedState = { cat: { moving: true } };
 const reducedLoop = vm.runInNewContext(
   "(" + source.slice(start, end).trim() + ")",
   {
-    gardenLoop: null,
+    gardenLoop: null, performance,animationClock:{resume(){}},
     reducedMotion: true,
     document: { hidden: false },
     state: reducedState,
@@ -75,7 +75,7 @@ const hiddenReducedState = { cat: { moving: true } };
 const hiddenReducedLoop = vm.runInNewContext(
   "(" + source.slice(start, end).trim() + ")",
   {
-    gardenLoop: null,
+    gardenLoop: null, performance,animationClock:{resume(){}},
     reducedMotion: true,
     document: { hidden: true },
     state: hiddenReducedState,

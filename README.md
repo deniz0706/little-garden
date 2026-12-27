@@ -15,7 +15,7 @@ Little Garden is a small, personal cozy-garden game, built as a mobile-first ins
 - PWA manifest and service-worker offline app shell.
 - Platform-aware installation entry point: native browser prompt where available, Safari Add to Home Screen guidance on iOS.
 
-**Visual status:** the active gameplay build intentionally uses procedural Canvas drawings and emoji props. All runtime sprite loading has been removed for the gameplay-first phase. The hand-painted art pack is postponed until gameplay, progression, persistence and the personal gift experience are complete. The original art source bundle is retained for that later phase and excluded from deployments. The private letter text must be supplied/configured locally and must not be committed to this public repository.
+**Visual status:** the active gameplay build intentionally uses procedural Canvas drawings and emoji props. The optional atlas adapter is dormant. See the [animation spec](docs/CAT_ANIMATION_SPEC.md) and [local pose viewer](docs/cat-motion.html). The hand-painted art pack is postponed until gameplay, progression, persistence and the personal gift experience are complete. The original art source bundle is retained for that later phase and excluded from deployments. The two bundled letters are placeholders for the creator. Source visibility is expected.
 
 ## Development
 
@@ -28,7 +28,7 @@ The project intentionally uses vanilla HTML, CSS and JavaScript with Canvas 2D t
 - manifest.webmanifest: PWA metadata.
 - scripts/build_pwa_icons.py: generates install-ready PNG icons from the SVG masters during CI/deployment (CairoSVG is build-only).
 - ROADMAP.md: personal gift priorities, work packages and final handoff checks.
-- docs/OWNER_HANDOFF.md: device-local letter setup, PWA installation, offline/update verification and final owner checklist.
+- docs/OWNER_HANDOFF.md: bundled letter preparation, PWA installation, offline/update verification and final owner checklist.
 - GAME_DESIGN.md: game content and player experience.
 - TECHNICAL_DESIGN.md: architecture and persistence.
 - docs/ART_BIBLE.md: visual direction and asset rules.
@@ -46,4 +46,4 @@ Published URL: https://deniz0706.github.io/little-garden/
 
 ## Final gift checks
 
-A green CI check does not replace testing on the target phone/tablet. Before handing over the gift, verify touch interactions, save continuity, backup round-trip, offline launch, installed-PWA updates and the locally configured private letter. Final artwork remains intentionally deferred until gameplay and the personal experience are complete.
+A green CI check does not replace testing on the target phone/tablet. Before handing over the gift, verify touch interactions, save continuity, backup round-trip, offline launch, installed-PWA updates and the read-only letters. Final artwork remains intentionally deferred until gameplay and the personal experience are complete.

@@ -1,41 +1,27 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import {readFileSync} from "node:fs";
 import vm from "node:vm";
-
-const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
-const start=source.indexOf("  function openLetter(){");
-const end=source.indexOf('\n  $("letter-close")',start);
-assert.notEqual(start,-1,"Posta kutusu işlevi bulunamadı.");
-assert.notEqual(end,-1,"Posta kutusu işlevinin sonu bulunamadı.");
-
-const classes=new Set(["hidden"]);
-const defaultStart=source.indexOf("  const DEFAULT_LETTER_TEXT=");
-const defaultEnd=source.indexOf(";\n  function readPrivateLetter(",defaultStart);
-assert.notEqual(defaultStart,-1,"Varsayılan mektup metni bulunamadı.");
-assert.notEqual(defaultEnd,-1,"Varsayılan mektup metni sonu bulunamadı.");
-const DEFAULT_LETTER_TEXT=vm.runInNewContext("("+source.slice(defaultStart+"  const DEFAULT_LETTER_TEXT=".length,defaultEnd)+")");
-const getLetterText=()=>DEFAULT_LETTER_TEXT.replaceAll("{kedi}",state.catName||"minik dostun");
-
-const modal={classList:{remove(name){classes.delete(name)}}};
-const letterState={textContent:""};
-const elements={"letter-modal":modal,"letter-state":letterState};
-const state={catName:"Pofuduk",letterOpened:false};
-let saves=0;
-const sandbox={state,$:id=>elements[id],save:()=>{saves++},getLetterText};
-const openLetter=vm.runInNewContext("("+source.slice(start,end).trim()+")",sandbox);
-
-openLetter();
-assert.equal(classes.has("hidden"),false,"Mektup penceresi açılmalı.");
-assert.equal(state.letterOpened,true,"İlk okumada mektup açıldı olarak kaydedilmeli.");
-assert.match(letterState.textContent,/Sevgili bahçıvan/,"Mektup selamlamayla başlamalı.");
-assert.match(letterState.textContent,/Pofuduk/,"Kedinin adı mektuba eklenmeli.");
-assert.match(letterState.textContent,/Yeni yılın/,"Mektup yeni yıl dileği içermeli.");
-const firstText=letterState.textContent;
-openLetter();
-assert.equal(letterState.textContent,firstText,"Mektup tekrar açıldığında içeriği değişmemeli.");
-assert.equal(saves,2,"Her açılışta okundu durumu kaydedilmeli.");
-
-state.catName="<img src=x onerror=alert(1)>";
-openLetter();
-assert.equal(letterState.textContent.includes("<img"),true,"Kedi adı yalnızca metin olarak eklenmeli.");
-console.log("Posta kutusu ve kişiselleştirilmiş mektup testleri başarılı.");
+const app=readFileSync("app.js","utf8");
+const body=app.slice(app.indexOf("  function openLetter(){"),app.indexOf('  $("letter-close")'));
+const gate=app.slice(app.indexOf("  function isMeadowUnlocked("),app.indexOf("  function isHomeGardenPlotTile("));
+const letters=vm.runInNewContext(readFileSync("garden-letters.js","utf8")+"\nGardenLetters");
+assert.ok(letters.welcome && letters.meadow && letters.welcome!==letters.meadow);
+for(const GardenLetters of [letters,{welcome:"<b>",meadow:"<i>"}]){
+  const state={discoveredFlowers:[],letterOpened:false};
+  let saves=0,visible=false;
+  const elements={"letter-state":{},"meadow-note":{},"mailbox-open":{},
+    "letter-modal":{classList:{remove(){visible=true}}}};
+  const open=vm.runInNewContext(gate+body+"\nopenLetter",{
+    state,GardenLetters,$:id=>elements[id],save(){saves++},
+    get localStorage(){throw Error("Storage unavailable")}
+  });
+  for(const n of [0,5,6,6,3]){
+    state.discoveredFlowers=Array.from({length:n},(_,i)=>i);
+    open();
+    assert.ok(visible&&state.letterOpened);
+    assert.equal(saves,1);
+    assert.ok(elements["letter-state"].textContent===GardenLetters.welcome);
+    assert.ok(elements["meadow-note"].textContent===(n===6?GardenLetters.meadow:""));
+    assert.equal(elements["meadow-note"].hidden,n!==6);
+  }
+}

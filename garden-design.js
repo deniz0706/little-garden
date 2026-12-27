@@ -38,6 +38,7 @@ const GardenDesign = (() => {
       reset();
       sync();
       feedback("Son düzenleme geri alındı.", true);
+      return true;
     }
     function moveBed(x, y) {
       const position = key(x, y);

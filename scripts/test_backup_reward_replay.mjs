@@ -116,11 +116,11 @@ try {
   await page.locator('.tool[data-tool="select"]').tap();
   await tapTile(6, 10);
   await page.waitForFunction(() => document.querySelector("#toast")?.textContent.includes("Gül keşfedildi"));
-  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("11 yaprak"));
+  await page.waitForFunction(() => document.querySelector("#leaf-count")?.textContent.includes("14 yaprak"));
 
   saved = await readSave();
-  assert.equal(saved.leaves, 11,
-    "Harvesting a fourth species after restoring an older backup must award only the normal first-discovery reward (+4), not replay prior milestones.");
+  assert.equal(saved.leaves, 14,
+    "Harvesting a fourth species after restoring an older backup must award only the normal first-discovery reward (+7), not replay prior milestones.");
   assert.deepEqual(saved.discoveredFlowers, [0, 1, 2, 3]);
   assert.deepEqual(saved.claimedMilestones, ["first-bloom", "colorful-garden"],
     "Previously earned milestones must remain claimed after another discovery.");

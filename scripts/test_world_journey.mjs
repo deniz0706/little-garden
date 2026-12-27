@@ -24,10 +24,10 @@ await page.route("**/app.js",route=>route.fulfill({contentType:"application/java
     camera:()=>({...state.camera}),
     rings:()=>pondRipples.length,
     water:(x,y)=>{const p=worldToScreen(x,y);return isPondWaterAt(p.x,p.y)},
-    frame:draw,step:moveCat,world:state,
+    frame:draw,step:moveCat,world:state,cues:()=>cues.map(c=>c.kind),
     serialize:saveSnapshot,restore:validateBackup,
     projects:()=>GardenLife.projects(state),
-    face:()=>moveCat.facing
+    face:()=>animation.angle
   };
   await load();`)}));
 try{
@@ -101,9 +101,12 @@ try{
   assert.equal((await drag(false)).x,4);
   assert.deepEqual((await read()).decorations,[{x:4,y:3,type:0}]);
   await press("#undo");
+  assert.equal(await page.evaluate(()=>qa.cues().at(-1)),"undo");
   assert.equal((await read()).decorInventory[0],1);
   await tool("hoe");await tap(6,10);
+  assert.equal(await page.evaluate(()=>qa.cues().at(-1)),"hoe");
   await tool("seed");await tap(6,10);
+  assert.equal(await page.evaluate(()=>qa.cues().at(-1)),"seed");
   await tool("water");await tap(6,10);
   const planted=await read();
   assert.ok(planted.plots["6,10"].wateredAt);
@@ -113,6 +116,7 @@ try{
   await tool("move");await tap(6,10);await tap(7,10);
   assert.deepEqual((await read()).plots["7,10"],planted.plots["6,10"]);
   await press("#undo");
+  assert.equal(await page.evaluate(()=>qa.cues().at(-1)),"undo");
   assert.deepEqual((await read()).plots,planted.plots);
   await tool("move");await tap(6,10);await tap(7,10);
   await page.reload();
@@ -123,16 +127,9 @@ try{
   await page.keyboard.press("Escape");
   assert.equal(await page.locator('[data-tool="select"]').getAttribute("aria-pressed"),"true");
 
-  // Local-only second note. Neither the fixture nor the test log contains a letter.
-  await press("#mailbox-open");await press("#letter-edit");
-  await press("#letter-editor-modal summary");
-  await page.evaluate(()=>{
-    const input=document.querySelector("#note-editor");
-    input.value=crypto.randomUUID();
-    document.querySelector("#note-save").click();
-    if(localStorage.getItem("little-garden-private-meadow-note-v1")!==input.value)throw Error("Note save failed");
-  });
-  await press("#letter-editor-cancel");
+  await page.evaluate(()=>localStorage.setItem("little-garden-private-meadow-note-v1",crypto.randomUUID()));
+  await press("#mailbox-open");
+  assert.ok(await page.evaluate(()=>!document.body.textContent.includes(GardenLetters.meadow)));
   assert.equal(await page.isVisible("#meadow-note"),false);
   await press("#letter-close");
   await page.evaluate(()=>{
@@ -154,11 +151,11 @@ try{
   assert.equal((await read()).decorations[0].bloom,0);
   await press("#mailbox-open");
   assert.ok(await page.evaluate(()=>!document.querySelector("#meadow-note").hidden&&
-    document.querySelector("#meadow-note").textContent===localStorage.getItem("little-garden-private-meadow-note-v1")));
+    document.querySelector("#meadow-note").textContent===GardenLetters.meadow));
   await press("#letter-close");
   assert.ok(await page.evaluate(()=>qa.projects().some(p=>p.startsWith("Sessiz"))));
   await tool("cat");await tap(4,3);
   await page.waitForFunction(()=>qa.world.worldDiscoveries.includes("lantern-rest"));
   assert.deepEqual(errors,[]);
-  console.log(engine.name(),"pond, camera gestures, edit, local gift, companion and reload passed");
+  console.log(engine.name(),"pond, camera gestures, edit, bundled gift, companion and reload passed");
 }finally{await browser.close()}

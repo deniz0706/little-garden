@@ -6,6 +6,7 @@ import { readFile as readBackup } from "node:fs/promises";
 import vm from "node:vm";
 
 const source = await readFile(new URL("../app.js", import.meta.url), "utf8");
+const GardenEconomy=vm.runInNewContext(await readFile("garden-economy.js","utf8")+"\nGardenEconomy");
 function extract(startMarker, endMarker) {
   const start = source.indexOf(startMarker);
   const end = source.indexOf(endMarker, start);
@@ -44,10 +45,10 @@ for (const type of [0, 1, 2]) {
   assert.ok(simulation.seedInventory[type] > 0);
   simulation.seedInventory[type]--;
   simulation.discoveredFlowers.push(type);
-  simulation.leaves += 4;
+  simulation.leaves += GardenEconomy.income(FLOWERS[type]);
   awardCollectionMilestones();
 }
-assert.equal(simulation.leaves, 22, "The first three starter flowers should fund all remaining flower species.");
+assert.equal(simulation.leaves, 25, "The first three starter flowers should fund all remaining flower species.");
 for (const type of [3, 4, 5]) {
   const cost = FLOWERS[type].cost;
   assert.ok(simulation.leaves >= cost, FLOWERS[type].name + " must be affordable without repeat-harvest grinding.");
@@ -55,20 +56,20 @@ for (const type of [3, 4, 5]) {
   simulation.seedInventory[type]++;
   simulation.seedInventory[type]--;
   simulation.discoveredFlowers.push(type);
-  simulation.leaves += 4;
+  simulation.leaves += GardenEconomy.income(FLOWERS[type]);
   awardCollectionMilestones();
 }
-assert.equal(simulation.leaves, 30, "All six unique discoveries should leave a positive, understandable balance.");
+assert.equal(simulation.leaves, 49, "All six unique discoveries should leave a positive, understandable balance.");
 assert.equal(isMeadowUnlocked(), true, "Six unique flower discoveries must unlock the meadow.");
 assert.deepEqual(Array.from(simulation.claimedMilestones), ["first-bloom", "colorful-garden", "spring-keeper"]);
 assert.deepEqual(simulation.seedInventory, [1, 1, 0, 0, 0, 0], "The fresh-save route should retain two starter seeds for continued play.");
 assert.deepEqual(Array.from(awardCollectionMilestones()), [], "Re-evaluating milestones must never pay twice.");
-assert.equal(simulation.leaves, 30);
+assert.equal(simulation.leaves, 49);
 
 const economyState = { leaves: 4, seedInventory: [0, 0, 0, 0, 0, 0], plots: {} };
 const canBuyDecoration = vm.runInNewContext(
   "(" + extract("  function canBuyDecoration(", "\n  function renderDecorShop(") + ")",
-  { state: economyState, FLOWERS }
+  { state: economyState, FLOWERS, GardenEconomy }
 );
 assert.equal(canBuyDecoration(3), false, "Decoration purchase must preserve enough Yaprak to buy a seed when the garden is empty.");
 economyState.leaves = 4;
@@ -203,7 +204,7 @@ try {
     await tapTile(x, y);
     await waitForToast("keşfedildi");
 
-    const expectedLeaves = [6, 10, 22, 21, 18, 30][type];
+    const expectedLeaves = [6, 11, 25, 27, 30, 49][type];
     await page.waitForFunction(expected => document.querySelector("#leaf-count")?.textContent.includes(expected + " yaprak"), expectedLeaves);
     const save = await readSave(page);
     assert.deepEqual(Array.from(save.discoveredFlowers), Array.from({ length: type + 1 }, (_, i) => i),
@@ -226,7 +227,7 @@ try {
   await waitForToast("Toprak hazırlandı");
   let finalSave = await readSave(page);
   assert.equal(new Set(finalSave.discoveredFlowers).size, 6);
-  assert.equal(finalSave.leaves, 30);
+  assert.equal(finalSave.leaves, 49);
   assert.deepEqual(Array.from(finalSave.claimedMilestones), ["first-bloom", "colorful-garden", "spring-keeper"]);
   assert.equal(finalSave.plots["6,3"].tilled, true, "A meadow bed must become usable after the six-species unlock.");
   assert.deepEqual(pageErrors, [], "Fresh-save progression must not emit uncaught browser errors.");
@@ -242,7 +243,7 @@ try {
   const backup = JSON.parse(backupJson);
   assert.deepEqual(backup.discoveredFlowers, [0,1,2,3,4,5]);
   assert.deepEqual(backup.claimedMilestones, ["first-bloom","colorful-garden","spring-keeper"]);
-  assert.equal(backup.leaves, 30);
+  assert.equal(backup.leaves, 49);
 
   freshContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -269,7 +270,7 @@ try {
   const restored = await readSave(freshPage);
   assert.deepEqual(restored.discoveredFlowers, backup.discoveredFlowers);
   assert.deepEqual(restored.claimedMilestones, backup.claimedMilestones);
-  assert.equal(restored.leaves, 30);
+  assert.equal(restored.leaves, 49);
   assert.deepEqual(restored.seedInventory, backup.seedInventory);
   assert.equal(restored.plots["6,3"].tilled, true);
   assert.deepEqual(freshErrors, [], "Fresh-profile backup restore must not emit uncaught browser errors.");
