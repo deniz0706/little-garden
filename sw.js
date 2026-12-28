@@ -1,5 +1,5 @@
-const CACHE_NAME="little-garden-v45";
-const APP_SHELL=["./","./index.html","./styles.css","./garden-render.js","./garden-life.js","./garden-design.js","./garden-economy.js","./garden-letters.js","./cat-motion.js","./garden-atlas.js","./garden-feedback.js","./cat-behavior.js","./app.js","./manifest.webmanifest","./assets/cat-pilot.webp","./assets/icon.svg","./assets/icon-maskable.svg","./assets/icon-192.png","./assets/icon-512.png","./assets/icon-maskable-192.png","./assets/icon-maskable-512.png"];
+const CACHE_NAME="little-garden-v46";
+const APP_SHELL=["./","./index.html","./styles.css","./garden-render.js","./garden-life.js","./garden-design.js","./garden-economy.js","./garden-letters.js","./cat-motion.js","./garden-atlas.js","./garden-feedback.js","./cat-behavior.js","./app.js","./manifest.webmanifest","./assets/garden-art.webp","./assets/garden-tools.webp","./assets/icon.svg","./assets/icon-maskable.svg","./assets/icon-192.png","./assets/icon-512.png","./assets/icon-maskable-192.png","./assets/icon-maskable-512.png"];
 async function precacheApp(){
   const cache=await caches.open(CACHE_NAME);
   await cache.addAll(APP_SHELL.map(path=>new Request(new URL(path,self.registration.scope),{cache:"reload"})));

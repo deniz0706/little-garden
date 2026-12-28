@@ -61,6 +61,7 @@ try {
   }, undefined, { timeout: 15000 });
   await onlinePage.reload({ waitUntil: "networkidle" });
   await onlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 10000 });
+  await onlinePage.waitForFunction(()=>GardenAtlas.has("terrain.grass")&&GardenAtlas.has("cat.walk.6"),undefined,{timeout:10000});
 
   const cacheAudit = await onlinePage.evaluate(async () => {
     const names = await caches.keys();
@@ -69,7 +70,7 @@ try {
     const cache = await caches.open(cacheName);
     const required = [
       "./", "./index.html", "./styles.css", "./garden-life.js", "./garden-design.js", "./garden-render.js", "./garden-economy.js", "./garden-letters.js", "./cat-motion.js", "./garden-atlas.js", "./garden-feedback.js", "./cat-behavior.js", "./app.js", "./manifest.webmanifest",
-      "./assets/cat-pilot.webp", "./assets/icon.svg", "./assets/icon-maskable.svg",
+      "./assets/garden-art.webp", "./assets/garden-tools.webp", "./assets/icon.svg", "./assets/icon-maskable.svg",
       "./assets/icon-192.png", "./assets/icon-512.png",
       "./assets/icon-maskable-192.png", "./assets/icon-maskable-512.png"
     ];
@@ -111,6 +112,7 @@ try {
   await offlinePage.goto(origin, { waitUntil: "domcontentloaded", timeout: 15000 });
   await offlinePage.waitForSelector("#garden", { timeout: 10000 });
   await offlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 10000 });
+  await offlinePage.waitForFunction(()=>GardenAtlas.has("house.front")&&GardenAtlas.has("cat.sleep.2"),undefined,{timeout:10000});
   assert.equal(await offlinePage.evaluate(() => navigator.onLine), false, "The cold launch must happen while the browser is offline.");
   assert.ok(await offlinePage.locator("#leaf-count").isVisible(), "The game HUD must render offline.");
   assert.ok(await offlinePage.locator("#install-toggle").isVisible(), "The PWA shell must remain interactive offline.");

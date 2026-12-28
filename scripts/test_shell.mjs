@@ -15,6 +15,6 @@ handlers.install({waitUntil(p){installed=p}});
 await installed;
 const expected=["./","./index.html","./styles.css","./manifest.webmanifest",
   ...Array.from(html.matchAll(/<script[^>]+src="([^"]+)"/g),m=>m[1]),
-  ...["cat-pilot.webp","icon.svg","icon-maskable.svg","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png"].map(f=>"assets/"+f)];
+  ...["garden-art.webp","garden-tools.webp","icon.svg","icon-maskable.svg","icon-192.png","icon-512.png","icon-maskable-192.png","icon-maskable-512.png"].map(f=>"assets/"+f)];
 assert.deepEqual(Array.from(batch,r=>r.url).sort(),expected.map(path=>new URL(path,scope).href).sort());
 assert.ok(batch.every(r=>r.cache==="reload"&&r.method==="GET"));
