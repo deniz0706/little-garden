@@ -61,6 +61,18 @@ try {
   }, undefined, { timeout: 15000 });
   await onlinePage.reload({ waitUntil: "networkidle" });
   await onlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 10000 });
+  await onlinePage.waitForFunction(()=>GardenAtlas.has("terrain.grass")&&GardenAtlas.has("cat.walk.6"),undefined,{timeout:10000});
+  const catBounds=await onlinePage.evaluate(()=>{
+    const c=document.createElement("canvas");c.width=c.height=96;const context=c.getContext("2d");const bounds=[];
+    for(let d=0;d<8;d++)for(const phase of [0,.25,.5,.75]){
+      context.clearRect(0,0,96,96);GardenAtlas.paint(context,"cat.walk."+d,{x:48,y:76},2,0,phase);
+      const data=context.getImageData(0,0,96,96).data;let top=96,bottom=-1;
+      for(let y=0;y<96;y++)for(let x=0;x<96;x++)if(data[(y*96+x)*4+3]>105){top=Math.min(top,y);bottom=Math.max(bottom,y)}
+      bounds.push({height:bottom-top+1,bottom});
+    }
+    return bounds;
+  });
+  assert.ok(catBounds.every(b=>b.height>=60&&b.height<=73&&b.bottom>=78&&b.bottom<=81),"Painted walk frames must stay aligned in size and ground contact: "+JSON.stringify(catBounds));
 
   const cacheAudit = await onlinePage.evaluate(async () => {
     const names = await caches.keys();
@@ -69,7 +81,7 @@ try {
     const cache = await caches.open(cacheName);
     const required = [
       "./", "./index.html", "./styles.css", "./garden-life.js", "./garden-design.js", "./garden-render.js", "./garden-economy.js", "./garden-letters.js", "./cat-motion.js", "./garden-atlas.js", "./garden-feedback.js", "./cat-behavior.js", "./app.js", "./manifest.webmanifest",
-      "./assets/cat-pilot.webp", "./assets/icon.svg", "./assets/icon-maskable.svg",
+      "./assets/garden-art.webp", "./assets/garden-tools.webp", "./assets/icon.svg", "./assets/icon-maskable.svg",
       "./assets/icon-192.png", "./assets/icon-512.png",
       "./assets/icon-maskable-192.png", "./assets/icon-maskable-512.png"
     ];
@@ -111,6 +123,7 @@ try {
   await offlinePage.goto(origin, { waitUntil: "domcontentloaded", timeout: 15000 });
   await offlinePage.waitForSelector("#garden", { timeout: 10000 });
   await offlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 10000 });
+  await offlinePage.waitForFunction(()=>GardenAtlas.has("house.front")&&GardenAtlas.has("cat.sleep.2"),undefined,{timeout:10000});
   assert.equal(await offlinePage.evaluate(() => navigator.onLine), false, "The cold launch must happen while the browser is offline.");
   assert.ok(await offlinePage.locator("#leaf-count").isVisible(), "The game HUD must render offline.");
   assert.ok(await offlinePage.locator("#install-toggle").isVisible(), "The PWA shell must remain interactive offline.");
