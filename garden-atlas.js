@@ -55,5 +55,18 @@ const GardenAtlas = (() => {
     finally{ctx.restore()}
   }
   function direction(angle){return (Math.round(angle*4/Math.PI)%8+8)%8}
-  return {install,load,paint,direction,has:key=>registry.has(key)};
+  // Pilot art: one painted view and its mirrored counterpart. Missing directions,
+  // behaviors and decode failures deliberately use the existing procedural rig.
+  function loadPilot(){
+    const clips={};
+    for(const [directions,row] of [[[0,1],0],[[3,4],1]]){
+      const frame=i=>[i*96,row*96,96,96,48,76];
+      for(const d of directions){
+        clips["cat.idle."+d]={frames:[frame(0)],ms:180,scale:2,shadow:[15,5]};
+        clips["cat.walk."+d]={frames:[1,2,3,4,5,6].map(frame),ms:80,scale:2,shadow:[15,5]};
+      }
+    }
+    return load("./assets/cat-pilot.webp",clips);
+  }
+  return {install,load,loadPilot,paint,direction,has:key=>registry.has(key)};
 })();

@@ -18,3 +18,23 @@ assert.equal(atlas.direction(-Math.PI/4),7);
 assert.equal(await atlas.load("https://example.org/a.png",{}),false);
 assert.equal(atlas.paint({...ctx,drawImage(){throw Error()}}, "cat",p,2,0),false);
 assert.equal(depth,0);
+
+// The actual pilot uses a 7x2 grid and keeps absent clips on the procedural path.
+const pilot=vm.runInNewContext(readFileSync("garden-atlas.js","utf8")+"\nGardenAtlas",{
+  Image:class {constructor(){this.width=672;this.height=192}async decode(){assert.equal(this.src,"./assets/cat-pilot.webp")}}
+});
+assert.ok(await pilot.loadPilot());
+assert.ok(pilot.has("cat.walk.1"));
+assert.ok(pilot.has("cat.walk.3"));
+assert.equal(pilot.has("cat.walk.2"),false);
+assert.equal(pilot.has("cat.sleep.1"),false);
+const painted={...ctx,beginPath(){},ellipse(){},fill(){}};
+assert.ok(pilot.paint(painted,"cat.walk.1",p,2,0,.99));
+assert.equal(args[1],576);
+assert.ok(pilot.paint(painted,"cat.idle.3",p,2,0));
+assert.equal(args[2],96);
+assert.equal(depth,0);
+const webp=readFileSync("assets/cat-pilot.webp");
+assert.equal(webp.toString("ascii",0,4),"RIFF");
+assert.equal(webp.toString("ascii",8,12),"WEBP");
+assert.ok(webp.length<100000);

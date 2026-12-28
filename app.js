@@ -313,7 +313,10 @@
     const pose=reducedMotion?CatMotion.still(currentClip(now)):animation;
     const clip="cat."+pose.clip+"."+GardenAtlas.direction(pose.angle);
     const phase=pose.clip==="walk"?pose.phase/(Math.PI*2):null;
-    if(GardenAtlas.paint(ctx,clip,p,z,pose.age*1000,phase))return;
+    if(GardenAtlas.paint(ctx,clip,p,z,pose.age*1000,phase)){
+      if(c.heartUntil>now){ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);ctx.fillStyle="#ac5267";ctx.font="bold 16px serif";ctx.fillText("♥",12,-34);ctx.restore()}
+      return;
+    }
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);
     GardenRender.companion(ctx,c,pose,reducedMotion,now);
     ctx.restore();
@@ -1691,6 +1694,7 @@
     }
   });
   await load();
+  void GardenAtlas.loadPilot().then(loaded=>{if(loaded&&!document.hidden)draw()});
   $("retry-read").hidden=!saveSnapshot.protected;
   $("retry-read").addEventListener("click",()=>{if(!restoring)location.reload()});
   beginOnboarding(!state.catName&&!saveSnapshot.protected);updateInstallButton();resize();updateCounts();renderSeedShop();renderDecorShop();renderCollection();clock();if(!state.catName&&!saveSnapshot.protected){$("cat-name-modal").classList.remove("hidden");$("cat-name-input").focus()}$("cat-name-save").addEventListener("click",()=>{const name=$("cat-name-input").value.trim().slice(0,18);if(!name){$("cat-name-input").focus();return}state.catName=name;save();$("cat-name-modal").classList.add("hidden");renderOnboardingHint();notify("Tanıştığınıza sevindim, "+name+"! ♡")});$("cat-name-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("cat-name-save").click()});syncGardenLoop();setInterval(()=>{if(restoring)return;clock();updateCounts();if(!document.hidden)draw();save()},15000);window.addEventListener("resize",resize);document.addEventListener("visibilitychange",()=>{syncGardenLoop();if(!document.hidden){clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()}});window.addEventListener("pageshow",()=>{syncGardenLoop();clock();if(!reducedMotion&&!restoring)animationClock.resume(performance.now());draw()});

@@ -1,0 +1,5 @@
+# Companion painted sprite pilot (not final art)
+
+A single generated and hand-painted-style character view plus a mirrored version, six walking frames and one standing frame per view, has been installed for physical-device art evaluation. The 672×192 WebP sheet uses 96×96 cells, 2× density and a (48,76) ground anchor. Direction keys 0/1 and 3/4 are supported; other angles and actions intentionally retain procedural rendering. The different visual styles at the boundary are an expected temporary limitation, not a final animation acceptance. Artwork is not a full eight-view turnaround, and the generated gait needs device review for foot sliding and frame-to-frame consistency. Asset failure falls back to procedural rendering. No save/state schema or game rules changed.
+
+To test: select the cat tool and send the cat from left to right, then right to left, using the visible open garden. Check idle/step appearance, size, shadows, camera zoom and transitions to procedural poses. Verify online and offline after updating to v45. Do not clear garden storage to force an update. Evaluate on phone and tablet before expanding art.
