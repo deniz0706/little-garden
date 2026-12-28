@@ -62,6 +62,17 @@ try {
   await onlinePage.reload({ waitUntil: "networkidle" });
   await onlinePage.waitForFunction(() => !!navigator.serviceWorker.controller, undefined, { timeout: 10000 });
   await onlinePage.waitForFunction(()=>GardenAtlas.has("terrain.grass")&&GardenAtlas.has("cat.walk.6"),undefined,{timeout:10000});
+  const catBounds=await onlinePage.evaluate(()=>{
+    const c=document.createElement("canvas");c.width=c.height=96;const context=c.getContext("2d");const bounds=[];
+    for(let d=0;d<8;d++)for(const phase of [0,.25,.5,.75]){
+      context.clearRect(0,0,96,96);GardenAtlas.paint(context,"cat.walk."+d,{x:48,y:76},2,0,phase);
+      const data=context.getImageData(0,0,96,96).data;let top=96,bottom=-1;
+      for(let y=0;y<96;y++)for(let x=0;x<96;x++)if(data[(y*96+x)*4+3]>105){top=Math.min(top,y);bottom=Math.max(bottom,y)}
+      bounds.push({height:bottom-top+1,bottom});
+    }
+    return bounds;
+  });
+  assert.ok(catBounds.every(b=>b.height>=60&&b.height<=73&&b.bottom>=78&&b.bottom<=81),"Painted walk frames must stay aligned in size and ground contact: "+JSON.stringify(catBounds));
 
   const cacheAudit = await onlinePage.evaluate(async () => {
     const names = await caches.keys();
